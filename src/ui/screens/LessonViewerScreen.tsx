@@ -10,7 +10,7 @@ import { NotFoundScreen } from './NotFoundScreen';
 
 const CALLOUT = {
   'real-world': { label: 'In the real world', cls: 'border-pine-200 bg-pine-50' },
-  tip: { label: 'Tip', cls: 'border-pine-200 bg-lime/60' },
+  tip: { label: 'Tip', cls: 'border-pine-200 bg-lime/10' },
   'watch-out': { label: 'Watch out', cls: 'border-coral/30 bg-coral-50' },
 } as const;
 
@@ -39,12 +39,12 @@ export function LessonViewerScreen() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <div className="mb-4 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+      <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted">
         <span>Module {module?.number} · {module?.title}</span>
         <span aria-hidden>·</span>
         <span>About {lesson.minutes} min</span>
       </div>
-      <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{lesson.title}</h1>
+      <h1 className="text-3xl font-medium leading-tight sm:text-4xl">{lesson.title}</h1>
       <p className="mt-2 text-muted">{lesson.summary}</p>
 
       <div className="mt-6 flex gap-1.5" aria-label={`Screen ${index + 1} of ${lesson.screens.length}`}>
@@ -60,29 +60,29 @@ export function LessonViewerScreen() {
       </div>
 
       <Card className="mt-4">
-        <div className="mb-1 text-[13px] text-muted">Screen {index + 1} of {lesson.screens.length}</div>
-        <h2 className="mb-4 text-2xl font-bold">{screen.title}</h2>
+        <div className="mb-1 text-sm text-muted">Screen {index + 1} of {lesson.screens.length}</div>
+        <h2 className="mb-4 text-2xl font-medium">{screen.title}</h2>
         <Md text={screen.body} />
         {screen.diagram && (
           <figure className="mt-5 rounded-xl bg-paper p-3 sm:p-4">
             <DocFlow steps={screen.diagram.steps} highlight={screen.diagram.highlight} label="Document flow diagram" />
-            {screen.diagram.caption && <figcaption className="mt-3 text-[15px] text-muted">{screen.diagram.caption}</figcaption>}
+            {screen.diagram.caption && <figcaption className="mt-3 text-base text-muted">{screen.diagram.caption}</figcaption>}
           </figure>
         )}
         {screen.callout && (
           <div className={`mt-5 rounded-lg border p-4 ${CALLOUT[screen.callout.kind].cls}`}>
-            <div className="mb-1 text-[13px] font-semibold">{CALLOUT[screen.callout.kind].label}</div>
+            <div className="mb-1 text-sm font-medium">{CALLOUT[screen.callout.kind].label}</div>
             <p>{screen.callout.text}</p>
           </div>
         )}
         {last && lesson.keyTerms.length > 0 && (
           <div className="mt-6 border-t border-line pt-5">
-            <h3 className="mb-3 text-lg font-bold">Key terms</h3>
+            <h3 className="mb-3 text-lg font-medium">Key terms</h3>
             <dl className="grid gap-3 sm:grid-cols-2">
               {lesson.keyTerms.map((t) => (
                 <div key={t.term} className="rounded-lg bg-paper p-3">
-                  <dt className="font-semibold">{t.term}</dt>
-                  <dd className="text-[15px] text-muted">{t.definition}</dd>
+                  <dt className="font-medium">{t.term}</dt>
+                  <dd className="text-base text-muted">{t.definition}</dd>
                 </div>
               ))}
             </dl>

@@ -9,20 +9,20 @@ const NAV = [
 export function Layout() {
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="sticky top-0 z-20 bg-pine-800 text-white">
-        <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-          <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold">
+      <header className="sticky top-0 z-20 border-b border-line bg-paper/80 text-ink backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+          <Link to="/" className="flex items-center gap-2 font-display text-lg font-medium">
             <Logo />
             Ridgeline <span className="hidden font-normal text-lime/80 sm:inline">ERP Academy</span>
           </Link>
-          <nav className="ml-auto flex gap-1" aria-label="Main">
+          <nav className="ml-auto flex gap-1 rounded-full border border-line bg-surface/70 p-1" aria-label="Main">
             {NAV.map((n) => (
               <NavLink
                 key={n.to}
                 to={n.to}
                 end={n.end}
                 className={({ isActive }) =>
-                  `rounded-lg px-3 py-2 text-[15px] font-medium ${isActive ? 'bg-white/15 text-white' : 'text-white/80 hover:bg-white/10'}`
+                  `rounded-full px-3 py-1.5 text-base font-medium transition-colors sm:px-4 ${isActive ? 'bg-white/10 text-ink' : 'text-muted hover:text-ink'}`
                 }
               >
                 {n.label}
@@ -34,8 +34,8 @@ export function Layout() {
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
         <Outlet />
       </main>
-      <footer className="border-t border-line bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-5 text-[13px] text-muted">
+      <footer className="border-t border-line">
+        <div className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted">
           Ridgeline Bikes is a fictional company. Progress is saved in this browser only.
         </div>
       </footer>

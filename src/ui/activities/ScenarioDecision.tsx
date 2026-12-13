@@ -35,11 +35,11 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card>
-          <h2 className="mb-3 text-lg font-bold">The situation</h2>
+          <h2 className="mb-3 text-lg font-medium">The situation</h2>
           <Md text={activity.situation} />
         </Card>
         <div>
-          <h2 className="mb-3 text-lg font-bold">{activity.prompt}</h2>
+          <h2 className="mb-3 text-lg font-medium">{activity.prompt}</h2>
           <div className="space-y-3">
             {activity.options.map((o) => {
               const isChosen = o.id === choice;
@@ -50,14 +50,14 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
                   disabled={choice !== null}
                   onClick={() => choose(o.id)}
                   className={`block w-full rounded-xl border p-4 text-left transition-colors ${
-                    isChosen ? 'border-pine-500 bg-pine-50 ring-2 ring-pine-500' : 'border-line bg-white enabled:hover:border-pine-500'
+                    isChosen ? 'border-pine-500 bg-pine-50 ring-2 ring-pine-500' : 'border-line bg-surface enabled:hover:border-pine-500'
                   } disabled:cursor-default`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold">{o.label}</span>
+                    <span className="font-medium">{o.label}</span>
                     {isChosen && <Badge tone="brand">Your choice</Badge>}
                   </div>
-                  <div className="mt-1 text-[15px] text-muted">{o.description}</div>
+                  <div className="mt-1 text-base text-muted">{o.description}</div>
                 </button>
               );
             })}
@@ -67,9 +67,9 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
 
       {chosen && outcome && (
         <>
-          <div className="rounded-2xl bg-pine-800 p-6 text-white">
+          <div className="rounded-2xl border border-pine-500/30 bg-[radial-gradient(100%_120%_at_0%_0%,#14533f_0%,#0d1a16_60%)] p-6 text-white shadow-[0_0_60px_-20px_rgb(62_207_142/0.5)]">
             <div className="mb-1 text-lime">What happened next</div>
-            <h2 className="text-2xl font-bold">The simulation ran {activity.simulateWeeks} weeks</h2>
+            <h2 className="text-2xl font-medium">The simulation ran {activity.simulateWeeks} weeks</h2>
             <p className="mt-3 max-w-3xl text-white/90">{chosen.feedback}</p>
           </div>
 
@@ -92,16 +92,16 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <Card>
-              <h3 className="mb-4 text-lg font-bold">Week by week</h3>
+              <h3 className="mb-4 text-lg font-medium">Week by week</h3>
               <EventList events={outcome.events} hideRoutine />
             </Card>
             <Card>
-              <h3 className="mb-1 text-lg font-bold">Every option, side by side</h3>
-              <p className="mb-4 text-[15px] text-muted">Same weeks, same customer demand. Only the decision changes.</p>
+              <h3 className="mb-1 text-lg font-medium">Every option, side by side</h3>
+              <p className="mb-4 text-base text-muted">Same weeks, same customer demand. Only the decision changes.</p>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[420px] text-[15px]">
+                <table className="w-full min-w-[420px] text-base">
                   <thead>
-                    <tr className="border-b border-line text-left text-[13px] text-muted">
+                    <tr className="border-b border-line text-left text-sm text-muted">
                       <th className="py-2 font-medium">Option</th>
                       <th className="py-2 text-right font-medium">OTIF</th>
                       <th className="py-2 text-right font-medium">Extra cost</th>
@@ -112,9 +112,9 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
                     {activity.options.map((o) => {
                       const r = outcomes.get(o.id)!;
                       return (
-                        <tr key={o.id} className={`border-b border-line ${o.id === choice ? 'bg-pine-50 font-semibold' : ''}`}>
+                        <tr key={o.id} className={`border-b border-line ${o.id === choice ? 'bg-pine-50 font-medium' : ''}`}>
                           <td className="py-2 pr-2">{o.label}</td>
-                          <td className={`py-2 text-right tabular-nums ${(r.summary.otif ?? 1) < 0.9 ? 'text-[#c2412d]' : ''}`}>{pct(r.summary.otif)}</td>
+                          <td className={`py-2 text-right tabular-nums ${(r.summary.otif ?? 1) < 0.9 ? 'text-[#ff8a75]' : ''}`}>{pct(r.summary.otif)}</td>
                           <td className="py-2 text-right tabular-nums">{money(r.decisionCost)}</td>
                           <td className="py-2 text-right tabular-nums">{r.summary.lostOrders}</td>
                         </tr>
@@ -123,7 +123,7 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
                   </tbody>
                 </table>
               </div>
-              <p className="mt-3 text-[13px] text-muted">Extra cost = rush fees plus any change in what you committed to spend on parts.</p>
+              <p className="mt-3 text-sm text-muted">Extra cost = rush fees plus any change in what you committed to spend on parts.</p>
             </Card>
           </div>
 

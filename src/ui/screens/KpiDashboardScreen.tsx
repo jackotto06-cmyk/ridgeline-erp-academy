@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { activities } from '../../content/loader';
 import { useProgress } from '../../progress/progressStore';
-import { Badge, Button, ButtonLink, Card, KpiTile, PageTitle } from '../components/ui';
+import { Button, ButtonLink, Card, KpiTile, PageTitle } from '../components/ui';
 import { money, pct } from '../components/format';
 import { MoneyLine, OtifBars } from '../components/WeeklyChart';
 
@@ -11,6 +11,13 @@ const KPI_HELP = [
   { name: 'Inventory turns', text: 'How many times a year your stock would sell through at this pace. Higher means less cash tied up on shelves.' },
   { name: 'Cash', text: 'Money in the bank. Paying vendors early or buying too much stock drains it.' },
 ];
+
+const HABITS = [
+  { key: 'posWithoutRequisition', label: 'POs without a requisition', bad: true },
+  { key: 'invoicesPaidUnmatched', label: 'Invoices paid unmatched', bad: true },
+  { key: 'invoicesPastDue', label: 'Invoices past due', bad: true },
+  { key: 'discountsTaken', label: 'Discounts taken', bad: false },
+] as const;
 
 export function KpiDashboardScreen() {
   const runs = useProgress((s) => s.runs);
@@ -36,22 +43,27 @@ export function KpiDashboardScreen() {
           </div>
           <div className="grid gap-5 lg:grid-cols-2">
             <Card>
-              <h2 className="mb-3 text-lg font-bold">OTIF by week</h2>
+              <h2 className="mb-3 text-lg font-medium">OTIF by week</h2>
               <OtifBars history={last.kpiHistory} />
             </Card>
             <Card>
-              <h2 className="mb-3 text-lg font-bold">Cash by week</h2>
+              <h2 className="mb-3 text-lg font-medium">Cash by week</h2>
               <MoneyLine history={last.kpiHistory} pick={(k) => k.cash} label="Cash by week" />
             </Card>
           </div>
           <Card>
-            <h2 className="mb-3 text-lg font-bold">Process habits</h2>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-              <KpiTile label="POs without a requisition" value={`${last.audit.posWithoutRequisition}`} tone={last.audit.posWithoutRequisition ? 'bad' : 'good'} />
-              <KpiTile label="Invoices paid unmatched" value={`${last.audit.invoicesPaidUnmatched}`} tone={last.audit.invoicesPaidUnmatched ? 'bad' : 'good'} />
-              <KpiTile label="Invoices past due" value={`${last.audit.invoicesPastDue}`} tone={last.audit.invoicesPastDue ? 'bad' : 'good'} />
-              <KpiTile label="Discounts taken" value={`${last.audit.discountsTaken}`} />
-            </div>
+            <h2 className="mb-3 text-lg font-medium">Process habits</h2>
+            <dl className="grid grid-cols-2 gap-y-4 md:grid-cols-4 md:divide-x md:divide-line">
+              {HABITS.map((h) => {
+                const n = last.audit[h.key];
+                return (
+                  <div key={h.key} className="md:px-5 md:first:pl-0">
+                    <dt className="text-sm text-muted">{h.label}</dt>
+                    <dd className={`font-display text-2xl font-medium ${h.bad && n ? 'text-[#ff8a75]' : 'text-ink'}`}>{n}</dd>
+                  </div>
+                );
+              })}
+            </dl>
           </Card>
         </>
       ) : (
@@ -60,7 +72,7 @@ export function KpiDashboardScreen() {
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-3 text-lg font-bold">Activity scores</h2>
+          <h2 className="mb-3 text-lg font-medium">Activity scores</h2>
           <ul className="divide-y divide-line">
             {[...activities.values()].map((a) => {
               const r = records[a.id];
@@ -68,17 +80,17 @@ export function KpiDashboardScreen() {
                 <li key={a.id} className="flex items-center gap-3 py-2">
                   <div className="min-w-0 flex-1">
                     <div className="font-medium">{a.title}</div>
-                    <div className="text-[13px] text-muted">{r ? `${r.attempts} attempt${r.attempts === 1 ? '' : 's'}, last ${r.last}` : 'Not played yet'}</div>
+                    <div className="text-sm text-muted">{r ? `${r.attempts} attempt${r.attempts === 1 ? '' : 's'}, last ${r.last}` : 'Not played yet'}</div>
                   </div>
-                  {r && <Badge tone={r.passed ? 'good' : 'warning'}>Best {r.best}</Badge>}
+                  {r && <span className={`shrink-0 text-sm ${r.passed ? 'text-good' : 'text-muted'}`}>Best {r.best}</span>}
                 </li>
               );
             })}
           </ul>
           {runs.length > 1 && (
             <>
-              <h3 className="mb-2 mt-5 font-bold">Earlier rounds</h3>
-              <ul className="space-y-1 text-[15px]">
+              <h3 className="mb-2 mt-5 font-medium">Earlier rounds</h3>
+              <ul className="space-y-1 text-base">
                 {runs.slice(1).map((r) => (
                   <li key={r.finishedAt}>{new Date(r.finishedAt).toLocaleDateString()}: {r.points} points, OTIF {pct(r.summary.otif)}</li>
                 ))}
@@ -87,11 +99,11 @@ export function KpiDashboardScreen() {
           )}
         </Card>
         <Card>
-          <h2 className="mb-3 text-lg font-bold">What the KPIs mean</h2>
+          <h2 className="mb-3 text-lg font-medium">What the KPIs mean</h2>
           <dl className="space-y-3">
             {KPI_HELP.map((k) => (
               <div key={k.name}>
-                <dt className="font-semibold">{k.name}</dt>
+                <dt className="font-medium">{k.name}</dt>
                 <dd className="text-muted">{k.text}</dd>
               </div>
             ))}
@@ -107,7 +119,7 @@ export function KpiDashboardScreen() {
 function ResetButton({ onReset }: { onReset: () => void }) {
   const [confirm, setConfirm] = useState(false);
   return confirm ? (
-    <div className="mt-6 flex flex-wrap items-center gap-2 rounded-lg bg-coral-50 p-3 text-[15px]">
+    <div className="mt-6 flex flex-wrap items-center gap-2 rounded-lg bg-coral-50 p-3 text-base">
       <span>Erase all progress in this browser?</span>
       <Button variant="danger" onClick={() => { onReset(); setConfirm(false); }}>Erase</Button>
       <Button variant="ghost" onClick={() => setConfirm(false)}>Cancel</Button>

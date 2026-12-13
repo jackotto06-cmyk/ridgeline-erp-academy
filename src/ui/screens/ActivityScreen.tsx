@@ -30,16 +30,16 @@ export function ActivityScreen() {
   return (
     <div>
       <div className="mb-6">
-        <div className="mb-2 flex flex-wrap items-center gap-2 text-[13px] text-muted">
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted">
           <span>Module {module?.number} · {module?.title}</span>
           <span aria-hidden>·</span>
           <span>Pass at {activity.scoring.passAt} of {activity.scoring.maxPoints}</span>
           {record && <Badge tone={record.passed ? 'good' : 'warning'}>Best {record.best}</Badge>}
         </div>
-        <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{activity.title}</h1>
+        <h1 className="text-3xl font-medium leading-tight sm:text-4xl">{activity.title}</h1>
         <p className="mt-2 max-w-3xl text-muted">{activity.intro}</p>
         {activity.lessonIds.length > 0 && (
-          <p className="mt-2 text-[13px] text-muted">
+          <p className="mt-2 text-sm text-muted">
             Review:{' '}
             {activity.lessonIds.map((id, i) => (
               <span key={id}>
@@ -73,8 +73,8 @@ export function ResultBanner({ points, max, passAt, onRetry, onContinue, continu
   return (
     <div className={`flex flex-wrap items-center gap-4 rounded-xl border p-5 ${passed ? 'border-good/30 bg-good-50' : 'border-amber/30 bg-amber-50'}`}>
       <div className="min-w-0 flex-1">
-        <div className="font-display text-3xl font-bold">{points} <span className="text-lg text-muted">/ {max}</span></div>
-        <div className="font-semibold">{passed ? 'Passed. Nice work.' : `Not yet. You need ${passAt} to pass.`}</div>
+        <div className="font-display text-3xl font-medium">{points} <span className="text-lg text-muted">/ {max}</span></div>
+        <div className="font-medium">{passed ? 'Passed. Nice work.' : `Not yet. You need ${passAt} to pass.`}</div>
       </div>
       <div className="flex flex-wrap gap-2">
         <Button variant="secondary" onClick={onRetry}>Try again</Button>

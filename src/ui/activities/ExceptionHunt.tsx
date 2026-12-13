@@ -4,6 +4,7 @@ import { masterData } from '../../content/loader';
 import { Badge, Button, Card } from '../components/ui';
 import { money2 } from '../components/format';
 import { ResultBanner, type ActivityProps } from '../screens/ActivityScreen';
+import { Doc, docText } from '../components/DocText';
 
 const nameOf = (id: string) => masterData.materials.find((m) => m.id === id)?.name ?? id;
 
@@ -23,9 +24,9 @@ export function ExceptionHunt({ activity, onDone, onContinue, continueLabel }: A
   return (
     <div className="space-y-5">
       <Card className="bg-pine-50">
-        <div className="flex flex-wrap gap-x-6 gap-y-2 text-[15px]">
+        <div className="flex flex-wrap gap-x-6 gap-y-2 text-base">
           {activity.reasons.map((r) => (
-            <div key={r.id}><span className="font-semibold">{r.label}:</span> <span className="text-muted">{r.action}</span></div>
+            <div key={r.id}><span className="font-medium">{r.label}:</span> <span className="text-muted">{r.action}</span></div>
           ))}
         </div>
       </Card>
@@ -36,7 +37,7 @@ export function ExceptionHunt({ activity, onDone, onContinue, continueLabel }: A
         return (
           <Card key={c.id} className={done ? (right ? 'border-good/40' : 'border-coral/40') : ''}>
             <div className="mb-4 flex flex-wrap items-center gap-2">
-              <h2 className="text-lg font-bold">Invoice {i + 1}: {c.invoice.id}</h2>
+              <h2 className="text-lg font-medium">Invoice {i + 1}: <Doc>{c.invoice.id}</Doc></h2>
               <span className="text-muted">from {c.vendorName}</span>
               {done && <Badge tone={right ? 'good' : 'bad'}>{right ? 'Correct' : 'Not quite'}</Badge>}
             </div>
@@ -51,8 +52,8 @@ export function ExceptionHunt({ activity, onDone, onContinue, continueLabel }: A
                 />
               ) : (
                 <div className="rounded-lg border border-dashed border-coral/40 bg-coral-50 p-3">
-                  <div className="text-[13px] font-semibold">Goods receipt</div>
-                  <p className="mt-2 text-[15px]">None posted for {c.po.id}.</p>
+                  <div className="text-sm font-medium">Goods receipt</div>
+                  <p className="mt-2 text-base">None posted for <Doc>{c.po.id}</Doc></p>
                 </div>
               )}
               <DocTable
@@ -64,7 +65,7 @@ export function ExceptionHunt({ activity, onDone, onContinue, continueLabel }: A
             </div>
 
             <fieldset className="mt-4" disabled={done}>
-              <legend className="mb-2 text-[15px] font-semibold">What should AP do with it?</legend>
+              <legend className="mb-2 text-base font-medium">What should AP do with it?</legend>
               <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
                 {activity.reasons.map((r) => {
                   const isChosen = chosen === r.id;
@@ -72,8 +73,8 @@ export function ExceptionHunt({ activity, onDone, onContinue, continueLabel }: A
                   return (
                     <label
                       key={r.id}
-                      className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-[15px] ${
-                        isAnswer ? 'border-good bg-good-50' : isChosen ? 'border-pine-500 bg-pine-50' : 'border-line bg-white hover:border-pine-200'
+                      className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-base ${
+                        isAnswer ? 'border-good bg-good-50' : isChosen ? 'border-pine-500 bg-pine-50' : 'border-line bg-surface hover:border-pine-200'
                       }`}
                     >
                       <input
@@ -82,7 +83,7 @@ export function ExceptionHunt({ activity, onDone, onContinue, continueLabel }: A
                         value={r.id}
                         checked={isChosen}
                         onChange={() => setAnswers((a) => ({ ...a, [c.id]: r.id }))}
-                        className="h-4 w-4 accent-[#00463c]"
+                        className="h-4 w-4 accent-[#3ecf8e]"
                       />
                       {r.action}
                     </label>
@@ -106,7 +107,7 @@ export function ExceptionHunt({ activity, onDone, onContinue, continueLabel }: A
         />
       ) : (
         <div className="flex flex-wrap items-center justify-end gap-3">
-          {!allAnswered && <span className="text-[15px] text-muted">Decide on all {activity.cases.length} invoices to submit.</span>}
+          {!allAnswered && <span className="text-base text-muted">Decide on all {activity.cases.length} invoices to submit</span>}
           <Button disabled={!allAnswered} onClick={submit}>Submit decisions</Button>
         </div>
       )}
@@ -117,7 +118,7 @@ export function ExceptionHunt({ activity, onDone, onContinue, continueLabel }: A
 function DocTable({ title, head, rows, total }: { title: string; head: string[]; rows: string[][]; total?: string }) {
   return (
     <div className="min-w-0 rounded-lg border border-line bg-paper p-3">
-      <div className="mb-2 text-[13px] font-semibold">{title}</div>
+      <div className="mb-2 text-sm font-medium">{docText(title)}</div>
       <table className="w-full text-[14px]">
         <thead>
           <tr className="text-left text-muted">{head.map((h, i) => <th key={h} className={`pb-1 font-medium ${i ? 'text-right' : ''}`}>{h}</th>)}</tr>
@@ -129,7 +130,7 @@ function DocTable({ title, head, rows, total }: { title: string; head: string[];
         </tbody>
         {total && (
           <tfoot>
-            <tr className="border-t border-line font-semibold"><td className="pt-1">Total</td><td /><td className="pt-1 text-right tabular-nums">{total}</td></tr>
+            <tr className="border-t border-line font-medium"><td className="pt-1">Total</td><td /><td className="pt-1 text-right tabular-nums">{total}</td></tr>
           </tfoot>
         )}
       </table>

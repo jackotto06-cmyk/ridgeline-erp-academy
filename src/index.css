@@ -2,26 +2,34 @@
 
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-display: 'Outfit', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-  --color-pine-50: #eef7f4;
-  --color-pine-100: #d5ece5;
-  --color-pine-200: #a9d6c9;
-  --color-pine-500: #137a66;
-  --color-pine-700: #00574a;
-  --color-pine-800: #00463c;
-  --color-pine-900: #00322b;
-  --color-lime: #e6f5c8;
-  --color-coral: #ff6f59;
-  --color-coral-50: #fff1ee;
-  --color-amber: #c27c0e;
-  --color-amber-50: #fdf5e6;
-  --color-good: #12805c;
-  --color-good-50: #eaf7f1;
-  --color-ink: #10201c;
-  --color-muted: #5b6b66;
-  --color-line: #dfe6e3;
-  --color-paper: #f6f8f7;
+  --color-pine-50: #12261f;
+  --color-pine-100: #1a332b;
+  --color-pine-200: #24463b;
+  --color-pine-500: #3ecf8e;
+  --color-pine-700: #8ee6c2;
+  --color-pine-800: #0f7a5f;
+  --color-pine-900: #0b5a46;
+  --color-lime: #c9f27a;
+  --color-on-lime: #0b1f19;
+  --color-coral: #ff7a63;
+  --color-coral-50: #2a1512;
+  --color-amber: #f2b04a;
+  --color-amber-50: #2a210f;
+  --color-good: #3ecf8e;
+  --color-good-50: #0f2a20;
+  --color-bad: #ff8a75;
+  --color-ink: #e8f0ed;
+  --color-muted: #97aba4;
+  --color-line: rgb(255 255 255 / 0.09);
+  --color-paper: #07110f;
+  --color-surface: #0d1a16;
+}
+
+html {
+  color-scheme: dark;
 }
 
 html,
@@ -42,7 +50,7 @@ h3 {
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-pine-500);
+  outline: 3px solid var(--color-lime);
   outline-offset: 2px;
 }
 
@@ -53,7 +61,7 @@ h3 {
   }
 }
 
-/* Document-flow chips: a short pop when a chip changes status, one pulse for blocked steps. */
+/* Document-flow chips: a short pop when a chip changes status. */
 @keyframes flow-pop {
   from {
     transform: scale(0.94);
@@ -65,21 +73,6 @@ h3 {
   }
 }
 
-@keyframes flow-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgb(255 111 89 / 0.55);
-  }
-  100% {
-    box-shadow: 0 0 0 10px rgb(255 111 89 / 0);
-  }
-}
-
 .flow-chip {
   animation: flow-pop 0.35s ease-out;
-}
-
-.flow-chip.flow-pulse {
-  animation:
-    flow-pop 0.35s ease-out,
-    flow-pulse 1.2s ease-out 0.35s 1;
 }

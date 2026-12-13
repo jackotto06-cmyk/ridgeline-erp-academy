@@ -22,10 +22,11 @@ import { Badge, Button, Card, KpiTile } from '../components/ui';
 import { money, money2, pct } from '../components/format';
 import { MoneyLine, OtifBars } from '../components/WeeklyChart';
 import { EventList } from '../sim/EventList';
-import { DocFlowCard, DocFlowLegend } from '../components/DocFlow';
+import { DocFlowCard, DocFlowLegend, StatusIcon } from '../components/DocFlow';
 import { RunDebrief } from '../sim/DebriefPanel';
 import { startScenario } from '../sim/simulate';
 import { ResultBanner, type ActivityProps } from '../screens/ActivityScreen';
+import { Doc } from '../components/DocText';
 
 type Tab = 'overview' | 'pipeline' | 'requisitions' | 'orders' | 'receiving' | 'invoices' | 'log';
 
@@ -121,7 +122,7 @@ function Briefing({ activity, onStart }: { activity: RunTheBusinessActivity; onS
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
       <Card>
-        <h2 className="mb-3 text-xl font-bold">Your briefing</h2>
+        <h2 className="mb-3 text-xl font-medium">Your briefing</h2>
         <ul className="list-disc space-y-2 pl-5">
           {activity.briefing.map((b) => <li key={b}>{b}</li>)}
         </ul>
@@ -130,16 +131,16 @@ function Briefing({ activity, onStart }: { activity: RunTheBusinessActivity; onS
         </div>
       </Card>
       <Card>
-        <h2 className="mb-3 text-xl font-bold">How you are scored</h2>
+        <h2 className="mb-3 text-xl font-medium">How you are scored</h2>
         <ul className="space-y-2">
           {activity.kpiTargets.map((t) => (
             <li key={t.kpi} className="flex items-start justify-between gap-3">
               <span>{t.label}</span>
-              <Badge tone="brand">{t.points} pts</Badge>
+              <span className="shrink-0 text-sm tabular-nums text-muted">{t.points} pts</span>
             </li>
           ))}
         </ul>
-        <p className="mt-4 text-[15px] text-muted">You need {activity.scoring.passAt} points to pass. Your game is saved if you leave.</p>
+        <p className="mt-4 text-base text-muted">You need {activity.scoring.passAt} points to pass. Your game is saved if you leave.</p>
       </Card>
     </div>
   );
@@ -192,16 +193,16 @@ function Game({ activity, state, onChange, onEndWeek, onRestart, weekResult, onD
   return (
     <div className="space-y-5">
       {weekResult && (
-        <div className="rounded-2xl bg-pine-800 p-6 text-white">
+        <div className="rounded-2xl border border-pine-500/30 bg-[radial-gradient(100%_120%_at_0%_0%,#14533f_0%,#0d1a16_60%)] p-6 text-white shadow-[0_0_60px_-20px_rgb(62_207_142/0.5)]">
           <div className="flex flex-wrap items-start gap-4">
             <div className="min-w-0 flex-1">
               <div className="text-lime">Week {weekResult.week - state.kpiHistory[0].week + 1} is done</div>
-              <h2 className="text-2xl font-bold">Here is what your decisions caused</h2>
+              <h2 className="text-2xl font-medium">Here is what your decisions caused</h2>
             </div>
-            <Button className="!bg-lime !text-pine-800" onClick={onDismissResult}>Plan week {weekNumber}</Button>
+            <Button className="!bg-lime !text-on-lime" onClick={onDismissResult}>Plan week {weekNumber}</Button>
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <div className="rounded-xl bg-white p-4 text-ink">
+            <div className="rounded-xl bg-surface p-4 text-ink">
               <EventList events={weekResult.events} />
             </div>
             <WeekKpis state={state} />
@@ -209,18 +210,18 @@ function Game({ activity, state, onChange, onEndWeek, onRestart, weekResult, onD
         </div>
       )}
 
-      <div className="sticky top-[60px] z-10 -mx-4 border-y border-line bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
+      <div className="sticky top-[60px] z-10 -mx-4 border-y border-line bg-surface/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-          <div className="font-display text-lg font-bold">Week {weekNumber} of {activity.weeks}</div>
-          <div className="text-[15px]"><span className="text-muted">Cash</span> <span className="font-semibold tabular-nums">{money(state.finance.cash)}</span></div>
-          <div className="text-[15px]"><span className="text-muted">OTIF so far</span> <span className="font-semibold">{pct(summary.otif)}</span></div>
+          <div className="font-display text-lg font-medium">Week {weekNumber} of {activity.weeks}</div>
+          <div className="text-base"><span className="text-muted">Cash</span> <span className="font-medium tabular-nums">{money(state.finance.cash)}</span></div>
+          <div className="text-base"><span className="text-muted">OTIF so far</span> <span className="font-medium">{pct(summary.otif)}</span></div>
           <div className="ml-auto flex gap-2">
             <Button variant="ghost" onClick={() => setConfirmRestart(true)}>Restart</Button>
             <Button onClick={() => { setMessage(null); onEndWeek(); }}>End week {weekNumber}</Button>
           </div>
         </div>
         {confirmRestart && (
-          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-coral-50 p-3 text-[15px]">
+          <div className="mt-3 flex flex-wrap items-center gap-3 rounded-lg bg-coral-50 p-3 text-base">
             <span>Restart from week 1? This round's progress will be lost.</span>
             <Button variant="danger" onClick={() => { setConfirmRestart(false); onRestart(); }}>Yes, restart</Button>
             <Button variant="ghost" onClick={() => setConfirmRestart(false)}>Keep playing</Button>
@@ -229,9 +230,9 @@ function Game({ activity, state, onChange, onEndWeek, onRestart, weekResult, onD
       </div>
 
       {message && (
-        <div role="status" className={`flex items-start gap-3 rounded-lg border p-3 text-[15px] ${message.tone === 'bad' ? 'border-coral/40 bg-coral-50' : 'border-good/30 bg-good-50'}`}>
+        <div role="status" className={`flex items-start gap-3 rounded-lg border p-3 text-base ${message.tone === 'bad' ? 'border-coral/40 bg-coral-50' : 'border-good/30 bg-good-50'}`}>
           <span className="flex-1">{message.text}</span>
-          <button type="button" className="text-muted" onClick={() => setMessage(null)} aria-label="Dismiss">✕</button>
+          <button type="button" className="text-muted" onClick={() => setMessage(null)} aria-label="Dismiss"><StatusIcon status="cancelled" className="h-4 w-4" /></button>
         </div>
       )}
 
@@ -243,10 +244,10 @@ function Game({ activity, state, onChange, onEndWeek, onRestart, weekResult, onD
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-4 text-[15px] font-semibold ${tab === t.id ? 'bg-pine-800 text-white' : 'bg-white text-pine-800 border border-line hover:bg-pine-50'}`}
+            className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-base font-medium ${tab === t.id ? 'bg-pine-500/15 text-lime border border-pine-500/40' : 'bg-surface text-pine-700 border border-line hover:bg-pine-50'}`}
           >
             {t.label}
-            {!!t.count && <span className={`rounded-full px-2 text-[13px] ${tab === t.id ? 'bg-lime text-pine-800' : 'bg-coral text-white'}`}>{t.count}</span>}
+            {!!t.count && <span className={`rounded-full px-2 text-sm ${tab === t.id ? 'bg-lime text-on-lime' : 'bg-coral text-white'}`}>{t.count}</span>}
           </button>
         ))}
       </div>
@@ -287,12 +288,12 @@ function Overview({ state }: { state: SimState }) {
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
       <Card>
-        <h2 className="mb-1 text-lg font-bold">Parts</h2>
-        <p className="mb-3 text-[15px] text-muted">Customers order about {weeklyUse} bikes a week, so each part is used about {weeklyUse} a week.</p>
+        <h2 className="mb-1 text-lg font-medium">Parts</h2>
+        <p className="mb-3 text-base text-muted">Customers order about {weeklyUse} bikes a week, so each part is used about {weeklyUse} a week.</p>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[440px] text-[15px]">
+          <table className="w-full min-w-[440px] text-base">
             <thead>
-              <tr className="border-b border-line text-left text-[13px] text-muted">
+              <tr className="border-b border-line text-left text-sm text-muted">
                 <th className="py-2 font-medium">Part</th>
                 <th className="py-2 text-right font-medium">On hand</th>
                 <th className="py-2 text-right font-medium">On order</th>
@@ -309,7 +310,7 @@ function Overview({ state }: { state: SimState }) {
                     <td className="py-2 text-right tabular-nums">{onHand}</td>
                     <td className="py-2 text-right tabular-nums">{incoming[m.id] ?? 0}</td>
                     <td className="py-2 text-right">
-                      <Badge tone={cover < 1 ? 'bad' : cover < 2 ? 'warning' : 'good'}>{cover.toFixed(1)}</Badge>
+                      <span className={`font-medium ${cover < 1 ? 'text-[#ff8a75]' : cover < 2 ? 'text-amber' : 'text-ink'}`}>{cover.toFixed(1)}</span>
                     </td>
                   </tr>
                 );
@@ -317,11 +318,11 @@ function Overview({ state }: { state: SimState }) {
             </tbody>
           </table>
         </div>
-        <p className="mt-3 text-[13px] text-muted">On order counts POs not yet received, including deliveries waiting on the dock.</p>
+        <p className="mt-3 text-sm text-muted">On order counts POs not yet received, including deliveries waiting on the dock</p>
       </Card>
       <Card>
-        <h2 className="mb-1 text-lg font-bold">Customer orders</h2>
-        <p className="mb-3 text-[15px] text-muted">
+        <h2 className="mb-1 text-lg font-medium">Customer orders</h2>
+        <p className="mb-3 text-base text-muted">
           {bikes} finished bikes in stock. Parts on hand can build {buildableFromParts(state, 'BIKE-CITY')} more. Orders ship at the end of the week they are due.
         </p>
         {open.length ? (
@@ -330,10 +331,10 @@ function Overview({ state }: { state: SimState }) {
               const late = o.requestedWeek < state.week;
               const dueNow = o.requestedWeek === state.week;
               return (
-                <li key={o.id} className="flex items-center gap-3 py-2 text-[15px]">
+                <li key={o.id} className="flex items-center gap-3 py-2 text-base">
                   <div className="min-w-0 flex-1">
                     <div className="font-medium">{customerName(state, o.customerId)}</div>
-                    <div className="text-[13px] text-muted">{o.id} · {o.lines[0].qty} bikes</div>
+                    <div className="text-sm text-muted"><Doc>{o.id}</Doc> · {o.lines[0].qty} bikes</div>
                   </div>
                   <Badge tone={late ? 'bad' : dueNow ? 'warning' : 'neutral'}>
                     {late ? `Late, was due week ${o.requestedWeek}` : dueNow ? 'Due this week' : `Due week ${o.requestedWeek}`}
@@ -343,7 +344,7 @@ function Overview({ state }: { state: SimState }) {
             })}
           </ul>
         ) : (
-          <p className="text-muted">No open orders.</p>
+          <p className="text-muted">No open orders</p>
         )}
       </Card>
     </div>
@@ -373,8 +374,8 @@ function Pipeline({ state, onOpen }: { state: SimState; onOpen: (tab: Tab) => vo
   return (
     <div className="space-y-4">
       <Card>
-        <h2 className="mb-1 text-lg font-bold">Every purchase, step by step</h2>
-        <p className="mb-3 text-[15px] text-muted">
+        <h2 className="mb-1 text-lg font-medium">Every purchase, step by step</h2>
+        <p className="mb-3 text-base text-muted">
           Each row follows one purchase order from requisition to payment. Every document points back to the one before it, which is what an ERP means by integration. Click a step to open it.
         </p>
         <DocFlowLegend />
@@ -384,8 +385,8 @@ function Pipeline({ state, onOpen }: { state: SimState; onOpen: (tab: Tab) => vo
         <DocFlowCard key={f.poId} flow={f} onSelect={(st) => onOpen(tabForStep(st))} />
       ))}
       {done.length > 0 && (
-        <details className="rounded-xl border border-line bg-white p-4">
-          <summary className="cursor-pointer font-semibold">Finished ({done.length})</summary>
+        <details className="rounded-xl border border-line bg-surface p-4">
+          <summary className="cursor-pointer font-medium">Finished ({done.length})</summary>
           <div className="mt-3 space-y-3">
             {done.map((f) => <DocFlowCard key={f.poId} flow={f} compact onSelect={(st) => onOpen(tabForStep(st))} />)}
           </div>
@@ -405,7 +406,7 @@ function Requisitions({ state, act }: { state: SimState; act: (a: Action) => voi
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
       <Card>
-        <h2 className="mb-3 text-lg font-bold">New purchase requisition</h2>
+        <h2 className="mb-3 text-lg font-medium">New purchase requisition</h2>
         <form
           className="space-y-3"
           onSubmit={(e) => {
@@ -415,17 +416,17 @@ function Requisitions({ state, act }: { state: SimState; act: (a: Action) => voi
           }}
         >
           <label className="block">
-            <span className="mb-1 block text-[15px] font-medium">Part</span>
-            <select id="pr-material" value={materialId} onChange={(e) => setMaterialId(e.target.value)} className="min-h-11 w-full rounded-lg border border-line bg-white px-3 text-base">
+            <span className="mb-1 block text-base font-medium">Part</span>
+            <select id="pr-material" value={materialId} onChange={(e) => setMaterialId(e.target.value)} className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base">
               {PARTS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select>
           </label>
           <label className="block">
-            <span className="mb-1 block text-[15px] font-medium">Quantity</span>
+            <span className="mb-1 block text-base font-medium">Quantity</span>
             <input id="pr-qty" type="number" min={1} step={1} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value) || 1))} className="min-h-11 w-full rounded-lg border border-line px-3 text-base" />
           </label>
           <label className="block">
-            <span className="mb-1 block text-[15px] font-medium">Reason (optional)</span>
+            <span className="mb-1 block text-base font-medium">Reason (optional)</span>
             <input id="pr-note" type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Frames run out in week 3" className="min-h-11 w-full rounded-lg border border-line px-3 text-base" />
           </label>
           <Button type="submit" className="w-full">Create requisition</Button>
@@ -433,7 +434,7 @@ function Requisitions({ state, act }: { state: SimState; act: (a: Action) => voi
       </Card>
 
       <Card>
-        <h2 className="mb-3 text-lg font-bold">Requisitions</h2>
+        <h2 className="mb-3 text-lg font-medium">Requisitions</h2>
         {!prs.length && <p className="text-muted">No requisitions yet. Create one when a part is running low.</p>}
         <ul className="space-y-3">
           {prs.map((pr) => {
@@ -443,13 +444,13 @@ function Requisitions({ state, act }: { state: SimState; act: (a: Action) => voi
             return (
               <li key={pr.id} className="rounded-lg border border-line p-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold">{pr.id}</span>
+                  <span className="font-medium"><Doc>{pr.id}</Doc></span>
                   <span>{line.qty} × {nameOf(line.materialId)}</span>
                   <Badge tone={pr.status === 'open' ? 'warning' : pr.status === 'approved' ? 'brand' : pr.status === 'converted' ? 'good' : 'neutral'}>
                     {pr.status === 'open' ? 'Waiting for approval' : pr.status === 'converted' ? 'Turned into a PO' : pr.status === 'approved' ? 'Approved' : 'Rejected'}
                   </Badge>
                 </div>
-                {pr.note && <div className="mt-1 text-[13px] text-muted">{pr.note}</div>}
+                {pr.note && <div className="mt-1 text-sm text-muted">{pr.note}</div>}
                 {pr.status === 'open' && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     <Button onClick={() => act({ type: 'approveRequisition', prId: pr.id })}>Approve</Button>
@@ -458,12 +459,12 @@ function Requisitions({ state, act }: { state: SimState; act: (a: Action) => voi
                 )}
                 {pr.status === 'approved' && (
                   <div className="mt-3 space-y-2">
-                    <div className="text-[15px] font-medium">Choose a vendor</div>
+                    <div className="text-base font-medium">Choose a vendor</div>
                     {sellers.map((v) => (
                       <label key={v.id} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${chosen === v.id ? 'border-pine-500 bg-pine-50' : 'border-line'}`}>
-                        <input type="radio" name={`vendor-${pr.id}`} checked={chosen === v.id} onChange={() => setVendorFor((m) => ({ ...m, [pr.id]: v.id }))} className="mt-1 h-4 w-4 accent-[#00463c]" />
-                        <div className="min-w-0 flex-1 text-[15px]">
-                          <div className="font-semibold">{v.name}</div>
+                        <input type="radio" name={`vendor-${pr.id}`} checked={chosen === v.id} onChange={() => setVendorFor((m) => ({ ...m, [pr.id]: v.id }))} className="mt-1 h-4 w-4 accent-[#3ecf8e]" />
+                        <div className="min-w-0 flex-1 text-base">
+                          <div className="font-medium">{v.name}</div>
                           <div className="text-muted">
                             {money2(v.prices[line.materialId])} each · {v.leadTimeWeeks} week lead time · on time {pct(v.onTimeRate)} · {v.paymentTerms}
                           </div>
@@ -490,8 +491,8 @@ function PurchaseOrders({ state, act }: { state: SimState; act: (a: Action) => v
   const STATUS: Record<string, string> = { open: 'Open', shipped: 'On the dock', received: 'Received', closed: 'Closed', cancelled: 'Cancelled' };
   return (
     <Card>
-      <h2 className="mb-3 text-lg font-bold">Purchase orders</h2>
-      {!pos.length && <p className="text-muted">No purchase orders yet.</p>}
+      <h2 className="mb-3 text-lg font-medium">Purchase orders</h2>
+      {!pos.length && <p className="text-muted">No purchase orders yet</p>}
       <ul className="space-y-3">
         {pos.map((po) => {
           const late = po.status === 'open' && po.expectedWeek > po.dueWeek;
@@ -499,18 +500,18 @@ function PurchaseOrders({ state, act }: { state: SimState; act: (a: Action) => v
           return (
             <li key={po.id} className="rounded-lg border border-line p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold">{po.id}</span>
+                <span className="font-medium"><Doc>{po.id}</Doc></span>
                 <span className="text-muted">{vendorName(state, po.vendorId)}</span>
                 <Badge tone={po.status === 'cancelled' ? 'neutral' : late ? 'bad' : po.status === 'open' ? 'brand' : 'good'}>{late ? 'Running late' : STATUS[po.status]}</Badge>
                 {po.expedited && <Badge tone="warning">Expedited</Badge>}
                 {!po.prId && <Badge tone="warning">No requisition</Badge>}
               </div>
-              <div className="mt-1 text-[15px]">
+              <div className="mt-1 text-base">
                 {po.lines.map((l) => `${l.qty} × ${nameOf(l.materialId)} at ${money2(l.unitPrice)}`).join(', ')} · {money(lineTotal(po.lines))}
               </div>
               {po.status === 'open' && (
                 <>
-                  <div className="mt-1 text-[13px] text-muted">
+                  <div className="mt-1 text-sm text-muted">
                     Promised for week {po.dueWeek}{po.expectedWeek !== po.dueWeek ? `, now expected week ${po.expectedWeek}` : ''}
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -537,27 +538,27 @@ function Receiving({ state, act }: { state: SimState; act: (a: Action) => void }
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <Card>
-        <h2 className="mb-1 text-lg font-bold">Waiting on the dock</h2>
-        <p className="mb-3 text-[15px] text-muted">Parts here cannot be used until you post a goods receipt.</p>
-        {!waiting.length && <p className="text-muted">The dock is empty.</p>}
+        <h2 className="mb-1 text-lg font-medium">Waiting on the dock</h2>
+        <p className="mb-3 text-base text-muted">Parts here cannot be used until you post a goods receipt.</p>
+        {!waiting.length && <p className="text-muted">The dock is empty</p>}
         <ul className="space-y-3">
           {waiting.map((s) => (
             <li key={s.id} className="rounded-lg border border-amber/40 bg-amber-50 p-3">
-              <div className="font-semibold">{s.id} for {s.poId}</div>
-              <div className="text-[15px]">{vendorName(state, s.vendorId)} · {s.lines.map((l) => `${l.qtyShipped} × ${nameOf(l.materialId)}`).join(', ')}</div>
-              <div className="mt-1 text-[13px] text-muted">Arrived week {s.week}</div>
+              <div className="font-medium"><Doc>{s.id}</Doc> for <Doc>{s.poId}</Doc></div>
+              <div className="text-base">{vendorName(state, s.vendorId)} · {s.lines.map((l) => `${l.qtyShipped} × ${nameOf(l.materialId)}`).join(', ')}</div>
+              <div className="mt-1 text-sm text-muted">Arrived week {s.week}</div>
               <Button className="mt-3" onClick={() => act({ type: 'postGoodsReceipt', shipmentId: s.id })}>Inspect and post goods receipt</Button>
             </li>
           ))}
         </ul>
       </Card>
       <Card>
-        <h2 className="mb-3 text-lg font-bold">Goods receipts</h2>
-        {!receipts.length && <p className="text-muted">None posted yet.</p>}
+        <h2 className="mb-3 text-lg font-medium">Goods receipts</h2>
+        {!receipts.length && <p className="text-muted">None posted yet</p>}
         <ul className="divide-y divide-line">
           {receipts.map((r) => (
-            <li key={r.id} className="py-2 text-[15px]">
-              <span className="font-semibold">{r.id}</span> for {r.poId}, week {r.week}:{' '}
+            <li key={r.id} className="py-2 text-base">
+              <span className="font-medium"><Doc>{r.id}</Doc></span> for <Doc>{r.poId}</Doc>, week {r.week}:{' '}
               {r.lines.map((l) => `${l.qtyReceived} good${l.qtyDamaged ? `, ${l.qtyDamaged} damaged` : ''} ${nameOf(l.materialId).toLowerCase()}`).join('; ')}
               {r.lines.some((l) => l.qtyDamaged) && <span className="ml-2"><Badge tone="warning">OS&amp;D</Badge></span>}
             </li>
@@ -582,8 +583,8 @@ function Invoices({ state, act }: { state: SimState; act: (a: Action) => void })
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <Card>
-        <h2 className="mb-3 text-lg font-bold">Invoice inbox</h2>
-        {!unpaid.length && <p className="text-muted">No invoices waiting.</p>}
+        <h2 className="mb-3 text-lg font-medium">Invoice inbox</h2>
+        {!unpaid.length && <p className="text-muted">No invoices waiting</p>}
         <ul className="space-y-3">
           {unpaid.map((inv) => {
             const m = MATCH[inv.matchStatus];
@@ -592,17 +593,17 @@ function Invoices({ state, act }: { state: SimState; act: (a: Action) => void })
             return (
               <li key={inv.id} className="rounded-lg border border-line p-3">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold">{inv.id}</span>
-                  <span className="text-muted">{vendorName(state, inv.vendorId)} · {inv.poId}</span>
+                  <span className="font-medium"><Doc>{inv.id}</Doc></span>
+                  <span className="text-muted">{vendorName(state, inv.vendorId)} · <Doc>{inv.poId}</Doc></span>
                   <Badge tone={m.tone}>{m.label}</Badge>
                 </div>
-                <div className="mt-1 text-[15px]">
-                  {inv.lines.map((l) => `${l.qty} × ${nameOf(l.materialId)} at ${money2(l.unitPrice)}`).join(', ')} · <span className="font-semibold">{money2(inv.total)}</span>
+                <div className="mt-1 text-base">
+                  {inv.lines.map((l) => `${l.qty} × ${nameOf(l.materialId)} at ${money2(l.unitPrice)}`).join(', ')} · <span className="font-medium">{money2(inv.total)}</span>
                 </div>
-                <ul className="mt-1 text-[13px] text-muted">
+                <ul className="mt-1 text-sm text-muted">
                   {inv.matchNotes.map((n) => <li key={n}>{n}</li>)}
                 </ul>
-                <div className="mt-2 flex flex-wrap gap-2 text-[13px]">
+                <div className="mt-2 flex flex-wrap gap-2 text-sm">
                   <Badge tone={dueSoon ? 'bad' : 'neutral'}>{dueSoon ? `Due this week (week ${inv.dueWeek})` : `Due week ${inv.dueWeek}`}</Badge>
                   {discount && <Badge tone="good">2% off if paid by week {inv.discountWeek}</Badge>}
                 </div>
@@ -622,12 +623,12 @@ function Invoices({ state, act }: { state: SimState; act: (a: Action) => void })
         </ul>
       </Card>
       <Card>
-        <h2 className="mb-3 text-lg font-bold">Paid</h2>
-        {!paid.length && <p className="text-muted">Nothing paid yet.</p>}
+        <h2 className="mb-3 text-lg font-medium">Paid</h2>
+        {!paid.length && <p className="text-muted">Nothing paid yet</p>}
         <ul className="divide-y divide-line">
           {paid.map((i) => (
-            <li key={i.id} className="flex items-center justify-between gap-2 py-2 text-[15px]">
-              <span>{i.id} · {vendorName(state, i.vendorId)}</span>
+            <li key={i.id} className="flex items-center justify-between gap-2 py-2 text-base">
+              <span><Doc>{i.id}</Doc> · {vendorName(state, i.vendorId)}</span>
               <span className="tabular-nums">{money2(i.total)}</span>
             </li>
           ))}
@@ -673,24 +674,24 @@ function FinalResults({ activity, state, prediction, pending, onPredict, onRetry
       </div>
       <div className="grid gap-5 lg:grid-cols-2">
         <Card>
-          <h2 className="mb-3 text-lg font-bold">Targets</h2>
+          <h2 className="mb-3 text-lg font-medium">Targets</h2>
           <ul className="space-y-2">
             {results.map((r) => (
               <li key={r.kpi} className="flex items-start gap-3">
-                <span className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white ${r.met ? 'bg-good' : 'bg-coral'}`}>{r.met ? '✓' : '✗'}</span>
+                <span className={`mt-1 shrink-0 ${r.met ? 'text-good' : 'text-[#ff8a75]'}`}><StatusIcon status={r.met ? 'done' : 'cancelled'} className="h-4 w-4" /></span>
                 <div className="min-w-0 flex-1">
                   <div>{r.label}</div>
-                  <div className="text-[13px] text-muted">You: {formatKpi(r.kpi, r.actual)}</div>
+                  <div className="text-sm text-muted">You: {formatKpi(r.kpi, r.actual)}</div>
                 </div>
-                <Badge tone={r.met ? 'good' : 'neutral'}>{r.met ? r.points : 0} / {r.points}</Badge>
+                <span className={`shrink-0 text-sm tabular-nums ${r.met ? 'text-good' : 'text-muted'}`}>{r.met ? r.points : 0} / {r.points}</span>
               </li>
             ))}
           </ul>
         </Card>
         <Card>
-          <h2 className="mb-3 text-lg font-bold">OTIF by week</h2>
+          <h2 className="mb-3 text-lg font-medium">OTIF by week</h2>
           <OtifBars history={state.kpiHistory} />
-          <h2 className="mb-2 mt-6 text-lg font-bold">Inventory value by week</h2>
+          <h2 className="mb-2 mt-6 text-lg font-medium">Inventory value by week</h2>
           <MoneyLine history={state.kpiHistory} pick={(k) => k.inventoryValue} label="Inventory value by week" />
         </Card>
       </div>
@@ -706,8 +707,8 @@ function FinalResults({ activity, state, prediction, pending, onPredict, onRetry
         onJumpToWeek={jumpToWeek}
         onReplay={onReplay}
       />
-      <details className="rounded-xl border border-line bg-white p-5" open={logOpen} onToggle={(e) => setLogOpen(e.currentTarget.open)}>
-        <summary className="cursor-pointer text-lg font-bold">Full event log</summary>
+      <details className="rounded-xl border border-line bg-surface p-5" open={logOpen} onToggle={(e) => setLogOpen(e.currentTarget.open)}>
+        <summary className="cursor-pointer text-lg font-medium">Full event log</summary>
         <div className="mt-4"><EventList events={state.events} idPrefix="log-week-" /></div>
       </details>
     </div>
