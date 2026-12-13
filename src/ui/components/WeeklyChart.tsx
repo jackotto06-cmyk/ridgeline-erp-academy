@@ -10,7 +10,7 @@ export function OtifBars({ history }: { history: WeeklyKpis[] }) {
         const v = k.otif;
         const tone = v === null ? 'bg-line' : v >= 0.9 ? 'bg-good' : v >= 0.7 ? 'bg-amber' : 'bg-coral';
         return (
-          <div key={k.week} className="flex items-center gap-3 text-[13px]">
+          <div key={k.week} className="flex items-center gap-3 text-sm">
             <div className="w-14 shrink-0 text-muted">Week {k.week}</div>
             <div className="h-4 flex-1 overflow-hidden rounded bg-paper">
               <div className={`h-full rounded ${tone}`} style={{ width: `${v === null ? 0 : Math.max(2, v * 100)}%` }} />

@@ -2,6 +2,7 @@
 
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
 
   --color-pine-50: #eef7f4;
@@ -53,7 +54,7 @@ h3 {
   }
 }
 
-/* Document-flow chips: a short pop when a chip changes status, one pulse for blocked steps. */
+/* Document-flow chips: a short pop when a chip changes status. */
 @keyframes flow-pop {
   from {
     transform: scale(0.94);
@@ -65,21 +66,6 @@ h3 {
   }
 }
 
-@keyframes flow-pulse {
-  0% {
-    box-shadow: 0 0 0 0 rgb(255 111 89 / 0.55);
-  }
-  100% {
-    box-shadow: 0 0 0 10px rgb(255 111 89 / 0);
-  }
-}
-
 .flow-chip {
   animation: flow-pop 0.35s ease-out;
-}
-
-.flow-chip.flow-pulse {
-  animation:
-    flow-pop 0.35s ease-out,
-    flow-pulse 1.2s ease-out 0.35s 1;
 }

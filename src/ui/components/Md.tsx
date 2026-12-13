@@ -2,6 +2,7 @@
 // bullet and numbered lists. It builds React elements, never raw HTML.
 
 import type { ReactNode } from 'react';
+import { docText } from './DocText';
 
 function inline(text: string): ReactNode[] {
   const parts: ReactNode[] = [];
@@ -10,18 +11,18 @@ function inline(text: string): ReactNode[] {
   let m: RegExpExecArray | null;
   let key = 0;
   while ((m = re.exec(text))) {
-    if (m.index > last) parts.push(text.slice(last, m.index));
+    if (m.index > last) parts.push(...docText(text.slice(last, m.index)));
     const token = m[0];
     parts.push(
       token.startsWith('**') ? (
-        <strong key={key++} className="font-semibold text-ink">{token.slice(2, -2)}</strong>
+        <strong key={key++} className="font-medium text-ink">{token.slice(2, -2)}</strong>
       ) : (
-        <em key={key++}>{token.slice(1, -1)}</em>
+        <span key={key++} className="font-medium text-ink">{token.slice(1, -1)}</span>
       ),
     );
     last = m.index + token.length;
   }
-  if (last < text.length) parts.push(text.slice(last));
+  if (last < text.length) parts.push(...docText(text.slice(last)));
   return parts;
 }
 

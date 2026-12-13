@@ -14,6 +14,7 @@ import { CSS } from '@dnd-kit/utilities';
 import type { ProcessOrderActivity } from '../../content/schema';
 import { scoreOrder } from '../../content/scoring';
 import { Button, Card } from '../components/ui';
+import { StatusIcon } from '../components/DocFlow';
 import { ResultBanner, type ActivityProps } from '../screens/ActivityScreen';
 
 /** Deterministic shuffle that never returns the correct order. */
@@ -60,7 +61,7 @@ export function ProcessOrder({ activity, onDone, onContinue, continueLabel }: Ac
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       <Card>
-        <p className="mb-4 text-[15px] text-muted">
+        <p className="mb-4 text-base text-muted">
           Drag a step, or use the arrow buttons. Keyboard: focus a step, press Space, move with the arrow keys, press Space again.
         </p>
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
@@ -101,7 +102,7 @@ export function ProcessOrder({ activity, onDone, onContinue, continueLabel }: Ac
               continueLabel={continueLabel}
             />
             <Card>
-              <h2 className="mb-2 text-lg font-bold">The correct order</h2>
+              <h2 className="mb-2 text-lg font-medium">The correct order</h2>
               <ol className="list-decimal space-y-1 pl-5">
                 {activity.correctOrder.map((id) => <li key={id}>{steps.get(id)!.label}</li>)}
               </ol>
@@ -110,7 +111,7 @@ export function ProcessOrder({ activity, onDone, onContinue, continueLabel }: Ac
           </>
         ) : (
           <Card>
-            <h2 className="mb-2 text-lg font-bold">How it is scored</h2>
+            <h2 className="mb-2 text-lg font-medium">How it is scored</h2>
             <p className="text-muted">
               Each step in the right position earns its share of the points. You need {activity.scoring.passAt} to pass, and you
               can try again as often as you like.
@@ -134,7 +135,7 @@ function SortableStep({ id, index, label, status, hint, disabled, onUp, onDown }
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`flex items-center gap-3 rounded-lg border p-2 pl-3 ${tone} ${isDragging ? 'relative z-10 shadow-lg' : ''}`}
     >
-      <span className="w-6 shrink-0 text-center font-display font-bold text-muted">{index + 1}</span>
+      <span className="w-6 shrink-0 text-center font-display font-medium text-muted">{index + 1}</span>
       <div
         {...attributes}
         {...listeners}
@@ -142,7 +143,7 @@ function SortableStep({ id, index, label, status, hint, disabled, onUp, onDown }
         aria-label={`Step: ${label}`}
       >
         <div className="font-medium">{label}</div>
-        {hint && <div className="text-[13px] text-[#c2412d]">Hint: {hint}</div>}
+        {hint && <div className="text-sm text-[#c2412d]">Hint: {hint}</div>}
       </div>
       {!disabled && (
         <div className="flex shrink-0 gap-1">
@@ -150,7 +151,7 @@ function SortableStep({ id, index, label, status, hint, disabled, onUp, onDown }
           <button type="button" className="h-11 w-11 rounded-lg border border-line bg-white text-lg disabled:opacity-30" disabled={!onDown} onClick={onDown} aria-label={`Move "${label}" down`}>↓</button>
         </div>
       )}
-      {status !== null && <span className="shrink-0 pr-2 font-bold">{status ? '✓' : '✗'}</span>}
+      {status !== null && <span className={`shrink-0 pr-2 ${status ? 'text-good' : 'text-[#c2412d]'}`}><StatusIcon status={status ? 'done' : 'cancelled'} className="h-4 w-4" /><span className="sr-only">{status ? 'Correct' : 'Wrong'}</span></span>}
     </li>
   );
 }

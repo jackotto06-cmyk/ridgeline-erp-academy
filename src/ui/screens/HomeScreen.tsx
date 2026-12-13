@@ -22,7 +22,7 @@ export function HomeScreen() {
         <div className="grid gap-8 p-6 sm:p-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-center">
           <div>
             <p className="mb-3 text-lime">You just joined {company.name}</p>
-            <h1 className="text-4xl font-bold leading-[1.05] sm:text-5xl">Learn ERP by running a company</h1>
+            <h1 className="text-4xl font-medium leading-[1.05] sm:text-5xl">Learn ERP by running a company</h1>
             <p className="mt-4 max-w-xl text-white/85">
               {company.tagline} Buy the parts, keep customers happy, pay vendors the right way, and watch every decision
               show up in your KPIs.
@@ -30,7 +30,7 @@ export function HomeScreen() {
             <div className="mt-6 flex flex-wrap gap-3">
               {next ? (
                 <ButtonLink to={itemPath(next)} className="!bg-lime !text-pine-800 hover:!bg-white">
-                  {doneCount ? 'Continue' : 'Start'}: {nextTitle}
+                  {doneCount ? `Continue: ${nextTitle}` : 'Start the first lesson'}
                 </ButtonLink>
               ) : (
                 <ButtonLink to="/kpis" className="!bg-lime !text-pine-800">See your KPIs</ButtonLink>
@@ -42,26 +42,29 @@ export function HomeScreen() {
         </div>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-3">
-        {LOOP.map((s, i) => (
-          <Card key={s.name}>
-            <div className="mb-2 flex items-center gap-2">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lime font-display text-sm font-bold text-pine-800">{i + 1}</span>
-              <h2 className="text-lg font-bold">{s.name}</h2>
-            </div>
-            <p className="text-muted">{s.text}</p>
-          </Card>
-        ))}
+      <section>
+        <h2 className="mb-4 text-lg font-medium">How each module works</h2>
+        <ol className="grid gap-6 md:grid-cols-3 md:gap-8">
+          {LOOP.map((s, i) => (
+            <li key={s.name} className="border-t border-line pt-4">
+              <div className="mb-1 flex items-baseline gap-2">
+                <span className="font-mono text-sm text-muted">0{i + 1}</span>
+                <h3 className="font-medium">{s.name}</h3>
+              </div>
+              <p className="text-muted">{s.text}</p>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      <section className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <section className="grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card>
-          <h2 className="text-xl font-bold">Module 2: Procure-to-pay</h2>
+          <h2 className="text-xl font-medium">Module 2: Procure-to-pay</h2>
           <p className="mt-1 text-muted">{doneCount} of {total} steps done</p>
           <div className="mt-3"><ProgressBar value={doneCount / total} label="Module 2 progress" /></div>
         </Card>
         <Card>
-          <h2 className="text-xl font-bold">Your last business round</h2>
+          <h2 className="text-xl font-medium">Your last business round</h2>
           {lastRun ? (
             <div className="mt-3 grid grid-cols-3 gap-2">
               <KpiTile label="OTIF" value={pct(lastRun.summary.otif)} />
@@ -69,7 +72,7 @@ export function HomeScreen() {
               <KpiTile label="Lost orders" value={`${lastRun.summary.lostOrders}`} />
             </div>
           ) : (
-            <p className="mt-1 text-muted">Finish the six-week purchasing round to see your KPIs here.</p>
+            <p className="mt-1 text-muted">Finish the six-week purchasing round to see your KPIs here</p>
           )}
         </Card>
       </section>
@@ -93,7 +96,7 @@ function FactoryFlow() {
           <g key={s}>
             <rect x={x} y={y} width="144" height="60" rx="10" fill={last ? '#e6f5c8' : '#00463c'} stroke="#a9d6c9" strokeWidth="1.25" />
             <text x={x + 14} y={y + 24} fontSize="12" fill={last ? '#00463c' : '#a9d6c9'}>Step {i + 1}</text>
-            <text x={x + 14} y={y + 44} fontSize="15" fontWeight="600" fill={last ? '#00463c' : '#ffffff'}>{s}</text>
+            <text x={x + 14} y={y + 44} fontSize="15" fontWeight="500" fill={last ? '#00463c' : '#ffffff'}>{s}</text>
           </g>
         );
       })}

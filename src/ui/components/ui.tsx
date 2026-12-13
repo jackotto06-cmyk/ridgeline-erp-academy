@@ -11,7 +11,7 @@ const VARIANTS: Record<Variant, string> = {
 };
 
 const BASE =
-  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-[15px] font-semibold transition-colors disabled:cursor-not-allowed';
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-4 py-2 text-base font-medium transition-colors disabled:cursor-not-allowed';
 
 export function Button({ variant = 'primary', className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   return <button type="button" className={`${BASE} ${VARIANTS[variant]} ${className}`} {...props} />;
@@ -36,7 +36,7 @@ const TONES: Record<Tone, string> = {
 
 export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
   return (
-    <span className={`inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[13px] font-medium ${TONES[tone]}`}>
+    <span className={`inline-flex items-center whitespace-nowrap rounded-md border px-2 py-0.5 text-sm font-medium ${TONES[tone]}`}>
       {children}
     </span>
   );
@@ -55,9 +55,9 @@ export function KpiTile({ label, value, note, tone = 'neutral' }: { label: strin
   const color = tone === 'good' ? 'text-good' : tone === 'bad' ? 'text-[#c2412d]' : tone === 'warning' ? 'text-amber' : 'text-ink';
   return (
     <div className="min-w-0 rounded-xl border border-line bg-white p-4">
-      <div className="text-[13px] text-muted">{label}</div>
-      <div className={`font-display text-2xl font-bold ${color}`}>{value}</div>
-      {note && <div className="mt-0.5 text-[13px] text-muted">{note}</div>}
+      <div className="text-sm text-muted">{label}</div>
+      <div className={`font-display text-2xl font-medium tabular-nums ${color}`}>{value}</div>
+      {note && <div className="mt-0.5 text-sm text-muted">{note}</div>}
     </div>
   );
 }
@@ -66,7 +66,7 @@ export function PageTitle({ eyebrow, title, children }: { eyebrow?: string; titl
   return (
     <div className="mb-6">
       {eyebrow && <div className="mb-1 text-sm font-medium text-pine-500">{eyebrow}</div>}
-      <h1 className="text-3xl font-bold leading-tight sm:text-4xl">{title}</h1>
+      <h1 className="text-3xl font-medium leading-tight sm:text-4xl">{title}</h1>
       {children && <div className="mt-2 max-w-2xl text-muted">{children}</div>}
     </div>
   );

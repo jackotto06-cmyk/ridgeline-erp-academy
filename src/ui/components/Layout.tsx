@@ -11,7 +11,7 @@ export function Layout() {
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-20 bg-pine-800 text-white">
         <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-3">
-          <Link to="/" className="flex items-center gap-2 font-display text-lg font-bold">
+          <Link to="/" className="flex items-center gap-2 font-display text-lg font-medium">
             <Logo />
             Ridgeline <span className="hidden font-normal text-lime/80 sm:inline">ERP Academy</span>
           </Link>
@@ -22,7 +22,7 @@ export function Layout() {
                 to={n.to}
                 end={n.end}
                 className={({ isActive }) =>
-                  `rounded-lg px-3 py-2 text-[15px] font-medium ${isActive ? 'bg-white/15 text-white' : 'text-white/80 hover:bg-white/10'}`
+                  `rounded-lg px-3 py-2 text-base font-medium ${isActive ? 'bg-white/15 text-white' : 'text-white/80 hover:bg-white/10'}`
                 }
               >
                 {n.label}
@@ -35,7 +35,7 @@ export function Layout() {
         <Outlet />
       </main>
       <footer className="border-t border-line bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-5 text-[13px] text-muted">
+        <div className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted">
           Ridgeline Bikes is a fictional company. Progress is saved in this browser only.
         </div>
       </footer>

@@ -3,6 +3,7 @@
 // Used in lessons, the Pipeline tab and the debrief, so all three share one picture.
 
 import type { DocFlow as DocFlowData, FlowStatus, FlowStep, FlowStepKind } from '../../engine';
+import { Doc } from './DocText';
 
 export const STEP_LABEL: Record<FlowStepKind, string> = {
   requisition: 'Requisition',
@@ -69,20 +70,20 @@ export function DocFlow({ steps, highlight = [], compact = false, onSelect, labe
         const clickable = !!onSelect && step.status !== 'pending' && step.status !== 'cancelled';
         const body = (
           <>
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-muted">{i + 1}. {STEP_LABEL[step.kind]}</div>
-            {!compact && <div className="truncate font-semibold tabular-nums">{step.docId || ' '}</div>}
-            <div className={`mt-0.5 flex items-center gap-1 text-[13px] font-semibold ${style.text}`}>
+            <div className="text-xs font-medium text-muted">{i + 1}. {STEP_LABEL[step.kind]}</div>
+            {!compact && <div className="truncate font-medium ">{step.docId ? <Doc>{step.docId}</Doc> : ' '}</div>}
+            <div className={`mt-0.5 flex items-center gap-1 text-sm font-medium ${style.text}`}>
               <StatusIcon status={step.status} />
               <span className="sr-only">{style.word}:</span>
               <span className={step.status === 'cancelled' ? 'line-through' : ''}>{step.label}</span>
             </div>
-            {step.detail && <div className="mt-0.5 text-[12px] leading-snug text-muted">{step.detail}</div>}
-            {compact && step.docId && <div className="mt-0.5 text-[12px] tabular-nums text-muted">{step.docId}</div>}
+            {step.detail && <div className="mt-0.5 text-xs leading-snug text-muted">{step.detail}</div>}
+            {compact && step.docId && <div className="mt-0.5 text-xs text-muted"><Doc>{step.docId}</Doc></div>}
           </>
         );
         const box = `flow-chip h-full w-full rounded-lg border-2 text-left ${compact ? 'p-2' : 'p-2.5'} ${style.box} ${
           focused ? 'ring-2 ring-pine-500 ring-offset-2' : ''
-        } ${dimmed ? 'opacity-55' : ''} ${step.status === 'blocked' ? 'flow-pulse' : ''}`;
+        } ${dimmed ? 'opacity-55' : ''}`;
         return (
           <li key={`${step.kind}-${step.status}-${step.label}`} className="flex min-w-0 items-stretch @4xl:flex-1">
             {i > 0 && (
@@ -113,10 +114,10 @@ export function DocFlowCard({ flow, highlight, compact, onSelect, note }: {
 }) {
   return (
     <div className="rounded-xl border border-line bg-white p-3">
-      <div className="mb-2 flex flex-wrap items-baseline gap-x-2 text-[15px]">
-        <span className="font-semibold">{flow.poId}</span>
+      <div className="mb-2 flex flex-wrap items-baseline gap-x-2 text-base">
+        <span className="font-medium"><Doc>{flow.poId}</Doc></span>
         <span className="text-muted">{flow.vendorName} · {flow.summary}</span>
-        {note && <span className="ml-auto text-[13px] text-muted">{note}</span>}
+        {note && <span className="ml-auto text-sm text-muted">{note}</span>}
       </div>
       <DocFlow steps={flow.steps} highlight={highlight} compact={compact} onSelect={onSelect} label={`Document flow for ${flow.poId}`} />
     </div>
@@ -127,7 +128,7 @@ export function DocFlowCard({ flow, highlight, compact, onSelect, note }: {
 export function DocFlowLegend() {
   const shown: FlowStatus[] = ['done', 'waiting', 'late', 'blocked', 'problem', 'skipped'];
   return (
-    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px]">
+    <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
       {shown.map((s) => (
         <li key={s} className={`flex items-center gap-1 ${STATUS_STYLE[s].text}`}>
           <StatusIcon status={s} /> {STATUS_STYLE[s].word}
