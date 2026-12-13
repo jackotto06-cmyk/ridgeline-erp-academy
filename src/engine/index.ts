@@ -10,3 +10,8 @@ export type { RunSummary } from './kpis';
 export { threeWayMatch, matchInvoice, termsInWeeks, receivedGoodQty, damagedQty } from './processes/procureToPay';
 export { availabilityCheck, available } from './processes/orderToCash';
 export { buildableFromParts, buildNeed } from './processes/production';
+export { replayToWeek } from './replay';
+export { buildDocFlow, buildDocFlows, startWeek, FLOW_STEPS } from './docFlow';
+export type { DocFlow, FlowStep, FlowStepKind, FlowStatus } from './docFlow';
+export { explainRun } from './debrief';
+export type { CauseChain, ChainLink, DebriefKpi, FixKind, ExplainOptions } from './debrief';

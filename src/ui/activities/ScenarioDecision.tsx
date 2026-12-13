@@ -6,6 +6,8 @@ import { money, pct } from '../components/format';
 import { simulateDecision, type OptionOutcome } from '../sim/simulate';
 import { EventList } from '../sim/EventList';
 import { ResultBanner, type ActivityProps } from '../screens/ActivityScreen';
+import { DecisionDebrief } from '../sim/DebriefPanel';
+import { explainRun } from '../../engine';
 
 export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }: ActivityProps<ScenarioDecisionActivity>) {
   const [choice, setChoice] = useState<string | null>(null);
@@ -17,6 +19,12 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
 
   const chosen = activity.options.find((o) => o.id === choice);
   const outcome = choice ? outcomes.get(choice)! : null;
+  // Only customer-service chains: the decision here is about the late shipment.
+  const chains = outcome ? explainRun(outcome.state).filter((c) => c.kpis.includes('otif') || c.kpis.includes('lostOrders')) : [];
+  const bestOther = chosen
+    ? activity.options.filter((o) => o.id !== chosen.id && o.points > chosen.points).sort((a, b) => b.points - a.points)[0]
+    : undefined;
+  const bestOutcome = bestOther ? outcomes.get(bestOther.id)! : undefined;
 
   const choose = (id: string) => {
     setChoice(id);
@@ -64,6 +72,23 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
             <h2 className="text-2xl font-bold">The simulation ran {activity.simulateWeeks} weeks</h2>
             <p className="mt-3 max-w-3xl text-white/90">{chosen.feedback}</p>
           </div>
+
+          <DecisionDebrief
+            state={outcome.state}
+            chains={chains}
+            best={
+              bestOther && bestOutcome
+                ? {
+                    label: bestOther.label,
+                    otif: pct(bestOutcome.summary.otif),
+                    cost: money(bestOutcome.decisionCost),
+                    lost: bestOutcome.summary.lostOrders,
+                    points: bestOther.points,
+                  }
+                : undefined
+            }
+            tip={activity.debrief}
+          />
 
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
             <Card>

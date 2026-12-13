@@ -19,12 +19,12 @@ export function advanceWeek(state: SimState): StepResult {
   const W = s.week;
 
   // ----- Close week W -----
-  assemble(s, events);
+  const { shortParts } = assemble(s, events);
   const tally = shipDueOrders(s, events);
   const lostOrders = cancelStaleOrders(s, events);
   chargeLateFees(s, events);
   chargeWeeklyCosts(s);
-  const kpis = weeklyKpis(s, { ...tally, lostOrders });
+  const kpis = weeklyKpis(s, { ...tally, lostOrders, shortParts });
   s.kpiHistory.push(kpis);
 
   // ----- Open week W + 1 -----

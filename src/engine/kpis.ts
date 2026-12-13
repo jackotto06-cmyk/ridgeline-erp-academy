@@ -15,7 +15,7 @@ const COST_CATEGORIES: LedgerCategory[] = [
 /** KPIs for the week that just finished. Call after shipping, before the week advances. */
 export function weeklyKpis(
   state: SimState,
-  tally: { revenue: number; cogs: number; lostOrders: number },
+  tally: { revenue: number; cogs: number; lostOrders: number; shortParts?: string[] },
 ): WeeklyKpis {
   const week = state.week;
   const due = state.docs.salesOrders.filter((o) => o.requestedWeek === week);
@@ -44,6 +44,7 @@ export function weeklyKpis(
     totalCost: round2(totalCost),
     cash: round2(state.finance.cash),
     lostOrders: tally.lostOrders,
+    shortParts: tally.shortParts ?? [],
   };
 }
 

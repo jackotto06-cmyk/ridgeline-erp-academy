@@ -8,14 +8,14 @@ const DOT: Record<SimEvent['kind'], string> = {
   bad: 'bg-coral',
 };
 
-export function EventList({ events, hideRoutine = false }: { events: SimEvent[]; hideRoutine?: boolean }) {
+export function EventList({ events, hideRoutine = false, idPrefix }: { events: SimEvent[]; hideRoutine?: boolean; /** Gives each week heading an id, so links can jump to it. */ idPrefix?: string }) {
   const shown = hideRoutine ? events.filter((e) => e.kind !== 'info' || /late|cancel|short/i.test(e.text)) : events;
   if (!shown.length) return <p className="text-muted">Nothing notable happened.</p>;
   return (
     <ol className="space-y-4">
       {groupByWeek(shown).map(([week, list]) => (
         <li key={week}>
-          <div className="mb-1.5 font-display font-bold">Week {week}</div>
+          <div id={idPrefix ? `${idPrefix}${week}` : undefined} tabIndex={idPrefix ? -1 : undefined} className="mb-1.5 scroll-mt-32 font-display font-bold">Week {week}</div>
           <ul className="space-y-1.5">
             {list.map((e, i) => (
               <li key={i} className="flex gap-2.5 text-[15px]">

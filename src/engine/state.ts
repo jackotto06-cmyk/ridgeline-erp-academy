@@ -72,6 +72,7 @@ export function createInitialState(master: MasterData, scenario: ScenarioSpec): 
     counters: { ...EMPTY_COUNTERS },
     events: [],
     kpiHistory: [],
+    actionLog: [],
     audit: { posWithoutRequisition: 0, invoicesPaidUnmatched: 0, invoicesPastDue: 0, discountsTaken: 0 },
   };
 

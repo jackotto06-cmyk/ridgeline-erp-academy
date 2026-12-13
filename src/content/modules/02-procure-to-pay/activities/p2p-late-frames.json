@@ -38,5 +38,6 @@
       "points": 30,
       "feedback": "This saved money this month but failed your biggest customer: Metro's 12 bikes shipped a week late, so OTIF fell to 75%. Customers like Metro track OTIF and may fine you or move business elsewhere. A supplier's delay became your delay."
     }
-  ]
+  ],
+  "debrief": { "text": "When a supplier slips, compare the cost of each fix with the cost of failing the customer. A backup vendor is often cheaper than a rush fee, and both beat a missed OTIF.", "lessonId": "p2p-receiving", "screen": 2 }
 }

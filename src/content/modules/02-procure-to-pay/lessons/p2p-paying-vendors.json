@@ -7,12 +7,38 @@
     {
       "title": "Payment terms",
       "body": "Every vendor agreement sets **payment terms**: how long you have to pay after the invoice.\n\n- **NET30**: pay the full amount within 30 days (4 weeks in the game).\n- **NET15**: pay within 15 days (2 weeks).\n- **2/10 NET30**: take a **2% discount** if you pay within 10 days (1 week), otherwise pay in full within 30.\n\nA 2% discount for paying 20 days early is worth about 37% a year. That is why finance teams almost always take it when cash allows.",
-      "callout": { "kind": "real-world", "text": "Large retailers often push suppliers to NET60 or NET90 terms to hold on to cash longer. Suppliers in turn negotiate early-pay discounts to get paid sooner." }
+      "callout": { "kind": "real-world", "text": "Large retailers often push suppliers to NET60 or NET90 terms to hold on to cash longer. Suppliers in turn negotiate early-pay discounts to get paid sooner." },
+      "diagram": {
+        "type": "docflow",
+        "steps": [
+          { "kind": "requisition", "status": "done", "docId": "PR-1005", "label": "Approved" },
+          { "kind": "po", "status": "done", "docId": "PO-4504", "label": "Sent" },
+          { "kind": "shipment", "status": "done", "docId": "SHP-704", "label": "Arrived on time" },
+          { "kind": "receipt", "status": "done", "docId": "GR-5004", "label": "Posted" },
+          { "kind": "invoice", "status": "done", "docId": "INV-8804", "label": "Matched", "detail": "Week 4" },
+          { "kind": "payment", "status": "waiting", "label": "Due week 8", "detail": "2% off by week 5" }
+        ],
+        "highlight": ["invoice", "payment"],
+        "caption": "Once an invoice matches, the payment terms decide when to pay: early for a discount, or by the due date."
+      }
     },
     {
       "title": "Cash, late fees and vendor trust",
       "body": "Paying too early ties up cash you might need for parts or payroll. Paying late costs a **late fee** (1.5% of the invoice in the game) and, in real life, the vendor's goodwill: late payers get served last when parts are scarce.\n\nA good AP routine each week:\n\n1. Pay matched invoices that are due, or that still qualify for a discount.\n2. Dispute invoices that fail the match.\n3. Keep enough cash to cover next week's needs.\n\nIn the next activity you will run purchasing for six weeks and get scored on all of this.",
-      "callout": { "kind": "tip", "text": "Watch the invoice inbox: an invoice that is matched and has a discount date this week is free money." }
+      "callout": { "kind": "tip", "text": "Watch the invoice inbox: an invoice that is matched and has a discount date this week is free money." },
+      "diagram": {
+        "type": "docflow",
+        "steps": [
+          { "kind": "requisition", "status": "done", "docId": "PR-1005", "label": "Approved" },
+          { "kind": "po", "status": "done", "docId": "PO-4504", "label": "Sent" },
+          { "kind": "shipment", "status": "done", "docId": "SHP-704", "label": "Arrived on time" },
+          { "kind": "receipt", "status": "done", "docId": "GR-5004", "label": "Posted" },
+          { "kind": "invoice", "status": "done", "docId": "INV-8804", "label": "Matched" },
+          { "kind": "payment", "status": "late", "label": "Past due, fee charged", "detail": "Due week 8" }
+        ],
+        "highlight": ["payment"],
+        "caption": "A matched invoice that sits too long still costs money: the late fee lands on the last step of the flow."
+      }
     }
   ],
   "keyTerms": [

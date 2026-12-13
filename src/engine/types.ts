@@ -1,3 +1,5 @@
+import type { Action } from './actions';
+
 // Core data model for the simulated company.
 // Master data changes rarely; transactional documents point at master data by id,
 // the way a real ERP does.
@@ -220,6 +222,8 @@ export type WeeklyKpis = {
   totalCost: number;
   cash: number;
   lostOrders: number;
+  /** Parts that ran out and stopped assembly this week (missing on saves from before this field). */
+  shortParts?: string[];
 };
 
 export type Counters = {
@@ -253,6 +257,8 @@ export type SimState = {
   events: SimEvent[];
   kpiHistory: WeeklyKpis[];
   /** Running tallies used for scoring good process habits. */
+  /** Every accepted player action with the week it was made, so a run can be replayed. */
+  actionLog?: LoggedAction[];
   audit: {
     posWithoutRequisition: number;
     invoicesPaidUnmatched: number;
@@ -260,6 +266,8 @@ export type SimState = {
     discountsTaken: number;
   };
 };
+
+export type LoggedAction = { week: number; action: Action };
 
 export type StepResult = {
   state: SimState;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { activities, crossCheck, getScenario, lessons, masterData, modules } from './loader';
-import { applyAction, advanceWeek, advanceWeeks, createInitialState, onOrder, threeWayMatch } from '../engine';
+import { applyAction, advanceWeek, advanceWeeks, createInitialState, explainRun, onOrder, threeWayMatch } from '../engine';
 import type { ScenarioSpec } from '../engine';
 import { scoreOrder, scoreRun } from './scoring';
 
@@ -55,6 +55,44 @@ describe('content files', () => {
     expect(otif('expedite')).toBe(1);
     expect(otif('switch')).toBe(1);
     expect(otif('short')).toBe(0.75);
+  });
+
+  it('every run-the-business target has a debrief tip', () => {
+    for (const a of activities.values()) {
+      if (a.type !== 'run-the-business') continue;
+      const tipped = new Set(a.debrief?.tips.map((t) => t.kpi));
+      for (const t of a.kpiTargets) expect(tipped.has(t.kpi), `${a.id}: no tip for ${t.kpi}`).toBe(true);
+    }
+  });
+
+  it('the late-frames debrief traces the missed order to the late Coastal PO', () => {
+    const a = activities.get('p2p-late-frames');
+    if (a?.type !== 'scenario-decision') throw new Error('missing');
+    const outcome = (id: string) => {
+      let s = createInitialState(masterData, getScenario(a.scenarioId) as ScenarioSpec);
+      for (const act of a.options.find((o) => o.id === id)!.actions) s = applyAction(s, act).state;
+      return advanceWeeks(s, a.simulateWeeks).state;
+    };
+    const late = explainRun(outcome('short')).filter((c) => c.kpis.includes('otif'));
+    expect(late).toHaveLength(1);
+    expect(late[0].poId).toBe('PO-4471');
+    expect(late[0].fix).toBe('react-to-late');
+    expect(explainRun(outcome('switch')).filter((c) => c.kpis.includes('otif'))).toEqual([]);
+  });
+
+  it('a do-nothing purchasing round gets a debrief for its missed targets', () => {
+    const a = activities.get('p2p-run-purchasing');
+    if (a?.type !== 'run-the-business') throw new Error('missing');
+    const s = advanceWeeks(createInitialState(masterData, getScenario(a.scenarioId) as ScenarioSpec), a.weeks).state;
+    const chains = explainRun(s);
+    const missed = scoreRun(a, s).results.filter((r) => !r.met).map((r) => r.kpi);
+    expect(missed).toContain('otif');
+    expect(chains.some((c) => c.kpis.includes('otif'))).toBe(true);
+    for (const c of chains) {
+      expect(c.links.at(-1)!.role).toBe('decision');
+      expect(c.retryWeek).toBeGreaterThanOrEqual(1);
+      expect(c.retryWeek).toBeLessThanOrEqual(a.weeks);
+    }
   });
 
   it('a run with no decisions fails the purchasing round', () => {
