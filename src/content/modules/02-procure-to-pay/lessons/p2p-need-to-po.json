@@ -12,12 +12,38 @@
     {
       "title": "The purchase requisition: asking permission",
       "body": "A **purchase requisition (PR)** is an internal request: *we need 40 city frames by week 6*. It is not sent to any vendor. It says what is needed, how many, by when, and roughly what it will cost.\n\nA manager or budget owner **approves** or **rejects** it. Approval checks that the need is real, the budget exists and the request follows company rules. Many companies set approval limits, for example a supervisor can approve up to $5,000 and anything larger goes to a director.",
-      "callout": { "kind": "tip", "text": "In the game, a requisition must be approved before it can become a PO. Skipping it is possible, but it gets counted as maverick buying." }
+      "callout": { "kind": "tip", "text": "In the game, a requisition must be approved before it can become a PO. Skipping it is possible, but it gets counted as maverick buying." },
+      "diagram": {
+        "type": "docflow",
+        "steps": [
+          { "kind": "requisition", "status": "waiting", "docId": "PR-1001", "label": "Waiting for approval", "detail": "40 city frames by week 6" },
+          { "kind": "po", "status": "pending", "label": "Not yet" },
+          { "kind": "shipment", "status": "pending", "label": "Not yet" },
+          { "kind": "receipt", "status": "pending", "label": "Not yet" },
+          { "kind": "invoice", "status": "pending", "label": "Not yet" },
+          { "kind": "payment", "status": "pending", "label": "Not yet" }
+        ],
+        "highlight": ["requisition"],
+        "caption": "Every purchase starts as a requisition. Nothing goes to a vendor until it is approved."
+      }
     },
     {
       "title": "The purchase order: a promise to a vendor",
       "body": "Once approved, purchasing turns the requisition into a **purchase order (PO)** and sends it to a chosen vendor. The PO is a legal commitment: it fixes the **material, quantity, price, delivery date and payment terms**.\n\nChoosing the vendor is a trade-off. In our company:\n\n- **Summit Frameworks** charges $120 a frame and is reliable.\n- **Coastal Cycle Supply** charges $104 but is late about 3 times in 10 and ships more damaged parts.\n\nThe cheapest price is not always the cheapest outcome. A late frame can stop the whole assembly line.",
-      "callout": { "kind": "watch-out", "text": "Maverick buying means buying outside the approved process, like ordering straight from a vendor with no requisition. It weakens spend control and is a classic audit finding." }
+      "callout": { "kind": "watch-out", "text": "Maverick buying means buying outside the approved process, like ordering straight from a vendor with no requisition. It weakens spend control and is a classic audit finding." },
+      "diagram": {
+        "type": "docflow",
+        "steps": [
+          { "kind": "requisition", "status": "done", "docId": "PR-1001", "label": "Approved", "detail": "Week 2" },
+          { "kind": "po", "status": "done", "docId": "PO-4501", "label": "Sent", "detail": "Promised week 4" },
+          { "kind": "shipment", "status": "waiting", "label": "In transit", "detail": "Due week 4" },
+          { "kind": "receipt", "status": "pending", "label": "Not yet" },
+          { "kind": "invoice", "status": "pending", "label": "Not yet" },
+          { "kind": "payment", "status": "pending", "label": "Not yet" }
+        ],
+        "highlight": ["requisition", "po"],
+        "caption": "The approved requisition becomes a PO. Every document after this one points back to the PO number."
+      }
     }
   ],
   "keyTerms": [

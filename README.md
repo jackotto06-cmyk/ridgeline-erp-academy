@@ -32,6 +32,9 @@ src/
     reducer.ts     applyAction(state, action) -> { state, events, error? }
     tick.ts        advanceWeek(state) -> { state, events }
     kpis.ts        Weekly KPIs and run summaries (OTIF, fill rate, turns, cost, cash)
+    docFlow.ts     buildDocFlows(state): requisition -> PO -> shipment -> GR -> invoice -> payment, with a status per step
+    debrief.ts     explainRun(state): cause chains from each bad outcome back to the decision behind it
+    replay.ts      replayToWeek(initial, actionLog, week): rebuild a run so the player can retry from week N
     processes/     procureToPay (3-way match, terms), orderToCash, production
   content/     Data, not code
     schema.ts      Zod schemas for modules, lessons, activities, scenarios
@@ -51,6 +54,9 @@ Customer demand and supplier behavior use separate random streams, so a purchasi
 - **A lesson**: add `src/content/modules/<module>/lessons/<id>.json` (2 to 4 screens) and list it in that module's `module.json` `sequence`.
 - **An activity**: add a JSON file under `activities/` with one of four types:
   `process-order`, `scenario-decision`, `exception-hunt`, `run-the-business`. See the Module 2 files for examples.
+- **A diagram in a lesson**: add `"diagram": { "type": "docflow", "steps": [...], "highlight": [...], "caption": "..." }` to a screen.
+- **Debrief tips**: `run-the-business` activities take `"debrief": { "tips": [{ "kpi", "text", "lessonId", "screen" }] }`
+  (one per KPI target; `screen` is 0-based). `scenario-decision` activities take one `"debrief": { "text", "lessonId", "screen" }`.
 - **A scenario**: a starting state (inventory, open POs and orders, demand, vendor overrides) under `scenarios/`.
 
 `npm test` validates every file against the schemas and checks that all ids resolve, that exception-hunt answer keys

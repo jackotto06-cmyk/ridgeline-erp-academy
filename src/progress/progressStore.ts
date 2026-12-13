@@ -13,10 +13,23 @@ export type ActivityRecord = {
   lastPlayed: string;
 };
 
+/** What the player said they would change before retrying, so the next result can show if it worked. */
+export type Prediction = {
+  /** A debrief fix id (see engine FixKind) or 'other'. */
+  change: string;
+  /** The text the player saw when choosing. */
+  label: string;
+  /** Score of the attempt the player was reacting to. */
+  fromPoints: number;
+  madeAt: string;
+};
+
 export type RunRecord = {
   activityId: string;
   finishedAt: string;
   points: number;
+  /** The prediction made before this attempt, if any. */
+  prediction?: Prediction;
   summary: RunSummary;
   kpiHistory: WeeklyKpis[];
   audit: SimState['audit'];
@@ -28,6 +41,8 @@ type ProgressData = {
   runs: RunRecord[];
   /** Run-the-business games in progress, so a refresh does not lose them. */
   activeRuns: Record<string, SimState>;
+  /** Pending "what will you change?" answers, by activity, used up by the next finished attempt. */
+  predictions: Record<string, Prediction>;
 };
 
 type ProgressActions = {
@@ -35,11 +50,13 @@ type ProgressActions = {
   recordActivity: (id: string, points: number, passed: boolean) => void;
   saveRun: (run: RunRecord) => void;
   setActiveRun: (activityId: string, state: SimState | null) => void;
+  setPrediction: (activityId: string, prediction: Prediction | null) => void;
   resetProgress: () => void;
 };
 
-const EMPTY: ProgressData = { completedLessons: [], activities: {}, runs: [], activeRuns: {} };
-export const PROGRESS_VERSION = 1;
+const EMPTY: ProgressData = { completedLessons: [], activities: {}, runs: [], activeRuns: {}, predictions: {} };
+// v2: added `predictions` (and optional `prediction` on runs).
+export const PROGRESS_VERSION = 2;
 
 export const useProgress = create<ProgressData & ProgressActions>()(
   persist(
@@ -71,14 +88,27 @@ export const useProgress = create<ProgressData & ProgressActions>()(
           else delete activeRuns[activityId];
           return { activeRuns };
         }),
+      setPrediction: (activityId, prediction) =>
+        set((s) => {
+          const predictions = { ...s.predictions };
+          if (prediction) predictions[activityId] = prediction;
+          else delete predictions[activityId];
+          return { predictions };
+        }),
       resetProgress: () => set({ ...EMPTY }),
     }),
     {
       name: 'erp-sim-progress',
       version: PROGRESS_VERSION,
       storage: createJSONStorage(() => localStorage),
-      // Future versions: transform older saves here instead of discarding them.
-      migrate: (persisted) => ({ ...EMPTY, ...(persisted as Partial<ProgressData>) }),
+      // Older saves keep everything; fields added since then start empty.
+      migrate: (persisted) => migrateProgress(persisted),
     },
   ),
 );
+
+/** Upgrade a save from any earlier version. Exported for tests. */
+export function migrateProgress(persisted: unknown): ProgressData {
+  const old = (persisted ?? {}) as Partial<ProgressData>;
+  return { ...EMPTY, ...old, predictions: old.predictions ?? {} };
+}

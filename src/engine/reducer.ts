@@ -177,6 +177,8 @@ export function applyAction(state: SimState, action: Action): StepResult {
   }
 
   draft.events.push(...events);
+  // Saves from before the log existed have none; their runs simply cannot be replayed.
+  if (draft.actionLog) draft.actionLog.push({ week: draft.week, action });
   return { state: draft, events };
 }
 

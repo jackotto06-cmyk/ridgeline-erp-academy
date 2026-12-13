@@ -7,16 +7,55 @@
     {
       "title": "Three documents, one truth",
       "body": "Before paying a vendor, accounts payable (AP) compares three documents:\n\n1. The **purchase order**: what we agreed to buy, and at what price.\n2. The **goods receipt**: what actually arrived in good condition.\n3. The **vendor invoice**: what the vendor is billing us for.\n\nIf all three agree, the invoice is **matched** and can be paid. If they do not, the invoice is **blocked** until someone sorts out the difference.",
-      "callout": { "kind": "real-world", "text": "Most mid-size and large companies auto-pay invoices that match and send only the exceptions to a person. That is why clean POs and receipts save AP a huge amount of work." }
+      "callout": { "kind": "real-world", "text": "Most mid-size and large companies auto-pay invoices that match and send only the exceptions to a person. That is why clean POs and receipts save AP a huge amount of work." },
+      "diagram": {
+        "type": "docflow",
+        "steps": [
+          { "kind": "requisition", "status": "done", "docId": "PR-1003", "label": "Approved" },
+          { "kind": "po", "status": "done", "docId": "PO-4502", "label": "50 at $70" },
+          { "kind": "shipment", "status": "done", "docId": "SHP-702", "label": "Arrived on time" },
+          { "kind": "receipt", "status": "done", "docId": "GR-5002", "label": "50 received" },
+          { "kind": "invoice", "status": "done", "docId": "INV-8802", "label": "Matched", "detail": "50 at $70" },
+          { "kind": "payment", "status": "waiting", "label": "Ready to pay" }
+        ],
+        "highlight": ["po", "receipt", "invoice"],
+        "caption": "The 3-way match compares the PO, the goods receipt and the invoice. All three agree, so the invoice can be paid."
+      }
     },
     {
       "title": "Price variance",
-      "body": "A **price variance** means the invoice charges a different unit price than the PO. For example, the PO says wheel sets at **$70** and the invoice says **$75.60**. On 50 units that is $280 you never agreed to pay.\n\nCompanies allow a small **tolerance**, often 1 to 5%, so a few cents of rounding does not block payment. Ridgeline uses **2%**. A $61 invoice price against a $60 PO price is 1.7% higher, so it passes. A $75.60 price against $70 is 8% higher, so it is blocked."
+      "body": "A **price variance** means the invoice charges a different unit price than the PO. For example, the PO says wheel sets at **$70** and the invoice says **$75.60**. On 50 units that is $280 you never agreed to pay.\n\nCompanies allow a small **tolerance**, often 1 to 5%, so a few cents of rounding does not block payment. Ridgeline uses **2%**. A $61 invoice price against a $60 PO price is 1.7% higher, so it passes. A $75.60 price against $70 is 8% higher, so it is blocked.",
+      "diagram": {
+        "type": "docflow",
+        "steps": [
+          { "kind": "requisition", "status": "done", "docId": "PR-1003", "label": "Approved" },
+          { "kind": "po", "status": "done", "docId": "PO-4502", "label": "50 at $70" },
+          { "kind": "shipment", "status": "done", "docId": "SHP-702", "label": "Arrived on time" },
+          { "kind": "receipt", "status": "done", "docId": "GR-5002", "label": "50 received" },
+          { "kind": "invoice", "status": "blocked", "docId": "INV-8802", "label": "Price variance", "detail": "Billed $75.60, PO says $70" },
+          { "kind": "payment", "status": "pending", "label": "On hold" }
+        ],
+        "highlight": ["po", "invoice"],
+        "caption": "The price on the invoice does not match the PO, so the invoice is blocked and payment waits."
+      }
     },
     {
       "title": "Quantity variance",
       "body": "A **quantity variance** means the invoice bills for more units than were received in good condition. The usual causes are a short shipment, or damaged units the vendor still billed for.\n\nIf 40 drivetrain kits were ordered, 40 were shipped, but 4 arrived damaged, the goods receipt shows **36 good**. An invoice for 40 fails the match. Pay for 36, and file an OS&D claim for the other 4.",
-      "callout": { "kind": "watch-out", "text": "No goods receipt means no match. Never pay for goods you have not confirmed arrived." }
+      "callout": { "kind": "watch-out", "text": "No goods receipt means no match. Never pay for goods you have not confirmed arrived." },
+      "diagram": {
+        "type": "docflow",
+        "steps": [
+          { "kind": "requisition", "status": "done", "docId": "PR-1004", "label": "Approved" },
+          { "kind": "po", "status": "done", "docId": "PO-4503", "label": "40 kits" },
+          { "kind": "shipment", "status": "done", "docId": "SHP-703", "label": "Arrived on time" },
+          { "kind": "receipt", "status": "problem", "docId": "GR-5003", "label": "4 damaged (OS&D)", "detail": "36 good" },
+          { "kind": "invoice", "status": "blocked", "docId": "INV-8803", "label": "Qty variance", "detail": "Billed 40, received 36" },
+          { "kind": "payment", "status": "pending", "label": "On hold" }
+        ],
+        "highlight": ["receipt", "invoice"],
+        "caption": "The goods receipt says 36 good kits; the invoice bills 40. Pay for what arrived in good condition."
+      }
     },
     {
       "title": "What to do with a blocked invoice",

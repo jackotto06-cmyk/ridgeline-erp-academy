@@ -1,10 +1,11 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { lessons, moduleOf } from '../../content/loader';
 import { useProgress } from '../../progress/progressStore';
 import { itemPath, nextItemAfter } from '../../progress/unlocks';
 import { Badge, Button, Card } from '../components/ui';
 import { Md } from '../components/Md';
+import { DocFlow } from '../components/DocFlow';
 import { NotFoundScreen } from './NotFoundScreen';
 
 const CALLOUT = {
@@ -16,7 +17,12 @@ const CALLOUT = {
 export function LessonViewerScreen() {
   const { lessonId = '' } = useParams();
   const lesson = lessons.get(lessonId);
-  const [index, setIndex] = useState(0);
+  const [params] = useSearchParams();
+  // ?screen=N (1-based) opens a specific screen, e.g. from a debrief tip.
+  const [index, setIndex] = useState(() => {
+    const n = Number(params.get('screen')) - 1;
+    return lesson && n > 0 && n < lesson.screens.length ? n : 0;
+  });
   const navigate = useNavigate();
   const completeLesson = useProgress((s) => s.completeLesson);
   if (!lesson) return <NotFoundScreen />;
@@ -57,6 +63,12 @@ export function LessonViewerScreen() {
         <div className="mb-1 text-[13px] text-muted">Screen {index + 1} of {lesson.screens.length}</div>
         <h2 className="mb-4 text-2xl font-bold">{screen.title}</h2>
         <Md text={screen.body} />
+        {screen.diagram && (
+          <figure className="mt-5 rounded-xl bg-paper p-3 sm:p-4">
+            <DocFlow steps={screen.diagram.steps} highlight={screen.diagram.highlight} label="Document flow diagram" />
+            {screen.diagram.caption && <figcaption className="mt-3 text-[15px] text-muted">{screen.diagram.caption}</figcaption>}
+          </figure>
+        )}
         {screen.callout && (
           <div className={`mt-5 rounded-lg border p-4 ${CALLOUT[screen.callout.kind].cls}`}>
             <div className="mb-1 text-[13px] font-semibold">{CALLOUT[screen.callout.kind].label}</div>

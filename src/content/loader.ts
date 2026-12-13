@@ -74,7 +74,24 @@ export function crossCheck(): string[] {
       if (!exists) problems.push(`Module ${m.id} lists missing ${item.kind} "${item.id}"`);
     }
   }
+  const checkLessonLink = (where: string, lessonId: string, screen: number) => {
+    const lesson = lessons.get(lessonId);
+    if (!lesson) problems.push(`${where} references missing lesson ${lessonId}`);
+    else if (screen >= lesson.screens.length) problems.push(`${where}: lesson ${lessonId} has no screen ${screen}`);
+  };
+  for (const l of lessons.values()) {
+    l.screens.forEach((sc, i) => {
+      const kinds = new Set(sc.diagram?.steps.map((st) => st.kind));
+      for (const h of sc.diagram?.highlight ?? []) {
+        if (!kinds.has(h)) problems.push(`Lesson ${l.id} screen ${i}: highlights "${h}" which is not in the diagram`);
+      }
+    });
+  }
   for (const a of activities.values()) {
+    if (a.type === 'run-the-business') {
+      for (const t of a.debrief?.tips ?? []) checkLessonLink(`Activity ${a.id} debrief tip`, t.lessonId, t.screen);
+    }
+    if (a.type === 'scenario-decision' && a.debrief) checkLessonLink(`Activity ${a.id} debrief`, a.debrief.lessonId, a.debrief.screen);
     for (const l of a.lessonIds) if (!lessons.has(l)) problems.push(`Activity ${a.id} references missing lesson ${l}`);
     if ((a.type === 'scenario-decision' || a.type === 'run-the-business') && !scenarios.has(a.scenarioId)) {
       problems.push(`Activity ${a.id} references missing scenario ${a.scenarioId}`);

@@ -2,26 +2,32 @@ import { useState } from 'react';
 import {
   advanceWeek,
   applyAction,
+  buildDocFlows,
   buildableFromParts,
+  explainRun,
   lineTotal,
   onOrder,
+  replayToWeek,
   summarizeRun,
   type Action,
+  type FlowStep,
   type SimEvent,
   type SimState,
 } from '../../engine';
 import type { RunTheBusinessActivity } from '../../content/schema';
 import { scoreRun } from '../../content/scoring';
 import { masterData } from '../../content/loader';
-import { useProgress } from '../../progress/progressStore';
+import { useProgress, type Prediction } from '../../progress/progressStore';
 import { Badge, Button, Card, KpiTile } from '../components/ui';
 import { money, money2, pct } from '../components/format';
 import { MoneyLine, OtifBars } from '../components/WeeklyChart';
 import { EventList } from '../sim/EventList';
+import { DocFlowCard, DocFlowLegend } from '../components/DocFlow';
+import { RunDebrief } from '../sim/DebriefPanel';
 import { startScenario } from '../sim/simulate';
 import { ResultBanner, type ActivityProps } from '../screens/ActivityScreen';
 
-type Tab = 'overview' | 'requisitions' | 'orders' | 'receiving' | 'invoices' | 'log';
+type Tab = 'overview' | 'pipeline' | 'requisitions' | 'orders' | 'receiving' | 'invoices' | 'log';
 
 const nameOf = (id: string) => masterData.materials.find((m) => m.id === id)?.name ?? id;
 const vendorName = (s: SimState, id: string) => s.master.vendors.find((v) => v.id === id)?.name ?? id;
@@ -32,15 +38,30 @@ export function RunTheBusiness({ activity, onDone, onContinue, continueLabel }: 
   const saved = useProgress((s) => s.activeRuns[activity.id]);
   const setActiveRun = useProgress((s) => s.setActiveRun);
   const saveRun = useProgress((s) => s.saveRun);
+  const pending = useProgress((s) => s.predictions[activity.id]);
+  const setPrediction = useProgress((s) => s.setPrediction);
   const [weekResult, setWeekResult] = useState<{ week: number; events: SimEvent[] } | null>(null);
-  const [finished, setFinished] = useState<SimState | null>(null);
+  const [finished, setFinished] = useState<{ state: SimState; prediction?: Prediction } | null>(null);
 
   if (finished) {
+    const log = finished.state.actionLog;
     return (
       <FinalResults
         activity={activity}
-        state={finished}
+        state={finished.state}
+        prediction={finished.prediction}
+        pending={pending}
+        onPredict={(p) => setPrediction(activity.id, p)}
         onRetry={() => setFinished(null)}
+        onReplay={
+          log
+            ? (week) => {
+                setActiveRun(activity.id, replayToWeek(startScenario(activity.scenarioId), log, week));
+                setFinished(null);
+                window.scrollTo({ top: 0 });
+              }
+            : undefined
+        }
         onContinue={onContinue}
         continueLabel={continueLabel}
       />
@@ -66,13 +87,15 @@ export function RunTheBusiness({ activity, onDone, onContinue, continueLabel }: 
         activityId: activity.id,
         finishedAt: new Date().toISOString(),
         points,
+        prediction: pending,
         summary: summarizeRun(r.state.kpiHistory),
         kpiHistory: r.state.kpiHistory,
         audit: r.state.audit,
       });
       setActiveRun(activity.id, null);
+      setPrediction(activity.id, null);
       setWeekResult(null);
-      setFinished(r.state);
+      setFinished({ state: r.state, prediction: pending });
       window.scrollTo({ top: 0 });
       return;
     }
@@ -154,8 +177,11 @@ function Game({ activity, state, onChange, onEndWeek, onRestart, weekResult, onD
   const dock = state.docs.shipments.filter((s) => !s.received).length;
   const inbox = state.docs.invoices.filter((i) => !i.paid).length;
   const openPrs = state.docs.prs.filter((p) => p.status === 'open' || p.status === 'approved').length;
+  const flows = buildDocFlows(state);
+  const stuck = flows.filter((f) => !f.finished && f.steps.some((st) => st.status === 'late' || st.status === 'blocked')).length;
   const tabs: { id: Tab; label: string; count?: number }[] = [
     { id: 'overview', label: 'Stock and orders' },
+    { id: 'pipeline', label: 'Pipeline', count: stuck },
     { id: 'requisitions', label: 'Requisitions', count: openPrs },
     { id: 'orders', label: 'Purchase orders' },
     { id: 'receiving', label: 'Receiving dock', count: dock },
@@ -226,6 +252,7 @@ function Game({ activity, state, onChange, onEndWeek, onRestart, weekResult, onD
       </div>
 
       {tab === 'overview' && <Overview state={state} />}
+      {tab === 'pipeline' && <Pipeline state={state} onOpen={setTab} />}
       {tab === 'requisitions' && <Requisitions state={state} act={act} />}
       {tab === 'orders' && <PurchaseOrders state={state} act={act} />}
       {tab === 'receiving' && <Receiving state={state} act={act} />}
@@ -319,6 +346,51 @@ function Overview({ state }: { state: SimState }) {
           <p className="text-muted">No open orders.</p>
         )}
       </Card>
+    </div>
+  );
+}
+
+/** Which tab holds the document behind a flow chip. */
+function tabForStep(step: Pick<FlowStep, 'kind' | 'docId'>): Tab {
+  switch (step.kind) {
+    case 'requisition':
+      return 'requisitions';
+    case 'po':
+      return 'orders';
+    case 'shipment':
+      return step.docId ? 'receiving' : 'orders';
+    case 'receipt':
+      return 'receiving';
+    default:
+      return 'invoices';
+  }
+}
+
+function Pipeline({ state, onOpen }: { state: SimState; onOpen: (tab: Tab) => void }) {
+  const flows = buildDocFlows(state);
+  const open = flows.filter((f) => !f.finished);
+  const done = flows.filter((f) => f.finished);
+  return (
+    <div className="space-y-4">
+      <Card>
+        <h2 className="mb-1 text-lg font-bold">Every purchase, step by step</h2>
+        <p className="mb-3 text-[15px] text-muted">
+          Each row follows one purchase order from requisition to payment. Every document points back to the one before it, which is what an ERP means by integration. Click a step to open it.
+        </p>
+        <DocFlowLegend />
+      </Card>
+      {!flows.length && <Card><p className="text-muted">No purchase orders yet. Start with a requisition.</p></Card>}
+      {open.map((f) => (
+        <DocFlowCard key={f.poId} flow={f} onSelect={(st) => onOpen(tabForStep(st))} />
+      ))}
+      {done.length > 0 && (
+        <details className="rounded-xl border border-line bg-white p-4">
+          <summary className="cursor-pointer font-semibold">Finished ({done.length})</summary>
+          <div className="mt-3 space-y-3">
+            {done.map((f) => <DocFlowCard key={f.poId} flow={f} compact onSelect={(st) => onOpen(tabForStep(st))} />)}
+          </div>
+        </details>
+      )}
     </div>
   );
 }
@@ -567,11 +639,29 @@ function Invoices({ state, act }: { state: SimState; act: (a: Action) => void })
 
 // ---------- Final results ----------
 
-function FinalResults({ activity, state, onRetry, onContinue, continueLabel }: {
-  activity: RunTheBusinessActivity; state: SimState; onRetry: () => void; onContinue: () => void; continueLabel: string;
+function FinalResults({ activity, state, prediction, pending, onPredict, onRetry, onReplay, onContinue, continueLabel }: {
+  activity: RunTheBusinessActivity;
+  state: SimState;
+  prediction?: Prediction;
+  pending?: Prediction;
+  onPredict: (p: Prediction | null) => void;
+  onRetry: () => void;
+  onReplay?: (week: number) => void;
+  onContinue: () => void;
+  continueLabel: string;
 }) {
   const { points, results } = scoreRun(activity, state);
   const summary = summarizeRun(state.kpiHistory);
+  const chains = explainRun(state);
+  const [logOpen, setLogOpen] = useState(false);
+  const jumpToWeek = (week: number) => {
+    setLogOpen(true);
+    requestAnimationFrame(() => {
+      const el = document.getElementById(`log-week-${week}`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el?.focus({ preventScroll: true });
+    });
+  };
   return (
     <div className="space-y-6">
       <ResultBanner points={points} max={activity.scoring.maxPoints} passAt={activity.scoring.passAt} onRetry={onRetry} onContinue={onContinue} continueLabel={continueLabel} />
@@ -604,6 +694,22 @@ function FinalResults({ activity, state, onRetry, onContinue, continueLabel }: {
           <MoneyLine history={state.kpiHistory} pick={(k) => k.inventoryValue} label="Inventory value by week" />
         </Card>
       </div>
+      <RunDebrief
+        state={state}
+        results={results}
+        chains={chains}
+        tips={activity.debrief?.tips ?? []}
+        points={points}
+        prediction={prediction}
+        pending={pending}
+        onPredict={onPredict}
+        onJumpToWeek={jumpToWeek}
+        onReplay={onReplay}
+      />
+      <details className="rounded-xl border border-line bg-white p-5" open={logOpen} onToggle={(e) => setLogOpen(e.currentTarget.open)}>
+        <summary className="cursor-pointer text-lg font-bold">Full event log</summary>
+        <div className="mt-4"><EventList events={state.events} idPrefix="log-week-" /></div>
+      </details>
     </div>
   );
 }

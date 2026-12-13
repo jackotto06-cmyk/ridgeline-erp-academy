@@ -33,5 +33,15 @@
     { "kpi": "invoicesPaidUnmatched", "op": "<=", "value": 0, "label": "No invoice paid without a clean match", "points": 20 },
     { "kpi": "posWithoutRequisition", "op": "<=", "value": 0, "label": "Every PO backed by an approved requisition", "points": 15 },
     { "kpi": "invoicesPastDue", "op": "<=", "value": 0, "label": "No invoice allowed to go past due", "points": 10 }
-  ]
+  ],
+  "debrief": {
+    "tips": [
+      { "kpi": "otif", "text": "Work backwards from the due date: the week a part is needed, minus the vendor's lead time, is the latest week to order. When timing is tight, buy frames from Summit; Coastal is cheaper but late about 1 time in 3.", "lessonId": "p2p-need-to-po", "screen": 2 },
+      { "kpi": "lostOrders", "text": "Customers cancel after waiting 2 weeks. When a delivery slips, act that same week: expedite it, or buy from a backup vendor.", "lessonId": "p2p-receiving", "screen": 2 },
+      { "kpi": "avgInventoryValue", "text": "Order about lead time plus one week of use (roughly 10 of each part a week), then order again next week instead of buying in bulk.", "lessonId": "p2p-need-to-po", "screen": 2 },
+      { "kpi": "invoicesPaidUnmatched", "text": "Only pay invoices marked Matched. For a price or quantity variance, dispute it; the corrected invoice arrives the next week.", "lessonId": "p2p-three-way-match", "screen": 3 },
+      { "kpi": "posWithoutRequisition", "text": "Start every purchase on the Requisitions tab: create it, approve it, then choose the vendor there. The PO is created from the requisition.", "lessonId": "p2p-need-to-po", "screen": 1 },
+      { "kpi": "invoicesPastDue", "text": "Each week, post goods receipts first, then clear the invoice inbox: pay what matches and dispute what does not.", "lessonId": "p2p-paying-vendors", "screen": 1 }
+    ]
+  }
 }

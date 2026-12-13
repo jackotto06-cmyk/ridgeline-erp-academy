@@ -24,14 +24,24 @@ export function buildNeed(state: SimState, parentId: string): number {
   return Math.max(0, openQty + state.config.finishedGoodsTarget - onHand);
 }
 
-/** Assemble finished goods for this week. Mutates the draft state. */
-export function assemble(state: SimState, events: SimEvent[]): number {
+/**
+ * Assemble finished goods for this week. Mutates the draft state.
+ * Returns units built and the parts that ran out and stopped assembly.
+ */
+export function assemble(state: SimState, events: SimEvent[]): { built: number; shortParts: string[] } {
   let capacity = state.config.assemblyCapacity;
   let totalBuilt = 0;
+  const shortParts: string[] = [];
   for (const bom of state.master.boms) {
     const need = buildNeed(state, bom.parentId);
     const canBuild = buildableFromParts(state, bom.parentId);
     const qty = Math.min(need, canBuild, capacity);
+    if (need > canBuild && canBuild < capacity) {
+      for (const l of bom.lines) {
+        const limit = Math.floor((state.inventory[l.componentId]?.onHand ?? 0) / l.qty);
+        if (limit === canBuild && !shortParts.includes(l.componentId)) shortParts.push(l.componentId);
+      }
+    }
     if (qty > 0) {
       for (const l of bom.lines) state.inventory[l.componentId].onHand -= l.qty * qty;
       state.inventory[bom.parentId].onHand += qty;
@@ -56,5 +66,5 @@ export function assemble(state: SimState, events: SimEvent[]): number {
       }
     }
   }
-  return totalBuilt;
+  return { built: totalBuilt, shortParts };
 }

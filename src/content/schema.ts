@@ -2,7 +2,7 @@
 // startup and the content test validates it in CI, so a typo fails loudly.
 
 import { z } from 'zod';
-import { ACTION_TYPES, type ActionType } from '../engine';
+import { ACTION_TYPES, FLOW_STEPS, type ActionType, type FlowStepKind } from '../engine';
 
 const id = z.string().regex(/^[a-z0-9-]+$/, 'ids use lowercase letters, digits and dashes');
 
@@ -11,6 +11,29 @@ export const calloutSchema = z.object({
   kind: z.enum(['real-world', 'tip', 'watch-out']),
   text: z.string().min(1),
 });
+
+const flowStepKind = z.enum(FLOW_STEPS as [FlowStepKind, ...FlowStepKind[]]);
+
+/** A document-flow diagram drawn inside a lesson screen. `highlight` draws the eye to the steps that matter. */
+export const docFlowDiagramSchema = z.object({
+  type: z.literal('docflow'),
+  steps: z
+    .array(
+      z.object({
+        kind: flowStepKind,
+        status: z.enum(['done', 'waiting', 'late', 'blocked', 'problem', 'skipped', 'pending', 'cancelled']),
+        docId: z.string().optional(),
+        label: z.string().min(1),
+        detail: z.string().optional(),
+      }),
+    )
+    .min(2),
+  highlight: z.array(flowStepKind).default([]),
+  caption: z.string().optional(),
+});
+
+/** Points at one screen of a lesson (0-based). */
+const lessonLink = { lessonId: id, screen: z.number().int().nonnegative().default(0) };
 
 export const lessonSchema = z.object({
   id,
@@ -23,6 +46,7 @@ export const lessonSchema = z.object({
         title: z.string().min(1),
         body: z.string().min(1),
         callout: calloutSchema.optional(),
+        diagram: docFlowDiagramSchema.optional(),
       }),
     )
     .min(2)
@@ -151,6 +175,8 @@ export const scenarioDecisionSchema = z.object({
       }),
     )
     .min(2),
+  /** Shown in the debrief after the player chooses. */
+  debrief: z.object({ text: z.string().min(1), ...lessonLink }).optional(),
 });
 
 const docLine = z.object({ materialId: z.string(), qty: z.number().int().nonnegative(), unitPrice: z.number().nonnegative() });
@@ -182,19 +208,21 @@ export const exceptionHuntSchema = z.object({
     .min(2),
 });
 
+const kpiId = z.enum([
+  'otif',
+  'fillRate',
+  'totalCost',
+  'lowestCash',
+  'avgInventoryValue',
+  'endingCash',
+  'lostOrders',
+  'invoicesPaidUnmatched',
+  'posWithoutRequisition',
+  'invoicesPastDue',
+]);
+
 export const kpiTargetSchema = z.object({
-  kpi: z.enum([
-    'otif',
-    'fillRate',
-    'totalCost',
-    'lowestCash',
-    'avgInventoryValue',
-    'endingCash',
-    'lostOrders',
-    'invoicesPaidUnmatched',
-    'posWithoutRequisition',
-    'invoicesPastDue',
-  ]),
+  kpi: kpiId,
   op: z.enum(['>=', '<=']),
   value: z.number(),
   label: z.string(),
@@ -209,6 +237,10 @@ export const runTheBusinessSchema = z.object({
   allowedActions: z.array(z.enum(ACTION_TYPES as [ActionType, ...ActionType[]])).optional(),
   briefing: z.array(z.string()).min(1),
   kpiTargets: z.array(kpiTargetSchema).min(1),
+  /** Advice shown in the debrief for each missed target. */
+  debrief: z
+    .object({ tips: z.array(z.object({ kpi: kpiId, text: z.string().min(1), ...lessonLink })) })
+    .optional(),
 });
 
 export const activitySchema = z.discriminatedUnion('type', [
@@ -236,5 +268,6 @@ export type ScenarioDecisionActivity = z.infer<typeof scenarioDecisionSchema>;
 export type ExceptionHuntActivity = z.infer<typeof exceptionHuntSchema>;
 export type RunTheBusinessActivity = z.infer<typeof runTheBusinessSchema>;
 export type KpiTarget = z.infer<typeof kpiTargetSchema>;
+export type DocFlowDiagram = z.infer<typeof docFlowDiagramSchema>;
 export type ModuleDef = z.infer<typeof moduleSchema>;
 export type Scenario = z.infer<typeof scenarioSchema>;
