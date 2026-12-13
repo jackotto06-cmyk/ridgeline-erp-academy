@@ -1,0 +1,37 @@
+{
+  "id": "p2p-run-purchasing",
+  "type": "run-the-business",
+  "title": "Run purchasing for six weeks",
+  "intro": "You are Ridgeline's buyer and accounts payable clerk for six weeks. Keep parts flowing so every customer order ships on time, and pay vendors the right way.",
+  "lessonIds": ["p2p-need-to-po", "p2p-receiving", "p2p-three-way-match", "p2p-paying-vendors"],
+  "difficulty": 3,
+  "scoring": { "maxPoints": 100, "passAt": 70 },
+  "scenarioId": "purchasing-round",
+  "weeks": 6,
+  "allowedActions": [
+    "createRequisition",
+    "approveRequisition",
+    "rejectRequisition",
+    "createPurchaseOrder",
+    "expeditePurchaseOrder",
+    "cancelPurchaseOrder",
+    "postGoodsReceipt",
+    "payInvoice",
+    "disputeInvoice"
+  ],
+  "briefing": [
+    "Customers order about 10 city bikes a week. Each bike uses one frame, one wheel set and one drivetrain kit.",
+    "The shop assembles bikes automatically from whatever parts are in stock, up to 30 a week.",
+    "Frames come from Summit (2 weeks, reliable) or Coastal (3 weeks, cheaper, often late). Wheels and drivetrains come from Apex (1 week) or Coastal.",
+    "Post a goods receipt when a delivery reaches the dock, or the parts cannot be used.",
+    "Pay invoices only after a clean 3-way match. Apex gives 2% off if you pay within a week."
+  ],
+  "kpiTargets": [
+    { "kpi": "otif", "op": ">=", "value": 0.9, "label": "OTIF of 90% or better", "points": 30 },
+    { "kpi": "lostOrders", "op": "<=", "value": 0, "label": "No customer orders lost", "points": 10 },
+    { "kpi": "avgInventoryValue", "op": "<=", "value": 9000, "label": "Average inventory value at or under $9,000", "points": 15 },
+    { "kpi": "invoicesPaidUnmatched", "op": "<=", "value": 0, "label": "No invoice paid without a clean match", "points": 20 },
+    { "kpi": "posWithoutRequisition", "op": "<=", "value": 0, "label": "Every PO backed by an approved requisition", "points": 15 },
+    { "kpi": "invoicesPastDue", "op": "<=", "value": 0, "label": "No invoice allowed to go past due", "points": 10 }
+  ]
+}

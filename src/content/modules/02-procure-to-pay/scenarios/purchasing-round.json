@@ -1,0 +1,21 @@
+{
+  "id": "purchasing-round",
+  "title": "Six weeks as Ridgeline's buyer",
+  "seed": 2026,
+  "startWeek": 1,
+  "cash": 30000,
+  "inventory": { "BIKE-CITY": 6, "FRM-CITY": 14, "WHL-SET": 30, "DRV-KIT": 12 },
+  "config": {
+    "finishedGoodsTarget": 4,
+    "demand": [
+      { "materialId": "BIKE-CITY", "customerIds": ["C-METRO", "C-CAMPUS", "C-NORTH"], "meanPerWeek": 10, "variability": 0.3, "orderSize": 4 }
+    ]
+  },
+  "openPurchaseOrders": [
+    { "id": "PO-4490", "vendorId": "V-SUMMIT", "lines": [{ "materialId": "FRM-CITY", "qty": 20 }], "dueInWeeks": 1 }
+  ],
+  "openSalesOrders": [
+    { "customerId": "C-METRO", "materialId": "BIKE-CITY", "qty": 8, "requestedInWeeks": 0 },
+    { "customerId": "C-NORTH", "materialId": "BIKE-CITY", "qty": 4, "requestedInWeeks": 1 }
+  ]
+}

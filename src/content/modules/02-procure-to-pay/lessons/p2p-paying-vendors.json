@@ -1,0 +1,23 @@
+{
+  "id": "p2p-paying-vendors",
+  "title": "Paying vendors",
+  "summary": "Payment terms, early-payment discounts and what paying late really costs.",
+  "minutes": 3,
+  "screens": [
+    {
+      "title": "Payment terms",
+      "body": "Every vendor agreement sets **payment terms**: how long you have to pay after the invoice.\n\n- **NET30**: pay the full amount within 30 days (4 weeks in the game).\n- **NET15**: pay within 15 days (2 weeks).\n- **2/10 NET30**: take a **2% discount** if you pay within 10 days (1 week), otherwise pay in full within 30.\n\nA 2% discount for paying 20 days early is worth about 37% a year. That is why finance teams almost always take it when cash allows.",
+      "callout": { "kind": "real-world", "text": "Large retailers often push suppliers to NET60 or NET90 terms to hold on to cash longer. Suppliers in turn negotiate early-pay discounts to get paid sooner." }
+    },
+    {
+      "title": "Cash, late fees and vendor trust",
+      "body": "Paying too early ties up cash you might need for parts or payroll. Paying late costs a **late fee** (1.5% of the invoice in the game) and, in real life, the vendor's goodwill: late payers get served last when parts are scarce.\n\nA good AP routine each week:\n\n1. Pay matched invoices that are due, or that still qualify for a discount.\n2. Dispute invoices that fail the match.\n3. Keep enough cash to cover next week's needs.\n\nIn the next activity you will run purchasing for six weeks and get scored on all of this.",
+      "callout": { "kind": "tip", "text": "Watch the invoice inbox: an invoice that is matched and has a discount date this week is free money." }
+    }
+  ],
+  "keyTerms": [
+    { "term": "Payment terms", "definition": "The agreed time to pay an invoice, like NET30." },
+    { "term": "Early-payment discount", "definition": "A price reduction for paying before a set date, like 2/10 NET30." },
+    { "term": "Accounts payable (AP)", "definition": "The team and ledger that track and pay what the company owes vendors." }
+  ]
+}

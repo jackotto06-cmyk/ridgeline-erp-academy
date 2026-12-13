@@ -1,0 +1,59 @@
+{
+  "company": {
+    "name": "Ridgeline Bikes",
+    "tagline": "A 40-person bicycle maker that assembles city bikes from purchased parts."
+  },
+  "materials": [
+    { "id": "BIKE-CITY", "name": "City bike", "type": "finished", "uom": "ea", "standardCost": 300, "salesPrice": 540 },
+    { "id": "FRM-CITY", "name": "City frame", "type": "raw", "uom": "ea", "standardCost": 120 },
+    { "id": "WHL-SET", "name": "Wheel set", "type": "raw", "uom": "ea", "standardCost": 80 },
+    { "id": "DRV-KIT", "name": "Drivetrain kit", "type": "raw", "uom": "ea", "standardCost": 60 }
+  ],
+  "vendors": [
+    {
+      "id": "V-SUMMIT",
+      "name": "Summit Frameworks",
+      "leadTimeWeeks": 2,
+      "onTimeRate": 0.95,
+      "qualityRate": 0.99,
+      "invoiceErrorRate": 0.05,
+      "paymentTerms": "NET30",
+      "prices": { "FRM-CITY": 120 }
+    },
+    {
+      "id": "V-COASTAL",
+      "name": "Coastal Cycle Supply",
+      "leadTimeWeeks": 3,
+      "onTimeRate": 0.7,
+      "qualityRate": 0.93,
+      "invoiceErrorRate": 0.25,
+      "paymentTerms": "NET15",
+      "prices": { "FRM-CITY": 104, "WHL-SET": 70, "DRV-KIT": 52 }
+    },
+    {
+      "id": "V-APEX",
+      "name": "Apex Components",
+      "leadTimeWeeks": 1,
+      "onTimeRate": 0.95,
+      "qualityRate": 0.99,
+      "invoiceErrorRate": 0.05,
+      "paymentTerms": "2/10NET30",
+      "prices": { "WHL-SET": 80, "DRV-KIT": 60 }
+    }
+  ],
+  "customers": [
+    { "id": "C-METRO", "name": "Metro Bike Share", "otifTarget": 0.95 },
+    { "id": "C-CAMPUS", "name": "Campus Cycles", "otifTarget": 0.9 },
+    { "id": "C-NORTH", "name": "Northside Outfitters", "otifTarget": 0.9 }
+  ],
+  "boms": [
+    {
+      "parentId": "BIKE-CITY",
+      "lines": [
+        { "componentId": "FRM-CITY", "qty": 1 },
+        { "componentId": "WHL-SET", "qty": 1 },
+        { "componentId": "DRV-KIT", "qty": 1 }
+      ]
+    }
+  ]
+}

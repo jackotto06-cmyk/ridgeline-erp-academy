@@ -1,0 +1,63 @@
+{
+  "id": "p2p-find-the-bad-invoice",
+  "type": "exception-hunt",
+  "title": "Find the invoices that should not be paid",
+  "intro": "Five vendor invoices are waiting in accounts payable. Compare each one with its purchase order and goods receipt, then decide what to do with it. Ridgeline's price tolerance is 2%.",
+  "lessonIds": ["p2p-three-way-match"],
+  "difficulty": 2,
+  "scoring": { "maxPoints": 100, "passAt": 80 },
+  "priceTolerance": 0.02,
+  "reasons": [
+    { "id": "matched", "label": "Matched", "action": "Approve for payment" },
+    { "id": "price_variance", "label": "Price variance", "action": "Block and dispute the price" },
+    { "id": "qty_variance", "label": "Quantity variance", "action": "Block and pay only for good units" },
+    { "id": "awaiting_receipt", "label": "No goods receipt", "action": "Hold until goods are received" }
+  ],
+  "cases": [
+    {
+      "id": "case-frames",
+      "vendorName": "Summit Frameworks",
+      "po": { "id": "PO-4412", "lines": [{ "materialId": "FRM-CITY", "qty": 30, "unitPrice": 120 }] },
+      "receipt": { "id": "GR-5031", "lines": [{ "materialId": "FRM-CITY", "qtyReceived": 30, "qtyDamaged": 0 }] },
+      "invoice": { "id": "INV-8821", "lines": [{ "materialId": "FRM-CITY", "qty": 30, "unitPrice": 120 }] },
+      "answer": "matched",
+      "explanation": "Quantity, price and receipt all agree: 30 frames at $120, all 30 received in good condition. Approve it."
+    },
+    {
+      "id": "case-wheels-price",
+      "vendorName": "Coastal Cycle Supply",
+      "po": { "id": "PO-4418", "lines": [{ "materialId": "WHL-SET", "qty": 50, "unitPrice": 70 }] },
+      "receipt": { "id": "GR-5034", "lines": [{ "materialId": "WHL-SET", "qtyReceived": 50, "qtyDamaged": 0 }] },
+      "invoice": { "id": "INV-8827", "lines": [{ "materialId": "WHL-SET", "qty": 50, "unitPrice": 75.6 }] },
+      "answer": "price_variance",
+      "explanation": "The invoice bills $75.60 per wheel set, 8% above the $70 PO price and far outside the 2% tolerance. That is $280 nobody agreed to. Dispute the price."
+    },
+    {
+      "id": "case-drivetrain-damaged",
+      "vendorName": "Coastal Cycle Supply",
+      "po": { "id": "PO-4420", "lines": [{ "materialId": "DRV-KIT", "qty": 40, "unitPrice": 52 }] },
+      "receipt": { "id": "GR-5037", "lines": [{ "materialId": "DRV-KIT", "qtyReceived": 36, "qtyDamaged": 4 }] },
+      "invoice": { "id": "INV-8830", "lines": [{ "materialId": "DRV-KIT", "qty": 40, "unitPrice": 52 }] },
+      "answer": "qty_variance",
+      "explanation": "Coastal billed all 40 kits, but 4 arrived damaged, so only 36 are usable. Pay for 36 ($1,872) and file an OS&D claim for the other 4."
+    },
+    {
+      "id": "case-wheels-no-gr",
+      "vendorName": "Apex Components",
+      "po": { "id": "PO-4425", "lines": [{ "materialId": "WHL-SET", "qty": 20, "unitPrice": 80 }] },
+      "receipt": null,
+      "invoice": { "id": "INV-8834", "lines": [{ "materialId": "WHL-SET", "qty": 20, "unitPrice": 80 }] },
+      "answer": "awaiting_receipt",
+      "explanation": "The price and quantity look right, but nothing has been received yet. Either the truck has not arrived or receiving has not posted the goods receipt. Hold the invoice and check with the dock."
+    },
+    {
+      "id": "case-drivetrain-tolerance",
+      "vendorName": "Apex Components",
+      "po": { "id": "PO-4427", "lines": [{ "materialId": "DRV-KIT", "qty": 25, "unitPrice": 60 }] },
+      "receipt": { "id": "GR-5040", "lines": [{ "materialId": "DRV-KIT", "qtyReceived": 25, "qtyDamaged": 0 }] },
+      "invoice": { "id": "INV-8836", "lines": [{ "materialId": "DRV-KIT", "qty": 25, "unitPrice": 61 }] },
+      "answer": "matched",
+      "explanation": "The price is $1 higher than the PO, but that is 1.7%, inside the 2% tolerance. Tolerances exist so tiny differences do not block payment. Approve it."
+    }
+  ]
+}

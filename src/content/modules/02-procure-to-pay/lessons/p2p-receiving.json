@@ -1,0 +1,29 @@
+{
+  "id": "p2p-receiving",
+  "title": "Receiving goods",
+  "summary": "The goods receipt records what really arrived, and what to do when a delivery is short, damaged or late.",
+  "minutes": 4,
+  "screens": [
+    {
+      "title": "The goods receipt",
+      "body": "When a truck shows up at the dock, the receiving team checks the delivery against the PO and posts a **goods receipt (GR)** in the ERP. The GR records exactly what arrived and in what condition.\n\nPosting the GR does two things at once: it **adds the good units to inventory** so production can use them, and it gives accounts payable the proof it needs before paying the vendor.",
+      "callout": { "kind": "real-world", "text": "If receiving forgets to post the GR, the parts sit on the dock while the system says you have none. Planners then order more, and the vendor's invoice gets stuck because there is no receipt to match." }
+    },
+    {
+      "title": "OS&D: over, short and damaged",
+      "body": "Deliveries are not always perfect. Receiving flags exceptions using **OS&D**:\n\n- **Over**: more units than ordered arrived.\n- **Short**: fewer units than ordered arrived.\n- **Damaged**: units arrived but cannot be used.\n\nDamaged units go into a separate hold area, not into usable stock. The company then files a **claim** with the vendor or carrier for a credit or a replacement. Only the good units should ever be paid for.",
+      "callout": { "kind": "tip", "text": "In the game, damaged units are set aside automatically when you post a goods receipt. Watch for invoices that still bill for them." }
+    },
+    {
+      "title": "When the vendor is late",
+      "body": "A late delivery is the most common supply problem, and there are usually three ways to respond:\n\n1. **Expedite**: pay the vendor or a faster carrier to rush it. It costs money but keeps the plan.\n2. **Substitute**: buy from a backup vendor, often at a higher price.\n3. **Short the customer**: ship late or partially and accept the hit to service.\n\nThe right answer depends on what the delay costs you. A late part that stops a customer shipment is worth paying to fix. A late part you have plenty of is not.",
+      "callout": { "kind": "watch-out", "text": "Your customers measure you on OTIF: on time, in full. A supplier problem becomes your problem the moment it makes your shipment late." }
+    }
+  ],
+  "keyTerms": [
+    { "term": "Goods receipt (GR)", "definition": "The ERP record of what physically arrived against a PO. It updates inventory." },
+    { "term": "OS&D", "definition": "Over, short and damaged: the exceptions found when checking a delivery." },
+    { "term": "Expedite", "definition": "Paying extra to speed up a delivery." },
+    { "term": "OTIF", "definition": "On time, in full: the share of customer orders delivered complete by the promised date." }
+  ]
+}

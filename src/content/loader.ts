@@ -1,0 +1,103 @@
+// Loads and validates every content file. Adding content = adding a JSON file
+// and listing it in its module's `sequence`.
+
+import { z } from 'zod';
+import type { MasterData } from '../engine';
+import {
+  activitySchema,
+  lessonSchema,
+  moduleSchema,
+  scenarioSchema,
+  type Activity,
+  type Lesson,
+  type ModuleDef,
+  type Scenario,
+} from './schema';
+import masterJson from './company/master.json';
+
+type JsonModule = { default: unknown };
+
+const moduleFiles = import.meta.glob<JsonModule>('./modules/*/module.json', { eager: true });
+const lessonFiles = import.meta.glob<JsonModule>('./modules/*/lessons/*.json', { eager: true });
+const activityFiles = import.meta.glob<JsonModule>('./modules/*/activities/*.json', { eager: true });
+const scenarioFiles = import.meta.glob<JsonModule>('./modules/*/scenarios/*.json', { eager: true });
+
+function parseAll<T>(files: Record<string, JsonModule>, schema: z.ZodType<T>, kind: string): Map<string, T & { id: string }> {
+  const out = new Map<string, T & { id: string }>();
+  for (const [path, mod] of Object.entries(files)) {
+    const result = schema.safeParse(mod.default);
+    if (!result.success) {
+      throw new Error(`Invalid ${kind} file ${path}:\n${z.prettifyError(result.error)}`);
+    }
+    const value = result.data as T & { id: string };
+    if (out.has(value.id)) throw new Error(`Duplicate ${kind} id "${value.id}" in ${path}`);
+    out.set(value.id, value);
+  }
+  return out;
+}
+
+export const company = (masterJson as { company: { name: string; tagline: string } }).company;
+export const masterData = masterJson as unknown as MasterData;
+
+export const modules: ModuleDef[] = [...parseAll(moduleFiles, moduleSchema, 'module').values()].sort(
+  (a, b) => a.number - b.number,
+);
+export const lessons = parseAll<Lesson>(lessonFiles, lessonSchema, 'lesson');
+export const activities = parseAll<Activity>(activityFiles, activitySchema, 'activity');
+export const scenarios = parseAll<Scenario>(scenarioFiles, scenarioSchema, 'scenario');
+
+export function getModule(id: string): ModuleDef | undefined {
+  return modules.find((m) => m.id === id);
+}
+
+export function getScenario(id: string): Scenario {
+  const s = scenarios.get(id);
+  if (!s) throw new Error(`Unknown scenario ${id}`);
+  return s;
+}
+
+/** The module a lesson or activity belongs to. */
+export function moduleOf(itemId: string): ModuleDef | undefined {
+  return modules.find((m) => m.sequence.some((s) => s.id === itemId));
+}
+
+/** Check that every id a file points at exists. Returns a list of problems. */
+export function crossCheck(): string[] {
+  const problems: string[] = [];
+  const materialIds = new Set(masterData.materials.map((m) => m.id));
+  const vendorIds = new Set(masterData.vendors.map((v) => v.id));
+  const customerIds = new Set(masterData.customers.map((c) => c.id));
+
+  for (const m of modules) {
+    for (const item of m.sequence) {
+      const exists = item.kind === 'lesson' ? lessons.has(item.id) : activities.has(item.id);
+      if (!exists) problems.push(`Module ${m.id} lists missing ${item.kind} "${item.id}"`);
+    }
+  }
+  for (const a of activities.values()) {
+    for (const l of a.lessonIds) if (!lessons.has(l)) problems.push(`Activity ${a.id} references missing lesson ${l}`);
+    if ((a.type === 'scenario-decision' || a.type === 'run-the-business') && !scenarios.has(a.scenarioId)) {
+      problems.push(`Activity ${a.id} references missing scenario ${a.scenarioId}`);
+    }
+    if (a.type === 'process-order') {
+      const stepIds = a.steps.map((s) => s.id).sort().join(',');
+      if ([...a.correctOrder].sort().join(',') !== stepIds) problems.push(`Activity ${a.id}: correctOrder must list every step once`);
+    }
+    if (a.type === 'exception-hunt') {
+      for (const c of a.cases) {
+        for (const l of [...c.po.lines, ...c.invoice.lines]) {
+          if (!materialIds.has(l.materialId)) problems.push(`Activity ${a.id} case ${c.id}: unknown material ${l.materialId}`);
+        }
+      }
+    }
+  }
+  for (const s of scenarios.values()) {
+    for (const id of Object.keys(s.inventory)) if (!materialIds.has(id)) problems.push(`Scenario ${s.id}: unknown material ${id}`);
+    for (const po of s.openPurchaseOrders ?? []) if (!vendorIds.has(po.vendorId)) problems.push(`Scenario ${s.id}: unknown vendor ${po.vendorId}`);
+    for (const so of s.openSalesOrders ?? []) if (!customerIds.has(so.customerId)) problems.push(`Scenario ${s.id}: unknown customer ${so.customerId}`);
+    for (const d of s.config?.demand ?? []) {
+      for (const c of d.customerIds) if (!customerIds.has(c)) problems.push(`Scenario ${s.id}: unknown customer ${c}`);
+    }
+  }
+  return problems;
+}

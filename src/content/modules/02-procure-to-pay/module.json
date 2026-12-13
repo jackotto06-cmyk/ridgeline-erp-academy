@@ -1,0 +1,18 @@
+{
+  "id": "procure-to-pay",
+  "number": 2,
+  "title": "Procure-to-pay",
+  "summary": "Buy the parts your factory needs and pay for them correctly: requisition, purchase order, goods receipt, invoice and the 3-way match.",
+  "status": "available",
+  "topics": ["Purchase requisitions", "Purchase orders", "Goods receipt and OS&D", "3-way match", "Payment terms"],
+  "sequence": [
+    { "kind": "lesson", "id": "p2p-need-to-po" },
+    { "kind": "activity", "id": "p2p-order-the-steps" },
+    { "kind": "lesson", "id": "p2p-receiving" },
+    { "kind": "activity", "id": "p2p-late-frames" },
+    { "kind": "lesson", "id": "p2p-three-way-match" },
+    { "kind": "activity", "id": "p2p-find-the-bad-invoice" },
+    { "kind": "lesson", "id": "p2p-paying-vendors" },
+    { "kind": "activity", "id": "p2p-run-purchasing" }
+  ]
+}

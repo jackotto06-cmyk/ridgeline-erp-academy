@@ -1,0 +1,240 @@
+// Zod schemas for every content file. The loader validates all content at
+// startup and the content test validates it in CI, so a typo fails loudly.
+
+import { z } from 'zod';
+import { ACTION_TYPES, type ActionType } from '../engine';
+
+const id = z.string().regex(/^[a-z0-9-]+$/, 'ids use lowercase letters, digits and dashes');
+
+// ---------- Lessons ----------
+export const calloutSchema = z.object({
+  kind: z.enum(['real-world', 'tip', 'watch-out']),
+  text: z.string().min(1),
+});
+
+export const lessonSchema = z.object({
+  id,
+  title: z.string().min(1),
+  summary: z.string().min(1),
+  minutes: z.number().int().positive(),
+  screens: z
+    .array(
+      z.object({
+        title: z.string().min(1),
+        body: z.string().min(1),
+        callout: calloutSchema.optional(),
+      }),
+    )
+    .min(2)
+    .max(4),
+  keyTerms: z.array(z.object({ term: z.string(), definition: z.string() })).default([]),
+});
+
+// ---------- Engine actions (mirror of engine/actions.ts) ----------
+const qtyLine = z.object({ materialId: z.string(), qty: z.number().int().positive() });
+
+export const actionSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('createRequisition'), lines: z.array(qtyLine).min(1), note: z.string().optional() }),
+  z.object({ type: z.literal('approveRequisition'), prId: z.string() }),
+  z.object({ type: z.literal('rejectRequisition'), prId: z.string() }),
+  z.object({ type: z.literal('createPurchaseOrder'), vendorId: z.string(), lines: z.array(qtyLine).min(1), prId: z.string().optional() }),
+  z.object({ type: z.literal('expeditePurchaseOrder'), poId: z.string() }),
+  z.object({ type: z.literal('cancelPurchaseOrder'), poId: z.string() }),
+  z.object({ type: z.literal('postGoodsReceipt'), shipmentId: z.string() }),
+  z.object({ type: z.literal('payInvoice'), invoiceId: z.string() }),
+  z.object({ type: z.literal('disputeInvoice'), invoiceId: z.string() }),
+]);
+
+// ---------- Scenarios ----------
+const demandStream = z.object({
+  materialId: z.string(),
+  customerIds: z.array(z.string()).min(1),
+  meanPerWeek: z.number().nonnegative(),
+  variability: z.number().min(0).max(1),
+  orderSize: z.number().positive(),
+});
+
+export const scenarioSchema = z.object({
+  id,
+  title: z.string().optional(),
+  seed: z.number().int(),
+  startWeek: z.number().int().positive().optional(),
+  cash: z.number(),
+  config: z
+    .object({
+      holdingRatePerWeek: z.number(),
+      weeklyOverhead: z.number(),
+      expediteFeeRate: z.number(),
+      priceTolerance: z.number(),
+      lateFeeRate: z.number(),
+      assemblyCapacity: z.number().int(),
+      finishedGoodsTarget: z.number().int(),
+      customerLeadWeeks: z.number().int().positive(),
+      cancelAfterWeeksLate: z.number().int().positive(),
+      autoReceive: z.boolean(),
+      demand: z.array(demandStream),
+    })
+    .partial()
+    .optional(),
+  inventory: z.record(z.string(), z.number().int().nonnegative()),
+  vendorOverrides: z
+    .record(
+      z.string(),
+      z
+        .object({
+          leadTimeWeeks: z.number().int().positive(),
+          onTimeRate: z.number().min(0).max(1),
+          qualityRate: z.number().min(0).max(1),
+          invoiceErrorRate: z.number().min(0).max(1),
+        })
+        .partial(),
+    )
+    .optional(),
+  openPurchaseOrders: z
+    .array(
+      z.object({
+        id: z.string().optional(),
+        vendorId: z.string(),
+        lines: z.array(qtyLine).min(1),
+        dueInWeeks: z.number().int(),
+        lockedArrival: z.boolean().optional(),
+        arrivesInWeeks: z.number().int().optional(),
+      }),
+    )
+    .optional(),
+  openSalesOrders: z
+    .array(
+      z.object({
+        customerId: z.string(),
+        materialId: z.string(),
+        qty: z.number().int().positive(),
+        requestedInWeeks: z.number().int(),
+      }),
+    )
+    .optional(),
+});
+
+// ---------- Activities ----------
+const activityBase = {
+  id,
+  title: z.string().min(1),
+  intro: z.string().min(1),
+  lessonIds: z.array(id).default([]),
+  difficulty: z.number().int().min(1).max(3),
+  scoring: z.object({ maxPoints: z.number().int().positive(), passAt: z.number().int().nonnegative() }),
+};
+
+export const processOrderSchema = z.object({
+  ...activityBase,
+  type: z.literal('process-order'),
+  steps: z.array(z.object({ id, label: z.string(), hint: z.string().optional() })).min(3),
+  correctOrder: z.array(id),
+  explanation: z.string(),
+});
+
+export const scenarioDecisionSchema = z.object({
+  ...activityBase,
+  type: z.literal('scenario-decision'),
+  scenarioId: id,
+  situation: z.string(),
+  prompt: z.string(),
+  simulateWeeks: z.number().int().positive(),
+  options: z
+    .array(
+      z.object({
+        id,
+        label: z.string(),
+        description: z.string(),
+        actions: z.array(actionSchema),
+        points: z.number().int().nonnegative(),
+        feedback: z.string(),
+      }),
+    )
+    .min(2),
+});
+
+const docLine = z.object({ materialId: z.string(), qty: z.number().int().nonnegative(), unitPrice: z.number().nonnegative() });
+
+export const exceptionReasonId = z.enum(['matched', 'price_variance', 'qty_variance', 'awaiting_receipt']);
+
+export const exceptionHuntSchema = z.object({
+  ...activityBase,
+  type: z.literal('exception-hunt'),
+  priceTolerance: z.number().min(0),
+  reasons: z.array(z.object({ id: exceptionReasonId, label: z.string(), action: z.string() })).min(2),
+  cases: z
+    .array(
+      z.object({
+        id,
+        vendorName: z.string(),
+        po: z.object({ id: z.string(), lines: z.array(docLine).min(1) }),
+        receipt: z
+          .object({
+            id: z.string(),
+            lines: z.array(z.object({ materialId: z.string(), qtyReceived: z.number().int(), qtyDamaged: z.number().int() })),
+          })
+          .nullable(),
+        invoice: z.object({ id: z.string(), lines: z.array(docLine).min(1) }),
+        answer: exceptionReasonId,
+        explanation: z.string(),
+      }),
+    )
+    .min(2),
+});
+
+export const kpiTargetSchema = z.object({
+  kpi: z.enum([
+    'otif',
+    'fillRate',
+    'totalCost',
+    'lowestCash',
+    'avgInventoryValue',
+    'endingCash',
+    'lostOrders',
+    'invoicesPaidUnmatched',
+    'posWithoutRequisition',
+    'invoicesPastDue',
+  ]),
+  op: z.enum(['>=', '<=']),
+  value: z.number(),
+  label: z.string(),
+  points: z.number().int().nonnegative(),
+});
+
+export const runTheBusinessSchema = z.object({
+  ...activityBase,
+  type: z.literal('run-the-business'),
+  scenarioId: id,
+  weeks: z.number().int().positive(),
+  allowedActions: z.array(z.enum(ACTION_TYPES as [ActionType, ...ActionType[]])).optional(),
+  briefing: z.array(z.string()).min(1),
+  kpiTargets: z.array(kpiTargetSchema).min(1),
+});
+
+export const activitySchema = z.discriminatedUnion('type', [
+  processOrderSchema,
+  scenarioDecisionSchema,
+  exceptionHuntSchema,
+  runTheBusinessSchema,
+]);
+
+// ---------- Modules ----------
+export const moduleSchema = z.object({
+  id,
+  number: z.number().int().positive(),
+  title: z.string(),
+  summary: z.string(),
+  status: z.enum(['available', 'coming-soon']),
+  topics: z.array(z.string()).default([]),
+  sequence: z.array(z.object({ kind: z.enum(['lesson', 'activity']), id })).default([]),
+});
+
+export type Lesson = z.infer<typeof lessonSchema>;
+export type Activity = z.infer<typeof activitySchema>;
+export type ProcessOrderActivity = z.infer<typeof processOrderSchema>;
+export type ScenarioDecisionActivity = z.infer<typeof scenarioDecisionSchema>;
+export type ExceptionHuntActivity = z.infer<typeof exceptionHuntSchema>;
+export type RunTheBusinessActivity = z.infer<typeof runTheBusinessSchema>;
+export type KpiTarget = z.infer<typeof kpiTargetSchema>;
+export type ModuleDef = z.infer<typeof moduleSchema>;
+export type Scenario = z.infer<typeof scenarioSchema>;

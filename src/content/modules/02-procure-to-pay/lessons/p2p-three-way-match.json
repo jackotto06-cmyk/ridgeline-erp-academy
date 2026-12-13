@@ -1,0 +1,32 @@
+{
+  "id": "p2p-three-way-match",
+  "title": "The 3-way match",
+  "summary": "How accounts payable decides whether an invoice is safe to pay.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "Three documents, one truth",
+      "body": "Before paying a vendor, accounts payable (AP) compares three documents:\n\n1. The **purchase order**: what we agreed to buy, and at what price.\n2. The **goods receipt**: what actually arrived in good condition.\n3. The **vendor invoice**: what the vendor is billing us for.\n\nIf all three agree, the invoice is **matched** and can be paid. If they do not, the invoice is **blocked** until someone sorts out the difference.",
+      "callout": { "kind": "real-world", "text": "Most mid-size and large companies auto-pay invoices that match and send only the exceptions to a person. That is why clean POs and receipts save AP a huge amount of work." }
+    },
+    {
+      "title": "Price variance",
+      "body": "A **price variance** means the invoice charges a different unit price than the PO. For example, the PO says wheel sets at **$70** and the invoice says **$75.60**. On 50 units that is $280 you never agreed to pay.\n\nCompanies allow a small **tolerance**, often 1 to 5%, so a few cents of rounding does not block payment. Ridgeline uses **2%**. A $61 invoice price against a $60 PO price is 1.7% higher, so it passes. A $75.60 price against $70 is 8% higher, so it is blocked."
+    },
+    {
+      "title": "Quantity variance",
+      "body": "A **quantity variance** means the invoice bills for more units than were received in good condition. The usual causes are a short shipment, or damaged units the vendor still billed for.\n\nIf 40 drivetrain kits were ordered, 40 were shipped, but 4 arrived damaged, the goods receipt shows **36 good**. An invoice for 40 fails the match. Pay for 36, and file an OS&D claim for the other 4.",
+      "callout": { "kind": "watch-out", "text": "No goods receipt means no match. Never pay for goods you have not confirmed arrived." }
+    },
+    {
+      "title": "What to do with a blocked invoice",
+      "body": "When an invoice fails the match, AP does not just pay it, and does not just ignore it:\n\n- **Investigate**: is the PO price wrong, was the receipt posted wrong, or is the invoice wrong?\n- **Dispute** with the vendor if the invoice is wrong. The vendor sends a corrected invoice or a credit memo.\n- **Fix the internal record** if the mistake was ours, for example a receipt posted with the wrong quantity.\n\nPaying a mismatched invoice means paying for goods or prices the company never agreed to. In the game, that money counts as an overpayment."
+    }
+  ],
+  "keyTerms": [
+    { "term": "3-way match", "definition": "Comparing the PO, goods receipt and invoice before payment." },
+    { "term": "Price variance", "definition": "Invoice unit price differs from the PO price by more than the tolerance." },
+    { "term": "Quantity variance", "definition": "Invoice bills more units than were received in good condition." },
+    { "term": "Tolerance", "definition": "The small difference allowed before an invoice is blocked." }
+  ]
+}

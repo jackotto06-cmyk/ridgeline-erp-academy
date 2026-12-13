@@ -1,0 +1,117 @@
+import { useMemo, useState } from 'react';
+import type { ScenarioDecisionActivity } from '../../content/schema';
+import { Badge, Card } from '../components/ui';
+import { Md } from '../components/Md';
+import { money, pct } from '../components/format';
+import { simulateDecision, type OptionOutcome } from '../sim/simulate';
+import { EventList } from '../sim/EventList';
+import { ResultBanner, type ActivityProps } from '../screens/ActivityScreen';
+
+export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }: ActivityProps<ScenarioDecisionActivity>) {
+  const [choice, setChoice] = useState<string | null>(null);
+  const outcomes = useMemo(() => {
+    const map = new Map<string, OptionOutcome>();
+    for (const o of activity.options) map.set(o.id, simulateDecision(activity.scenarioId, o.actions, activity.simulateWeeks));
+    return map;
+  }, [activity]);
+
+  const chosen = activity.options.find((o) => o.id === choice);
+  const outcome = choice ? outcomes.get(choice)! : null;
+
+  const choose = (id: string) => {
+    setChoice(id);
+    onDone(activity.options.find((o) => o.id === id)!.points);
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+        <Card>
+          <h2 className="mb-3 text-lg font-bold">The situation</h2>
+          <Md text={activity.situation} />
+        </Card>
+        <div>
+          <h2 className="mb-3 text-lg font-bold">{activity.prompt}</h2>
+          <div className="space-y-3">
+            {activity.options.map((o) => {
+              const isChosen = o.id === choice;
+              return (
+                <button
+                  key={o.id}
+                  type="button"
+                  disabled={choice !== null}
+                  onClick={() => choose(o.id)}
+                  className={`block w-full rounded-xl border p-4 text-left transition-colors ${
+                    isChosen ? 'border-pine-500 bg-pine-50 ring-2 ring-pine-500' : 'border-line bg-white enabled:hover:border-pine-500'
+                  } disabled:cursor-default`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold">{o.label}</span>
+                    {isChosen && <Badge tone="brand">Your choice</Badge>}
+                  </div>
+                  <div className="mt-1 text-[15px] text-muted">{o.description}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {chosen && outcome && (
+        <>
+          <div className="rounded-2xl bg-pine-800 p-6 text-white">
+            <div className="mb-1 text-lime">What happened next</div>
+            <h2 className="text-2xl font-bold">The simulation ran {activity.simulateWeeks} weeks</h2>
+            <p className="mt-3 max-w-3xl text-white/90">{chosen.feedback}</p>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+            <Card>
+              <h3 className="mb-4 text-lg font-bold">Week by week</h3>
+              <EventList events={outcome.events} hideRoutine />
+            </Card>
+            <Card>
+              <h3 className="mb-1 text-lg font-bold">Every option, side by side</h3>
+              <p className="mb-4 text-[15px] text-muted">Same weeks, same customer demand. Only the decision changes.</p>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[420px] text-[15px]">
+                  <thead>
+                    <tr className="border-b border-line text-left text-[13px] text-muted">
+                      <th className="py-2 font-medium">Option</th>
+                      <th className="py-2 text-right font-medium">OTIF</th>
+                      <th className="py-2 text-right font-medium">Extra cost</th>
+                      <th className="py-2 text-right font-medium">Lost orders</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {activity.options.map((o) => {
+                      const r = outcomes.get(o.id)!;
+                      return (
+                        <tr key={o.id} className={`border-b border-line ${o.id === choice ? 'bg-pine-50 font-semibold' : ''}`}>
+                          <td className="py-2 pr-2">{o.label}</td>
+                          <td className={`py-2 text-right tabular-nums ${(r.summary.otif ?? 1) < 0.9 ? 'text-[#c2412d]' : ''}`}>{pct(r.summary.otif)}</td>
+                          <td className="py-2 text-right tabular-nums">{money(r.decisionCost)}</td>
+                          <td className="py-2 text-right tabular-nums">{r.summary.lostOrders}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-3 text-[13px] text-muted">Extra cost = rush fees plus any change in what you committed to spend on parts.</p>
+            </Card>
+          </div>
+
+          <ResultBanner
+            points={chosen.points}
+            max={activity.scoring.maxPoints}
+            passAt={activity.scoring.passAt}
+            onRetry={() => setChoice(null)}
+            onContinue={onContinue}
+            continueLabel={continueLabel}
+          />
+        </>
+      )}
+    </div>
+  );
+}

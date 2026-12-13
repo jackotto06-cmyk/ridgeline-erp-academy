@@ -1,0 +1,26 @@
+{
+  "id": "late-frames",
+  "title": "Coastal's frames are two weeks late",
+  "seed": 1207,
+  "startWeek": 5,
+  "cash": 20000,
+  "inventory": { "BIKE-CITY": 2, "FRM-CITY": 6, "WHL-SET": 40, "DRV-KIT": 40 },
+  "config": {
+    "finishedGoodsTarget": 2,
+    "autoReceive": true,
+    "demand": [
+      { "materialId": "BIKE-CITY", "customerIds": ["C-METRO", "C-CAMPUS", "C-NORTH"], "meanPerWeek": 10, "variability": 0.2, "orderSize": 5 }
+    ]
+  },
+  "vendorOverrides": {
+    "V-SUMMIT": { "leadTimeWeeks": 1, "onTimeRate": 1, "qualityRate": 1, "invoiceErrorRate": 0 },
+    "V-COASTAL": { "qualityRate": 1, "invoiceErrorRate": 0 }
+  },
+  "openPurchaseOrders": [
+    { "id": "PO-4471", "vendorId": "V-COASTAL", "lines": [{ "materialId": "FRM-CITY", "qty": 40 }], "dueInWeeks": 0, "arrivesInWeeks": 2, "lockedArrival": true }
+  ],
+  "openSalesOrders": [
+    { "customerId": "C-METRO", "materialId": "BIKE-CITY", "qty": 12, "requestedInWeeks": 1 },
+    { "customerId": "C-CAMPUS", "materialId": "BIKE-CITY", "qty": 6, "requestedInWeeks": 2 }
+  ]
+}

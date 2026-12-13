@@ -1,0 +1,42 @@
+{
+  "id": "p2p-late-frames",
+  "type": "scenario-decision",
+  "title": "The late frame shipment",
+  "intro": "A supplier just told you their delivery will be two weeks late. You decide what to do, then the simulation runs three weeks so you can see what your choice caused.",
+  "lessonIds": ["p2p-receiving"],
+  "difficulty": 2,
+  "scoring": { "maxPoints": 100, "passAt": 70 },
+  "scenarioId": "late-frames",
+  "situation": "It is week 5. Ridgeline has **6 city frames** and **2 finished bikes** on hand. Coastal Cycle Supply just called: **PO-4471 for 40 frames**, due this week, will not arrive until **week 7**.\n\nMetro Bike Share, your biggest customer, needs **12 bikes in week 6**. Campus Cycles needs 6 in week 7, and new orders arrive every week.\n\nSummit Frameworks has frames in stock and can deliver next week at **$120 each**, versus Coastal's $104. Coastal has not shipped yet, so PO-4471 can still be cancelled.",
+  "prompt": "What do you do about the late frames?",
+  "simulateWeeks": 3,
+  "options": [
+    {
+      "id": "expedite",
+      "label": "Expedite Coastal's order",
+      "description": "Pay Coastal a 30% rush fee to get all 40 frames next week.",
+      "actions": [{ "type": "expeditePurchaseOrder", "poId": "PO-4471" }],
+      "points": 70,
+      "feedback": "It worked: Metro got its bikes on time. But the rush fee was 30% of the PO, about $1,250, nearly double what switching vendors would have cost. Expediting makes sense when no one else can supply you quickly."
+    },
+    {
+      "id": "switch",
+      "label": "Switch to Summit",
+      "description": "Cancel PO-4471 and order 40 frames from Summit for delivery next week.",
+      "actions": [
+        { "type": "cancelPurchaseOrder", "poId": "PO-4471" },
+        { "type": "createPurchaseOrder", "vendorId": "V-SUMMIT", "lines": [{ "materialId": "FRM-CITY", "qty": 40 }] }
+      ],
+      "points": 100,
+      "feedback": "Best call here. Summit's higher price added about $640, half the rush fee, and every order shipped on time. In real life, check the contract first: some vendors charge a cancellation fee once they start production. Note this PO skipped a requisition; in an emergency that happens, but it should be documented afterwards."
+    },
+    {
+      "id": "short",
+      "label": "Wait and ship Metro late",
+      "description": "Keep the original order and tell Metro its bikes will come a week late.",
+      "actions": [],
+      "points": 30,
+      "feedback": "This saved money this month but failed your biggest customer: Metro's 12 bikes shipped a week late, so OTIF fell to 75%. Customers like Metro track OTIF and may fine you or move business elsewhere. A supplier's delay became your delay."
+    }
+  ]
+}

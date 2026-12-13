@@ -1,0 +1,8 @@
+{
+  "id": "order-to-cash",
+  "number": 3,
+  "title": "Order-to-cash",
+  "summary": "Take a customer order through availability check, delivery and billing, and handle the exceptions that hurt OTIF: shortages, damage and claims.",
+  "status": "coming-soon",
+  "topics": ["Sales orders", "Availability check", "Delivery and billing", "OTIF", "OS&D claims"]
+}

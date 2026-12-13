@@ -1,0 +1,81 @@
+import type { LedgerCategory, SimState, WeeklyKpis } from './types';
+import { inventoryValue, round2 } from './state';
+
+// Purchases are not a cost when paid: they become inventory, and turn into cost
+// (cost of goods sold) when a bike ships. This keeps "pay later" from looking cheaper.
+const COST_CATEGORIES: LedgerCategory[] = [
+  'discount',
+  'expedite',
+  'holding',
+  'overhead',
+  'late_fee',
+  'overpayment',
+];
+
+/** KPIs for the week that just finished. Call after shipping, before the week advances. */
+export function weeklyKpis(
+  state: SimState,
+  tally: { revenue: number; cogs: number; lostOrders: number },
+): WeeklyKpis {
+  const week = state.week;
+  const due = state.docs.salesOrders.filter((o) => o.requestedWeek === week);
+  const onTime = due.filter((o) => o.status === 'shipped' && (o.shippedWeek ?? Infinity) <= o.requestedWeek);
+  const units = (os: typeof due) => os.reduce((s, o) => s + o.lines.reduce((a, l) => a + l.qty, 0), 0);
+  const unitsDue = units(due);
+  const unitsOnTime = units(onTime);
+  const invValue = round2(inventoryValue(state));
+  const totalCost =
+    tally.cogs -
+    state.finance.ledger
+      .filter((e) => e.week === week && COST_CATEGORIES.includes(e.category))
+      .reduce((s, e) => s + e.amount, 0);
+
+  return {
+    week,
+    otif: due.length ? onTime.length / due.length : null,
+    ordersDue: due.length,
+    ordersOnTimeInFull: onTime.length,
+    unitsDue,
+    unitsShippedOnTime: unitsOnTime,
+    fillRate: unitsDue ? unitsOnTime / unitsDue : null,
+    inventoryValue: invValue,
+    inventoryTurns: invValue > 0 ? round2((tally.cogs * 52) / invValue) : 0,
+    revenue: round2(tally.revenue),
+    totalCost: round2(totalCost),
+    cash: round2(state.finance.cash),
+    lostOrders: tally.lostOrders,
+  };
+}
+
+export type RunSummary = {
+  weeks: number;
+  otif: number | null;
+  fillRate: number | null;
+  totalCost: number;
+  revenue: number;
+  avgInventoryValue: number;
+  avgInventoryTurns: number;
+  endingCash: number;
+  lowestCash: number;
+  lostOrders: number;
+};
+
+/** Roll a run's weekly KPIs into one scorecard. */
+export function summarizeRun(history: WeeklyKpis[]): RunSummary {
+  const n = history.length;
+  const sum = (f: (k: WeeklyKpis) => number) => history.reduce((s, k) => s + f(k), 0);
+  const due = sum((k) => k.ordersDue);
+  const unitsDue = sum((k) => k.unitsDue);
+  return {
+    weeks: n,
+    otif: due ? sum((k) => k.ordersOnTimeInFull) / due : null,
+    fillRate: unitsDue ? sum((k) => k.unitsShippedOnTime) / unitsDue : null,
+    totalCost: round2(sum((k) => k.totalCost)),
+    revenue: round2(sum((k) => k.revenue)),
+    avgInventoryValue: n ? round2(sum((k) => k.inventoryValue) / n) : 0,
+    avgInventoryTurns: n ? round2(sum((k) => k.inventoryTurns) / n) : 0,
+    endingCash: n ? history[n - 1].cash : 0,
+    lowestCash: n ? Math.min(...history.map((k) => k.cash)) : 0,
+    lostOrders: sum((k) => k.lostOrders),
+  };
+}

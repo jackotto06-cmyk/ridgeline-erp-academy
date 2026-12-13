@@ -1,0 +1,21 @@
+{
+  "id": "p2p-order-the-steps",
+  "type": "process-order",
+  "title": "Put procure-to-pay in order",
+  "intro": "Ridgeline is about to run out of city frames. Drag the steps into the order they happen, from spotting the need to paying the vendor.",
+  "lessonIds": ["p2p-need-to-po"],
+  "difficulty": 1,
+  "scoring": { "maxPoints": 100, "passAt": 75 },
+  "steps": [
+    { "id": "need", "label": "Planner sees frame stock will run out next week", "hint": "Everything starts with a need." },
+    { "id": "pr", "label": "Purchase requisition created for 40 frames", "hint": "An internal request, not yet sent to anyone outside." },
+    { "id": "approve", "label": "Manager approves the requisition", "hint": "Permission comes before commitment." },
+    { "id": "po", "label": "Purchase order sent to Summit Frameworks", "hint": "This is the first document the vendor sees." },
+    { "id": "gr", "label": "Receiving posts a goods receipt for the delivery", "hint": "Inventory goes up when this happens." },
+    { "id": "invoice", "label": "Vendor invoice arrives in accounts payable", "hint": "Vendors usually bill when they ship." },
+    { "id": "match", "label": "AP runs the 3-way match", "hint": "It needs the PO, the receipt and the invoice." },
+    { "id": "pay", "label": "Payment is released to the vendor", "hint": "The last step, and only after a clean match." }
+  ],
+  "correctOrder": ["need", "pr", "approve", "po", "gr", "invoice", "match", "pay"],
+  "explanation": "Need, requisition, approval and PO happen before anything ships. The goods receipt and invoice can arrive in either order in real life, but the 3-way match needs both, and payment always comes last. Here the vendor bills on delivery, so the receipt comes first."
+}

@@ -1,0 +1,8 @@
+{
+  "id": "planning",
+  "number": 4,
+  "title": "Planning",
+  "summary": "Decide what to buy and when before anyone asks: forecasting, MRP, safety stock and reorder points.",
+  "status": "coming-soon",
+  "topics": ["Forecasting", "MRP", "Safety stock", "Reorder points"]
+}
