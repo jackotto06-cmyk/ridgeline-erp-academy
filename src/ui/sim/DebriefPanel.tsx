@@ -26,7 +26,7 @@ export const FIX_LABEL: Record<FixKind, string> = {
 const ROLE: Record<ChainLink['role'], { label: string; dot: string }> = {
   outcome: { label: 'What happened', dot: 'bg-coral' },
   cause: { label: 'Because', dot: 'bg-amber' },
-  decision: { label: 'The decision', dot: 'bg-pine-800' },
+  decision: { label: 'The decision', dot: 'bg-lime' },
 };
 
 export type LessonTipData = { text: string; lessonId: string; screen: number };
@@ -34,7 +34,7 @@ export type LessonTipData = { text: string; lessonId: string; screen: number };
 export function LessonTip({ tip }: { tip: LessonTipData }) {
   const lesson = lessons.get(tip.lessonId);
   return (
-    <div className="rounded-lg border border-pine-200 bg-lime/60 p-3 text-base">
+    <div className="rounded-lg border border-lime/25 bg-lime/10 p-3 text-base">
       <div className="mb-0.5 text-sm font-medium">Try instead</div>
       <p>{tip.text}</p>
       {lesson && (
@@ -54,12 +54,12 @@ export function ChainView({ chain, state, onJumpToWeek, onReplay }: {
 }) {
   const flow = chain.poId ? buildDocFlow(state, chain.poId) : undefined;
   return (
-    <div className="rounded-xl border border-line bg-white p-4">
+    <div className="rounded-xl border border-line bg-surface p-4">
       <h4 className="mb-3 font-display font-medium">{docText(chain.title)}</h4>
       <ol className="relative space-y-3 border-l-2 border-line pl-5">
         {chain.links.map((l, i) => (
           <li key={i} className="relative text-base">
-            <span aria-hidden className={`absolute -left-[27px] top-1.5 h-3 w-3 rounded-full ring-4 ring-white ${ROLE[l.role].dot}`} />
+            <span aria-hidden className={`absolute -left-[27px] top-1.5 h-3 w-3 rounded-full ring-4 ring-surface ${ROLE[l.role].dot}`} />
             <div className="text-xs font-medium text-muted">
               {ROLE[l.role].label}
               {l.week !== undefined && onJumpToWeek && (
@@ -146,7 +146,7 @@ export function RunDebrief({ state, results, chains, tips, points, prediction, p
       {sections.map(({ target, fresh, repeat, tip }) => (
         <Card key={target.kpi}>
           <div className="mb-3 flex items-start gap-3">
-            <span className="mt-1 shrink-0 text-[#c2412d]"><StatusIcon status="cancelled" className="h-4 w-4" /></span>
+            <span className="mt-1 shrink-0 text-[#ff8a75]"><StatusIcon status="cancelled" className="h-4 w-4" /></span>
             <div>
               <h3 className="font-medium">{target.label}</h3>
               <div className="text-sm text-muted">Missed: {target.points} points</div>
@@ -172,7 +172,7 @@ export function RunDebrief({ state, results, chains, tips, points, prediction, p
                 <input
                   type="radio"
                   name="prediction"
-                  className="mt-1 h-4 w-4 accent-[#00463c]"
+                  className="mt-1 h-4 w-4 accent-[#3ecf8e]"
                   checked={pending?.change === o.change}
                   onChange={() => onPredict({ change: o.change, label: o.label, fromPoints: points, madeAt: new Date().toISOString() })}
                 />

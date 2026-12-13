@@ -59,7 +59,7 @@ export function KpiDashboardScreen() {
                 return (
                   <div key={h.key} className="md:px-5 md:first:pl-0">
                     <dt className="text-sm text-muted">{h.label}</dt>
-                    <dd className={`font-display text-2xl font-medium ${h.bad && n ? 'text-[#c2412d]' : 'text-ink'}`}>{n}</dd>
+                    <dd className={`font-display text-2xl font-medium ${h.bad && n ? 'text-[#ff8a75]' : 'text-ink'}`}>{n}</dd>
                   </div>
                 );
               })}

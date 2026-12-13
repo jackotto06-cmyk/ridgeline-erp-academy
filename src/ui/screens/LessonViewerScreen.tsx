@@ -10,7 +10,7 @@ import { NotFoundScreen } from './NotFoundScreen';
 
 const CALLOUT = {
   'real-world': { label: 'In the real world', cls: 'border-pine-200 bg-pine-50' },
-  tip: { label: 'Tip', cls: 'border-pine-200 bg-lime/60' },
+  tip: { label: 'Tip', cls: 'border-pine-200 bg-lime/10' },
   'watch-out': { label: 'Watch out', cls: 'border-coral/30 bg-coral-50' },
 } as const;
 

@@ -42,15 +42,15 @@ export function MoneyLine({ history, pick, label }: { history: WeeklyKpis[]; pic
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={label}>
       {[max, (max + min) / 2, min].map((t, i) => (
         <g key={i}>
-          <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#dfe6e3" />
-          <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="12" fill="#5b6b66">{money(t)}</text>
+          <line x1={pad.l} x2={W - pad.r} y1={y(t)} y2={y(t)} stroke="#ffffff1f" />
+          <text x={pad.l - 8} y={y(t) + 4} textAnchor="end" fontSize="12" fill="#97aba4">{money(t)}</text>
         </g>
       ))}
-      <path d={d} fill="none" stroke="#137a66" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d={d} fill="none" stroke="#3ecf8e" strokeWidth="2.5" strokeLinejoin="round" />
       {values.map((v, i) => (
         <g key={i}>
-          <circle cx={x(i)} cy={y(v)} r="3.5" fill="#00463c" />
-          <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="12" fill="#5b6b66">W{history[i].week}</text>
+          <circle cx={x(i)} cy={y(v)} r="3.5" fill="#c9f27a" />
+          <text x={x(i)} y={H - 8} textAnchor="middle" fontSize="12" fill="#97aba4">W{history[i].week}</text>
         </g>
       ))}
     </svg>

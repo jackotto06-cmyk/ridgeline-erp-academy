@@ -128,7 +128,7 @@ function SortableStep({ id, index, label, status, hint, disabled, onUp, onDown }
   onUp?: () => void; onDown?: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id, disabled });
-  const tone = status === null ? 'border-line bg-white' : status ? 'border-good/40 bg-good-50' : 'border-coral/40 bg-coral-50';
+  const tone = status === null ? 'border-line bg-surface' : status ? 'border-good/40 bg-good-50' : 'border-coral/40 bg-coral-50';
   return (
     <li
       ref={setNodeRef}
@@ -143,15 +143,15 @@ function SortableStep({ id, index, label, status, hint, disabled, onUp, onDown }
         aria-label={`Step: ${label}`}
       >
         <div className="font-medium">{label}</div>
-        {hint && <div className="text-sm text-[#c2412d]">Hint: {hint}</div>}
+        {hint && <div className="text-sm text-[#ff8a75]">Hint: {hint}</div>}
       </div>
       {!disabled && (
         <div className="flex shrink-0 gap-1">
-          <button type="button" className="h-11 w-11 rounded-lg border border-line bg-white text-lg disabled:opacity-30" disabled={!onUp} onClick={onUp} aria-label={`Move "${label}" up`}>↑</button>
-          <button type="button" className="h-11 w-11 rounded-lg border border-line bg-white text-lg disabled:opacity-30" disabled={!onDown} onClick={onDown} aria-label={`Move "${label}" down`}>↓</button>
+          <button type="button" className="h-11 w-11 rounded-lg border border-line bg-surface text-lg disabled:opacity-30" disabled={!onUp} onClick={onUp} aria-label={`Move "${label}" up`}>↑</button>
+          <button type="button" className="h-11 w-11 rounded-lg border border-line bg-surface text-lg disabled:opacity-30" disabled={!onDown} onClick={onDown} aria-label={`Move "${label}" down`}>↓</button>
         </div>
       )}
-      {status !== null && <span className={`shrink-0 pr-2 ${status ? 'text-good' : 'text-[#c2412d]'}`}><StatusIcon status={status ? 'done' : 'cancelled'} className="h-4 w-4" /><span className="sr-only">{status ? 'Correct' : 'Wrong'}</span></span>}
+      {status !== null && <span className={`shrink-0 pr-2 ${status ? 'text-good' : 'text-[#ff8a75]'}`}><StatusIcon status={status ? 'done' : 'cancelled'} className="h-4 w-4" /><span className="sr-only">{status ? 'Correct' : 'Wrong'}</span></span>}
     </li>
   );
 }

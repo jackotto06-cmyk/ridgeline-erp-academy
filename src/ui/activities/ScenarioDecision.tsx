@@ -50,7 +50,7 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
                   disabled={choice !== null}
                   onClick={() => choose(o.id)}
                   className={`block w-full rounded-xl border p-4 text-left transition-colors ${
-                    isChosen ? 'border-pine-500 bg-pine-50 ring-2 ring-pine-500' : 'border-line bg-white enabled:hover:border-pine-500'
+                    isChosen ? 'border-pine-500 bg-pine-50 ring-2 ring-pine-500' : 'border-line bg-surface enabled:hover:border-pine-500'
                   } disabled:cursor-default`}
                 >
                   <div className="flex items-center gap-2">
@@ -67,7 +67,7 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
 
       {chosen && outcome && (
         <>
-          <div className="rounded-2xl bg-pine-800 p-6 text-white">
+          <div className="rounded-2xl border border-pine-500/30 bg-[radial-gradient(100%_120%_at_0%_0%,#14533f_0%,#0d1a16_60%)] p-6 text-white shadow-[0_0_60px_-20px_rgb(62_207_142/0.5)]">
             <div className="mb-1 text-lime">What happened next</div>
             <h2 className="text-2xl font-medium">The simulation ran {activity.simulateWeeks} weeks</h2>
             <p className="mt-3 max-w-3xl text-white/90">{chosen.feedback}</p>
@@ -114,7 +114,7 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
                       return (
                         <tr key={o.id} className={`border-b border-line ${o.id === choice ? 'bg-pine-50 font-medium' : ''}`}>
                           <td className="py-2 pr-2">{o.label}</td>
-                          <td className={`py-2 text-right tabular-nums ${(r.summary.otif ?? 1) < 0.9 ? 'text-[#c2412d]' : ''}`}>{pct(r.summary.otif)}</td>
+                          <td className={`py-2 text-right tabular-nums ${(r.summary.otif ?? 1) < 0.9 ? 'text-[#ff8a75]' : ''}`}>{pct(r.summary.otif)}</td>
                           <td className="py-2 text-right tabular-nums">{money(r.decisionCost)}</td>
                           <td className="py-2 text-right tabular-nums">{r.summary.lostOrders}</td>
                         </tr>

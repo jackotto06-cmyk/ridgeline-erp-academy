@@ -3,6 +3,7 @@ import { itemPath, useModuleProgress } from '../../progress/unlocks';
 import { useProgress } from '../../progress/progressStore';
 import { ButtonLink, Card, KpiTile, ProgressBar } from '../components/ui';
 import { pct } from '../components/format';
+import preview from '../../assets/hero-preview.webp';
 
 const LOOP = [
   { name: 'Lesson', text: 'A short, plain-language explanation of one ERP concept with real-world examples.' },
@@ -18,27 +19,37 @@ export function HomeScreen() {
 
   return (
     <div className="space-y-10">
-      <section className="overflow-hidden rounded-2xl bg-pine-800 text-white">
-        <div className="grid gap-8 p-6 sm:p-10 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-center">
-          <div>
-            <p className="mb-3 text-lime">You just joined {company.name}</p>
-            <h1 className="text-4xl font-medium leading-[1.05] sm:text-5xl">Learn ERP by running a company</h1>
-            <p className="mt-4 max-w-xl text-white/85">
-              {company.tagline} Buy the parts, keep customers happy, pay vendors the right way, and watch every decision
-              show up in your KPIs.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              {next ? (
-                <ButtonLink to={itemPath(next)} className="!bg-lime !text-pine-800 hover:!bg-white">
-                  {doneCount ? `Continue: ${nextTitle}` : 'Start the first lesson'}
-                </ButtonLink>
-              ) : (
-                <ButtonLink to="/kpis" className="!bg-lime !text-pine-800">See your KPIs</ButtonLink>
-              )}
-              <ButtonLink to="/modules" variant="ghost" className="!text-white hover:!bg-white/10">All modules</ButtonLink>
-            </div>
+      <section className="relative -mx-4 -mt-8 overflow-hidden border-b border-line px-4 pt-16 sm:mx-0 sm:mt-0 sm:rounded-3xl sm:border sm:pt-20">
+        <HeroBackdrop />
+        <div className="relative mx-auto max-w-3xl text-center">
+          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-lime/25 bg-lime/10 px-3 py-1 text-sm text-lime">
+            You just joined {company.name}
+          </p>
+          <h1 className="text-balance text-4xl font-medium leading-[1.05] text-white sm:text-6xl">Learn ERP by running a company</h1>
+          <p className="mx-auto mt-5 max-w-xl text-lg text-ink/80">
+            {company.tagline} Buy the parts, keep customers happy, pay vendors the right way, and watch every decision
+            show up in your KPIs.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            {next ? (
+              <ButtonLink to={itemPath(next)}>
+                {doneCount ? `Continue: ${nextTitle}` : 'Start the first lesson'}
+              </ButtonLink>
+            ) : (
+              <ButtonLink to="/kpis">See your KPIs</ButtonLink>
+            )}
+            <ButtonLink to="/modules" variant="secondary">All modules</ButtonLink>
           </div>
-          <FactoryFlow />
+        </div>
+        <div className="relative mx-auto mt-14 max-w-5xl">
+          <div className="absolute -inset-x-10 -top-10 bottom-0 rounded-[40px] bg-pine-500/25 blur-3xl" aria-hidden />
+          <img
+            src={preview}
+            alt="The six-week purchasing round: stock, customer orders and the week's results"
+            className="relative w-full rounded-t-2xl border border-b-0 border-white/15 shadow-[0_-20px_80px_-20px_rgb(62_207_142/0.45)]"
+            width={1440}
+            height={900}
+          />
         </div>
       </section>
 
@@ -80,33 +91,15 @@ export function HomeScreen() {
   );
 }
 
-/** The procure-to-pay flow drawn as the hero picture. */
-function FactoryFlow() {
-  const steps = ['Requisition', 'Purchase order', 'Goods receipt', 'Invoice', '3-way match', 'Payment'];
+/** A deep pine glow with soft light beams falling from the top. */
+function HeroBackdrop() {
   return (
-    <svg viewBox="0 0 360 300" className="h-auto w-full" role="img" aria-label="Procure-to-pay flow from requisition to payment">
-      <rect x="0" y="0" width="360" height="300" rx="16" fill="#00574a" />
-      {steps.map((s, i) => {
-        const col = i % 2;
-        const row = Math.floor(i / 2);
-        const x = 24 + col * 168;
-        const y = 24 + row * 92;
-        const last = i === steps.length - 1;
-        return (
-          <g key={s}>
-            <rect x={x} y={y} width="144" height="60" rx="10" fill={last ? '#e6f5c8' : '#00463c'} stroke="#a9d6c9" strokeWidth="1.25" />
-            <text x={x + 14} y={y + 24} fontSize="12" fill={last ? '#00463c' : '#a9d6c9'}>Step {i + 1}</text>
-            <text x={x + 14} y={y + 44} fontSize="15" fontWeight="500" fill={last ? '#00463c' : '#ffffff'}>{s}</text>
-          </g>
-        );
-      })}
-      <g stroke="#ff6f59" strokeWidth="2.5" fill="none" strokeLinecap="round">
-        <path d="M168 54 H192" />
-        <path d="M264 84 V100 H96 V116" />
-        <path d="M168 146 H192" />
-        <path d="M264 176 V192 H96 V208" />
-        <path d="M168 238 H192" />
-      </g>
-    </svg>
+    <div aria-hidden className="pointer-events-none absolute inset-0">
+      <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,#1f7a5c_0%,#0d3a2d_35%,#07110f_75%)]" />
+      <div className="absolute -top-24 left-[12%] h-[560px] w-40 rotate-[18deg] bg-gradient-to-b from-white/20 to-transparent blur-2xl" />
+      <div className="absolute -top-24 left-[34%] h-[520px] w-24 rotate-[10deg] bg-gradient-to-b from-lime/20 to-transparent blur-2xl" />
+      <div className="absolute -top-24 right-[30%] h-[540px] w-28 -rotate-[10deg] bg-gradient-to-b from-white/15 to-transparent blur-2xl" />
+      <div className="absolute -top-24 right-[10%] h-[580px] w-44 -rotate-[18deg] bg-gradient-to-b from-white/20 to-transparent blur-2xl" />
+    </div>
   );
 }

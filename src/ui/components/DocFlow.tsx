@@ -16,12 +16,12 @@ export const STEP_LABEL: Record<FlowStepKind, string> = {
 
 const STATUS_STYLE: Record<FlowStatus, { box: string; text: string; word: string }> = {
   done: { box: 'border-good/30 bg-good-50', text: 'text-good', word: 'Done' },
-  waiting: { box: 'border-pine-200 bg-white', text: 'text-pine-700', word: 'Waiting' },
+  waiting: { box: 'border-pine-200 bg-surface', text: 'text-pine-700', word: 'Waiting' },
   late: { box: 'border-amber/50 bg-amber-50', text: 'text-amber', word: 'Late' },
-  blocked: { box: 'border-coral/50 bg-coral-50', text: 'text-[#c2412d]', word: 'Blocked' },
-  problem: { box: 'border-coral/40 bg-coral-50', text: 'text-[#c2412d]', word: 'Problem' },
-  skipped: { box: 'border-dashed border-amber/60 bg-white', text: 'text-amber', word: 'Skipped' },
-  pending: { box: 'border-dashed border-line bg-white', text: 'text-muted', word: 'Not started' },
+  blocked: { box: 'border-coral/50 bg-coral-50', text: 'text-[#ff8a75]', word: 'Blocked' },
+  problem: { box: 'border-coral/40 bg-coral-50', text: 'text-[#ff8a75]', word: 'Problem' },
+  skipped: { box: 'border-dashed border-amber/60 bg-surface', text: 'text-amber', word: 'Skipped' },
+  pending: { box: 'border-dashed border-line bg-surface', text: 'text-muted', word: 'Not started' },
   cancelled: { box: 'border-line bg-paper', text: 'text-muted', word: 'Cancelled' },
 };
 
@@ -113,7 +113,7 @@ export function DocFlowCard({ flow, highlight, compact, onSelect, note }: {
   note?: string;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-white p-3">
+    <div className="rounded-xl border border-line bg-surface p-3">
       <div className="mb-2 flex flex-wrap items-baseline gap-x-2 text-base">
         <span className="font-medium"><Doc>{flow.poId}</Doc></span>
         <span className="text-muted">{flow.vendorName} · {flow.summary}</span>

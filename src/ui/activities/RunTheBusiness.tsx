@@ -193,16 +193,16 @@ function Game({ activity, state, onChange, onEndWeek, onRestart, weekResult, onD
   return (
     <div className="space-y-5">
       {weekResult && (
-        <div className="rounded-2xl bg-pine-800 p-6 text-white">
+        <div className="rounded-2xl border border-pine-500/30 bg-[radial-gradient(100%_120%_at_0%_0%,#14533f_0%,#0d1a16_60%)] p-6 text-white shadow-[0_0_60px_-20px_rgb(62_207_142/0.5)]">
           <div className="flex flex-wrap items-start gap-4">
             <div className="min-w-0 flex-1">
               <div className="text-lime">Week {weekResult.week - state.kpiHistory[0].week + 1} is done</div>
               <h2 className="text-2xl font-medium">Here is what your decisions caused</h2>
             </div>
-            <Button className="!bg-lime !text-pine-800" onClick={onDismissResult}>Plan week {weekNumber}</Button>
+            <Button className="!bg-lime !text-on-lime" onClick={onDismissResult}>Plan week {weekNumber}</Button>
           </div>
           <div className="mt-4 grid gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-            <div className="rounded-xl bg-white p-4 text-ink">
+            <div className="rounded-xl bg-surface p-4 text-ink">
               <EventList events={weekResult.events} />
             </div>
             <WeekKpis state={state} />
@@ -210,7 +210,7 @@ function Game({ activity, state, onChange, onEndWeek, onRestart, weekResult, onD
         </div>
       )}
 
-      <div className="sticky top-[60px] z-10 -mx-4 border-y border-line bg-white/95 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
+      <div className="sticky top-[60px] z-10 -mx-4 border-y border-line bg-surface/90 px-4 py-3 backdrop-blur sm:mx-0 sm:rounded-xl sm:border">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           <div className="font-display text-lg font-medium">Week {weekNumber} of {activity.weeks}</div>
           <div className="text-base"><span className="text-muted">Cash</span> <span className="font-medium tabular-nums">{money(state.finance.cash)}</span></div>
@@ -244,10 +244,10 @@ function Game({ activity, state, onChange, onEndWeek, onRestart, weekResult, onD
             role="tab"
             aria-selected={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-4 text-base font-medium ${tab === t.id ? 'bg-pine-800 text-white' : 'bg-white text-pine-800 border border-line hover:bg-pine-50'}`}
+            className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 text-base font-medium ${tab === t.id ? 'bg-pine-500/15 text-lime border border-pine-500/40' : 'bg-surface text-pine-700 border border-line hover:bg-pine-50'}`}
           >
             {t.label}
-            {!!t.count && <span className={`rounded-full px-2 text-sm ${tab === t.id ? 'bg-lime text-pine-800' : 'bg-coral text-white'}`}>{t.count}</span>}
+            {!!t.count && <span className={`rounded-full px-2 text-sm ${tab === t.id ? 'bg-lime text-on-lime' : 'bg-coral text-white'}`}>{t.count}</span>}
           </button>
         ))}
       </div>
@@ -310,7 +310,7 @@ function Overview({ state }: { state: SimState }) {
                     <td className="py-2 text-right tabular-nums">{onHand}</td>
                     <td className="py-2 text-right tabular-nums">{incoming[m.id] ?? 0}</td>
                     <td className="py-2 text-right">
-                      <span className={`font-medium ${cover < 1 ? 'text-[#c2412d]' : cover < 2 ? 'text-amber' : 'text-ink'}`}>{cover.toFixed(1)}</span>
+                      <span className={`font-medium ${cover < 1 ? 'text-[#ff8a75]' : cover < 2 ? 'text-amber' : 'text-ink'}`}>{cover.toFixed(1)}</span>
                     </td>
                   </tr>
                 );
@@ -385,7 +385,7 @@ function Pipeline({ state, onOpen }: { state: SimState; onOpen: (tab: Tab) => vo
         <DocFlowCard key={f.poId} flow={f} onSelect={(st) => onOpen(tabForStep(st))} />
       ))}
       {done.length > 0 && (
-        <details className="rounded-xl border border-line bg-white p-4">
+        <details className="rounded-xl border border-line bg-surface p-4">
           <summary className="cursor-pointer font-medium">Finished ({done.length})</summary>
           <div className="mt-3 space-y-3">
             {done.map((f) => <DocFlowCard key={f.poId} flow={f} compact onSelect={(st) => onOpen(tabForStep(st))} />)}
@@ -417,7 +417,7 @@ function Requisitions({ state, act }: { state: SimState; act: (a: Action) => voi
         >
           <label className="block">
             <span className="mb-1 block text-base font-medium">Part</span>
-            <select id="pr-material" value={materialId} onChange={(e) => setMaterialId(e.target.value)} className="min-h-11 w-full rounded-lg border border-line bg-white px-3 text-base">
+            <select id="pr-material" value={materialId} onChange={(e) => setMaterialId(e.target.value)} className="min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-base">
               {PARTS.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select>
           </label>
@@ -462,7 +462,7 @@ function Requisitions({ state, act }: { state: SimState; act: (a: Action) => voi
                     <div className="text-base font-medium">Choose a vendor</div>
                     {sellers.map((v) => (
                       <label key={v.id} className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${chosen === v.id ? 'border-pine-500 bg-pine-50' : 'border-line'}`}>
-                        <input type="radio" name={`vendor-${pr.id}`} checked={chosen === v.id} onChange={() => setVendorFor((m) => ({ ...m, [pr.id]: v.id }))} className="mt-1 h-4 w-4 accent-[#00463c]" />
+                        <input type="radio" name={`vendor-${pr.id}`} checked={chosen === v.id} onChange={() => setVendorFor((m) => ({ ...m, [pr.id]: v.id }))} className="mt-1 h-4 w-4 accent-[#3ecf8e]" />
                         <div className="min-w-0 flex-1 text-base">
                           <div className="font-medium">{v.name}</div>
                           <div className="text-muted">
@@ -678,7 +678,7 @@ function FinalResults({ activity, state, prediction, pending, onPredict, onRetry
           <ul className="space-y-2">
             {results.map((r) => (
               <li key={r.kpi} className="flex items-start gap-3">
-                <span className={`mt-1 shrink-0 ${r.met ? 'text-good' : 'text-[#c2412d]'}`}><StatusIcon status={r.met ? 'done' : 'cancelled'} className="h-4 w-4" /></span>
+                <span className={`mt-1 shrink-0 ${r.met ? 'text-good' : 'text-[#ff8a75]'}`}><StatusIcon status={r.met ? 'done' : 'cancelled'} className="h-4 w-4" /></span>
                 <div className="min-w-0 flex-1">
                   <div>{r.label}</div>
                   <div className="text-sm text-muted">You: {formatKpi(r.kpi, r.actual)}</div>
@@ -707,7 +707,7 @@ function FinalResults({ activity, state, prediction, pending, onPredict, onRetry
         onJumpToWeek={jumpToWeek}
         onReplay={onReplay}
       />
-      <details className="rounded-xl border border-line bg-white p-5" open={logOpen} onToggle={(e) => setLogOpen(e.currentTarget.open)}>
+      <details className="rounded-xl border border-line bg-surface p-5" open={logOpen} onToggle={(e) => setLogOpen(e.currentTarget.open)}>
         <summary className="cursor-pointer text-lg font-medium">Full event log</summary>
         <div className="mt-4"><EventList events={state.events} idPrefix="log-week-" /></div>
       </details>

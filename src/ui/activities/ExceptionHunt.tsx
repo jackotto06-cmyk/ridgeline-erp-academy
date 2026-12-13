@@ -74,7 +74,7 @@ export function ExceptionHunt({ activity, onDone, onContinue, continueLabel }: A
                     <label
                       key={r.id}
                       className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-base ${
-                        isAnswer ? 'border-good bg-good-50' : isChosen ? 'border-pine-500 bg-pine-50' : 'border-line bg-white hover:border-pine-200'
+                        isAnswer ? 'border-good bg-good-50' : isChosen ? 'border-pine-500 bg-pine-50' : 'border-line bg-surface hover:border-pine-200'
                       }`}
                     >
                       <input
@@ -83,7 +83,7 @@ export function ExceptionHunt({ activity, onDone, onContinue, continueLabel }: A
                         value={r.id}
                         checked={isChosen}
                         onChange={() => setAnswers((a) => ({ ...a, [c.id]: r.id }))}
-                        className="h-4 w-4 accent-[#00463c]"
+                        className="h-4 w-4 accent-[#3ecf8e]"
                       />
                       {r.action}
                     </label>

@@ -37,7 +37,7 @@ function ModuleCard({ module: m }: { module: ModuleDef }) {
   return (
     <Card className={open ? 'border-pine-200' : 'opacity-80'}>
       <div className="flex flex-wrap items-start gap-3">
-        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-lg font-medium ${open ? 'bg-pine-800 text-lime' : 'bg-paper text-muted'}`}>
+        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl font-display text-lg font-medium ${open ? 'bg-pine-500/15 text-lime border border-pine-500/30' : 'bg-paper text-muted'}`}>
           {m.number}
         </div>
         <div className="min-w-0 flex-1">
@@ -62,8 +62,8 @@ function ModuleCard({ module: m }: { module: ModuleDef }) {
               const activity = item.kind === 'activity' ? activities.get(item.id) : undefined;
               const score = scores[item.id];
               const body = (
-                <div className={`flex h-full items-center gap-3 rounded-lg border p-3 ${item.unlocked ? 'border-line bg-white hover:border-pine-500' : 'border-dashed border-line bg-paper'}`}>
-                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-medium ${item.done ? 'bg-good text-white' : item.unlocked ? 'bg-lime text-pine-800' : 'bg-line text-muted'}`}>
+                <div className={`flex h-full items-center gap-3 rounded-lg border p-3 ${item.unlocked ? 'border-line bg-surface hover:border-pine-500' : 'border-dashed border-line bg-paper'}`}>
+                  <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-medium ${item.done ? 'bg-good text-white' : item.unlocked ? 'bg-lime text-on-lime' : 'bg-line text-muted'}`}>
                     {item.done ? <StatusIcon status="done" className="h-4 w-4" /> : i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
