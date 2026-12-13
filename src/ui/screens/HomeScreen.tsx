@@ -87,6 +87,17 @@ export function HomeScreen() {
           )}
         </Card>
       </section>
+
+      <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-lime/20 bg-lime/5 p-5">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-xl font-medium">Practice in the Workbench</h2>
+          <p className="mt-1 max-w-2xl text-muted">
+            Topic courses take about fifteen minutes and run in any order. The hands-on ones put you in Ridgeline's own
+            ERP system: launchpad, transaction codes like ME21N and MIGO, value help and document flow.
+          </p>
+        </div>
+        <ButtonLink to="/courses" variant="secondary">Browse courses</ButtonLink>
+      </section>
     </div>
   );
 }

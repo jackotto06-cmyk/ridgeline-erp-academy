@@ -1,0 +1,13 @@
+{
+  "id": "stock-types",
+  "title": "Stock types and goods movements",
+  "track": "inventory",
+  "order": 30,
+  "status": "coming-soon",
+  "minutes": 15,
+  "summary": "Unrestricted, quality inspection and blocked stock, and the movements between them.",
+  "sapEquivalents": [
+    "MIGO",
+    "MMBE"
+  ]
+}

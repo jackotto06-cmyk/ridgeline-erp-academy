@@ -120,9 +120,29 @@ export function applyAction(state: SimState, action: Action): StepResult {
         break;
       }
 
+      case 'postInvoice': {
+        const inv = draft.docs.invoices.find((i) => i.id === action.invoiceId) ?? refuse('Invoice not found.');
+        if (inv.posted !== false) refuse(`${inv.id} is already posted.`);
+        const diff = round2(action.amount - inv.total);
+        if (diff !== 0) {
+          refuse(
+            `The amount entered is $${Math.abs(diff).toFixed(2)} ${diff > 0 ? 'more' : 'less'} than the supplier's invoice. Enter what the supplier billed.`,
+          );
+        }
+        inv.posted = true;
+        const match = matchInvoice(draft, inv);
+        inv.matchStatus = match.status;
+        inv.matchNotes = match.notes;
+        if (match.status === 'matched') say('good', `${inv.id} posted. PO, receipt and invoice agree, so it is ready to pay.`, inv.id);
+        else if (match.status === 'awaiting_receipt') say('warning', `${inv.id} posted, but nothing has been received yet. It cannot be paid until the goods receipt is posted.`, inv.id);
+        else say('bad', `${inv.id} posted and blocked for payment: ${match.notes[0]}`, inv.id);
+        break;
+      }
+
       case 'payInvoice': {
         const inv = draft.docs.invoices.find((i) => i.id === action.invoiceId) ?? refuse('Invoice not found.');
         if (inv.paid) refuse(`${inv.id} is already paid.`);
+        if (inv.posted === false) refuse(`${inv.id} has not been posted yet. Post it in accounts payable first.`);
         if (inv.matchStatus === 'disputed') refuse(`${inv.id} is disputed. Wait for the corrected invoice.`);
         const match = matchInvoice(draft, inv);
         let cashOut = inv.total;
@@ -155,6 +175,7 @@ export function applyAction(state: SimState, action: Action): StepResult {
       case 'disputeInvoice': {
         const inv = draft.docs.invoices.find((i) => i.id === action.invoiceId) ?? refuse('Invoice not found.');
         if (inv.paid) refuse(`${inv.id} is already paid.`);
+        if (inv.posted === false) refuse(`${inv.id} has not been posted yet. Post it first so the system can check it.`);
         const match = matchInvoice(draft, inv);
         if (match.status === 'matched') refuse(`${inv.id} matches. There is nothing to dispute.`);
         if (match.status === 'awaiting_receipt') refuse(`Post the goods receipt for ${inv.poId} first, so you know what arrived.`);

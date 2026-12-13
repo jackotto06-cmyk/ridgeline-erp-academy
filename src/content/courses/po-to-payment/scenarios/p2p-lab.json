@@ -1,0 +1,20 @@
+{
+  "id": "p2p-lab",
+  "title": "Production needs wheel sets",
+  "seed": 11,
+  "startWeek": 14,
+  "cash": 40000,
+  "config": {
+    "demand": [],
+    "weeklyOverhead": 0,
+    "holdingRatePerWeek": 0,
+    "finishedGoodsTarget": 0,
+    "assemblyCapacity": 0,
+    "manualInvoiceEntry": true
+  },
+  "inventory": { "FRM-CITY": 30, "WHL-SET": 12, "DRV-KIT": 30, "BIKE-CITY": 0 },
+  "vendorOverrides": {
+    "V-COASTAL": { "onTimeRate": 1, "qualityRate": 1, "invoiceErrorRate": 1, "leadTimeWeeks": 1 },
+    "V-APEX": { "onTimeRate": 1, "qualityRate": 1, "invoiceErrorRate": 0 }
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "id": "match-lab",
+  "title": "Get Coastal's invoice through",
+  "scenarioId": "match-lab",
+  "startWeeks": 1,
+  "briefing": "Coastal Cycle Supply just delivered 50 wheel sets against an open purchase order, and their invoice is sitting in accounts payable. Receive the goods, post the invoice, and get the supplier paid the right amount.",
+  "tasks": [
+    {
+      "id": "receive",
+      "text": "Post the goods receipt for the wheel sets on the dock",
+      "hint": "Open Post Goods Receipt (GR-POST, SAP: MIGO). Find the PO number in Manage Purchase Orders, enter it and press Execute.",
+      "done": { "kind": "receipt", "materialId": "WHL-SET" }
+    },
+    {
+      "id": "post",
+      "text": "Post Coastal's invoice exactly as they billed it",
+      "hint": "Open Create Supplier Invoice (INV-POST, SAP: MIRO). Copy the gross amount from the incoming invoice, load the PO items and make the item amount match.",
+      "done": { "kind": "invoice", "posted": true }
+    },
+    {
+      "id": "resolve",
+      "text": "Resolve the payment block without overpaying",
+      "hint": "Open Blocked Invoices (INV-BLOCKED, SAP: MRBR). Compare the prices, then dispute it with the supplier.",
+      "done": { "kind": "invoice", "disputed": true }
+    },
+    {
+      "id": "pay",
+      "text": "Pay the corrected invoice",
+      "hint": "Move to next week so Coastal can send the correction, then open Pay Invoices (PAY-RUN, SAP: F110).",
+      "done": { "kind": "invoice", "paid": true }
+    }
+  ],
+  "penalties": [
+    { "audit": "invoicesPaidUnmatched", "points": 40, "text": "Paid an invoice that did not match the PO and receipt" }
+  ],
+  "passAt": 70,
+  "debrief": {
+    "text": "Coastal billed $75.60 a set against a PO price of $70: an 8% price variance on 50 sets, or $280 you never agreed to pay. The block did its job. Disputing it got a corrected invoice that matched, so you paid $3,500 instead of $3,780.",
+    "lessonId": "p2p-three-way-match",
+    "screen": 1
+  }
+}

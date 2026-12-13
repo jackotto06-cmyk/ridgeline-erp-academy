@@ -1,0 +1,14 @@
+{
+  "id": "mrp",
+  "title": "MRP run and BOM explosion",
+  "track": "planning",
+  "order": 80,
+  "status": "coming-soon",
+  "minutes": 20,
+  "summary": "Run MRP for a bike, read the stock/requirements list and convert planned orders.",
+  "sapEquivalents": [
+    "MD01N",
+    "MD04",
+    "CS03"
+  ]
+}

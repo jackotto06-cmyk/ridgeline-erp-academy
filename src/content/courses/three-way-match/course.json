@@ -1,0 +1,58 @@
+{
+  "id": "three-way-match",
+  "title": "Three-way match and invoice exceptions",
+  "track": "procurement",
+  "order": 10,
+  "minutes": 15,
+  "summary": "Why accounts payable blocks some supplier invoices, and how to clear a block without overpaying.",
+  "outcomes": [
+    "Name the three documents in a three-way match",
+    "Tell a price variance from a quantity variance",
+    "Post a supplier invoice and resolve a payment block"
+  ],
+  "sapEquivalents": ["MIGO", "MIRO", "MRBR", "F110"],
+  "steps": [
+    { "type": "lesson", "lessonId": "p2p-three-way-match" },
+    {
+      "type": "check",
+      "id": "match-basics",
+      "questions": [
+        {
+          "q": "Which three documents does accounts payable compare before paying a supplier?",
+          "options": [
+            "Requisition, purchase order and invoice",
+            "Purchase order, goods receipt and invoice",
+            "Sales order, delivery and invoice",
+            "Goods receipt, invoice and payment"
+          ],
+          "answer": 1,
+          "why": "The PO says what was agreed, the goods receipt says what actually arrived, and the invoice says what the supplier is charging. All three must agree."
+        },
+        {
+          "q": "The PO price is $70 and the invoice price is $75.60. Tolerance is 2%. What happens?",
+          "options": [
+            "The invoice is paid, because the quantity matches",
+            "The invoice is blocked for a price variance, because $75.60 is 8% over",
+            "The invoice is blocked for a quantity variance",
+            "Nothing, until the goods receipt is posted"
+          ],
+          "answer": 1,
+          "why": "$75.60 is 8% above $70, far outside a 2% tolerance, so the system blocks payment until someone resolves the difference."
+        },
+        {
+          "q": "An invoice is blocked for a price variance. What is usually the right first move?",
+          "options": [
+            "Release it and pay it, the supplier is reliable",
+            "Delete the purchase order",
+            "Ask the supplier for a corrected invoice or credit memo",
+            "Post a second goods receipt"
+          ],
+          "answer": 2,
+          "why": "Paying a price you never agreed to loses money. Disputing it gets you a corrected invoice, which then matches and can be paid."
+        }
+      ]
+    },
+    { "type": "activity", "activityId": "p2p-find-the-bad-invoice" },
+    { "type": "lab", "labId": "match-lab" }
+  ]
+}

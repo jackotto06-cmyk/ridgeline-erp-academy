@@ -5,10 +5,14 @@ import { z } from 'zod';
 import type { MasterData } from '../engine';
 import {
   activitySchema,
+  courseSchema,
+  labSchema,
   lessonSchema,
   moduleSchema,
   scenarioSchema,
   type Activity,
+  type Course,
+  type Lab,
   type Lesson,
   type ModuleDef,
   type Scenario,
@@ -18,9 +22,12 @@ import masterJson from './company/master.json';
 type JsonModule = { default: unknown };
 
 const moduleFiles = import.meta.glob<JsonModule>('./modules/*/module.json', { eager: true });
-const lessonFiles = import.meta.glob<JsonModule>('./modules/*/lessons/*.json', { eager: true });
+// Courses keep their own lessons and scenarios next to their labs; they share one id space with the modules'.
+const lessonFiles = import.meta.glob<JsonModule>(['./modules/*/lessons/*.json', './courses/*/lessons/*.json'], { eager: true });
 const activityFiles = import.meta.glob<JsonModule>('./modules/*/activities/*.json', { eager: true });
-const scenarioFiles = import.meta.glob<JsonModule>('./modules/*/scenarios/*.json', { eager: true });
+const scenarioFiles = import.meta.glob<JsonModule>(['./modules/*/scenarios/*.json', './courses/*/scenarios/*.json'], { eager: true });
+const courseFiles = import.meta.glob<JsonModule>('./courses/*/course.json', { eager: true });
+const labFiles = import.meta.glob<JsonModule>('./courses/*/labs/*.json', { eager: true });
 
 function parseAll<T>(files: Record<string, JsonModule>, schema: z.ZodType<T>, kind: string): Map<string, T & { id: string }> {
   const out = new Map<string, T & { id: string }>();
@@ -45,6 +52,14 @@ export const modules: ModuleDef[] = [...parseAll(moduleFiles, moduleSchema, 'mod
 export const lessons = parseAll<Lesson>(lessonFiles, lessonSchema, 'lesson');
 export const activities = parseAll<Activity>(activityFiles, activitySchema, 'activity');
 export const scenarios = parseAll<Scenario>(scenarioFiles, scenarioSchema, 'scenario');
+export const courses: Course[] = [...parseAll<Course>(courseFiles, courseSchema, 'course').values()].sort(
+  (a, b) => a.order - b.order || a.title.localeCompare(b.title),
+);
+export const labs = parseAll<Lab>(labFiles, labSchema, 'lab');
+
+export function getCourse(id: string): Course | undefined {
+  return courses.find((c) => c.id === id);
+}
 
 export function getModule(id: string): ModuleDef | undefined {
   return modules.find((m) => m.id === id);
@@ -106,6 +121,28 @@ export function crossCheck(): string[] {
           if (!materialIds.has(l.materialId)) problems.push(`Activity ${a.id} case ${c.id}: unknown material ${l.materialId}`);
         }
       }
+    }
+  }
+  for (const c of courses) {
+    if (c.status === 'available' && !c.steps.length) problems.push(`Course ${c.id} is available but has no steps`);
+    for (const st of c.steps) {
+      if (st.type === 'lesson' && !lessons.has(st.lessonId)) problems.push(`Course ${c.id} lists missing lesson ${st.lessonId}`);
+      if (st.type === 'activity' && !activities.has(st.activityId)) problems.push(`Course ${c.id} lists missing activity ${st.activityId}`);
+      if (st.type === 'lab' && !labs.has(st.labId)) problems.push(`Course ${c.id} lists missing lab ${st.labId}`);
+      if (st.type === 'check') {
+        st.questions.forEach((q, i) => {
+          if (q.answer >= q.options.length) problems.push(`Course ${c.id} check ${st.id} question ${i}: answer is out of range`);
+        });
+      }
+    }
+  }
+  for (const lab of labs.values()) {
+    if (!scenarios.has(lab.scenarioId)) problems.push(`Lab ${lab.id} references missing scenario ${lab.scenarioId}`);
+    if (lab.debrief) checkLessonLink(`Lab ${lab.id} debrief`, lab.debrief.lessonId, lab.debrief.screen);
+    for (const t of lab.tasks) {
+      const d = t.done;
+      if ('materialId' in d && d.materialId && !materialIds.has(d.materialId)) problems.push(`Lab ${lab.id} task ${t.id}: unknown material ${d.materialId}`);
+      if ('vendorId' in d && d.vendorId && !vendorIds.has(d.vendorId)) problems.push(`Lab ${lab.id} task ${t.id}: unknown vendor ${d.vendorId}`);
     }
   }
   for (const s of scenarios.values()) {

@@ -10,6 +10,11 @@ Players join **Ridgeline Bikes**, a fictional bicycle maker, and learn each ERP 
 Milestone 1 ships Module 2, **Procure-to-pay**, end to end: 4 lessons, 4 activities and a six-week run-the-business round.
 Modules 1 and 3 to 6 appear on the module map as coming soon.
 
+Next to the modules are **topic courses**: short, standalone paths through one topic (about 15 to 25 minutes) that run in any order.
+The hands-on ones open the **Workbench**, Ridgeline's own ERP system with a launchpad, transaction codes, value help, a status bar and document flow.
+Its screens show the matching SAP transaction (ME21N, MIGO, MIRO...) as a reference, and the command field accepts those codes too.
+Ridgeline is not affiliated with SAP SE; SAP and S/4HANA are trademarks of SAP SE.
+
 ## Run it
 
 ```bash
@@ -42,7 +47,10 @@ src/
     scoring.ts     Turns simulation results into activity scores
     company/       Shared master data: materials, vendors, customers, BOMs
     modules/NN-*/  module.json, lessons/, activities/, scenarios/
+    courses/<id>/  course.json, plus labs/, scenarios/ and lessons/ that belong to the course
+  courses/     Lab setup and task checks (lab.ts), ten-digit document numbers (docNo.ts), course progress
   ui/          React screens, activity renderers, ERP-style panels
+    workbench/     The Workbench: shell, launchpad and one screen per transaction
   progress/    localStorage progress store (versioned) and unlock rules
 ```
 
@@ -57,6 +65,11 @@ Customer demand and supplier behavior use separate random streams, so a purchasi
 - **A diagram in a lesson**: add `"diagram": { "type": "docflow", "steps": [...], "highlight": [...], "caption": "..." }` to a screen.
 - **Debrief tips**: `run-the-business` activities take `"debrief": { "tips": [{ "kpi", "text", "lessonId", "screen" }] }`
   (one per KPI target; `screen` is 0-based). `scenario-decision` activities take one `"debrief": { "text", "lessonId", "screen" }`.
+- **A topic course**: add `src/content/courses/<id>/course.json` with `steps` of type `lesson`, `activity`, `check` (multiple-choice quick check) or `lab`.
+  A course with `"status": "coming-soon"` and no steps shows on the Courses page as a preview.
+- **A Workbench lab**: add `courses/<id>/labs/<lab>.json` with a `scenarioId`, a `briefing` and `tasks`. Each task's `done` is checked against the simulation
+  (`requisition`, `po`, `receipt`, `invoice`) or the apps opened (`opened`), so any valid path counts. `penalties` take points off for bad habits.
+  Lab scenarios usually set `"manualInvoiceEntry": true` so supplier invoices wait in accounts payable until the student posts them.
 - **A scenario**: a starting state (inventory, open POs and orders, demand, vendor overrides) under `scenarios/`.
 
 `npm test` validates every file against the schemas and checks that all ids resolve, that exception-hunt answer keys

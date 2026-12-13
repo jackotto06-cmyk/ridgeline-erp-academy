@@ -1,0 +1,12 @@
+{
+  "id": "osd-claims",
+  "title": "OS&D claims: over, short and damaged",
+  "track": "order-to-cash",
+  "order": 50,
+  "status": "coming-soon",
+  "minutes": 15,
+  "summary": "Spot a short or damaged shipment, raise a claim and issue a credit memo.",
+  "sapEquivalents": [
+    "VA01"
+  ]
+}

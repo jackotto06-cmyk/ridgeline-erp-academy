@@ -128,7 +128,9 @@ export function buildDocFlow(state: SimState, poId: string): DocFlow | undefined
   } else {
     const m = invoice.matchStatus;
     const invoiceStep: FlowStep =
-      m === 'matched'
+      invoice.posted === false
+        ? { kind: 'invoice', status: 'waiting', docId: invoice.id, label: 'Not posted', detail: 'Waiting in accounts payable' }
+        : m === 'matched'
         ? { kind: 'invoice', status: 'done', docId: invoice.id, label: 'Matched', detail: `$${Math.round(invoice.total).toLocaleString('en-US')}` }
         : m === 'awaiting_receipt'
           ? { kind: 'invoice', status: 'waiting', docId: invoice.id, label: 'Needs receipt', detail: 'Cannot match without a GR' }
