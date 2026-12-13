@@ -65,6 +65,7 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('expeditePurchaseOrder'), poId: z.string() }),
   z.object({ type: z.literal('cancelPurchaseOrder'), poId: z.string() }),
   z.object({ type: z.literal('postGoodsReceipt'), shipmentId: z.string() }),
+  z.object({ type: z.literal('postInvoice'), invoiceId: z.string(), amount: z.number() }),
   z.object({ type: z.literal('payInvoice'), invoiceId: z.string() }),
   z.object({ type: z.literal('disputeInvoice'), invoiceId: z.string() }),
 ]);
@@ -96,6 +97,7 @@ export const scenarioSchema = z.object({
       customerLeadWeeks: z.number().int().positive(),
       cancelAfterWeeksLate: z.number().int().positive(),
       autoReceive: z.boolean(),
+      manualInvoiceEntry: z.boolean(),
       demand: z.array(demandStream),
     })
     .partial()
@@ -271,3 +273,106 @@ export type KpiTarget = z.infer<typeof kpiTargetSchema>;
 export type DocFlowDiagram = z.infer<typeof docFlowDiagramSchema>;
 export type ModuleDef = z.infer<typeof moduleSchema>;
 export type Scenario = z.infer<typeof scenarioSchema>;
+
+// ---------- Topic courses ----------
+// A course is a short, standalone path through one topic. Steps can reuse
+// module lessons and activities, add a quick check, or open a Workbench lab.
+
+export const quickCheckQuestionSchema = z.object({
+  q: z.string().min(1),
+  options: z.array(z.string().min(1)).min(2).max(5),
+  /** 0-based index of the right option. */
+  answer: z.number().int().nonnegative(),
+  why: z.string().min(1),
+});
+
+const matchStatus = z.enum(['awaiting_receipt', 'matched', 'price_variance', 'qty_variance', 'disputed']);
+
+/** What must be true in the simulation (or which app must have been opened) for a lab task to count as done. */
+export const labCheckSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('requisition'),
+    materialId: z.string().optional(),
+    minQty: z.number().int().positive().optional(),
+    /** Any of these statuses counts. Approved and converted both mean it was released. */
+    status: z.array(z.enum(['open', 'approved', 'rejected', 'converted'])).optional(),
+  }),
+  z.object({
+    kind: z.literal('po'),
+    vendorId: z.string().optional(),
+    materialId: z.string().optional(),
+    minQty: z.number().int().positive().optional(),
+    withRequisition: z.boolean().optional(),
+  }),
+  z.object({ kind: z.literal('receipt'), materialId: z.string().optional() }),
+  z.object({
+    kind: z.literal('invoice'),
+    vendorId: z.string().optional(),
+    posted: z.boolean().optional(),
+    status: z.array(matchStatus).optional(),
+    disputed: z.boolean().optional(),
+    paid: z.boolean().optional(),
+  }),
+  z.object({ kind: z.literal('opened'), app: z.string() }),
+]);
+
+export const labSchema = z.object({
+  id,
+  title: z.string().min(1),
+  scenarioId: id,
+  /** Weeks to run before the student starts, so deliveries and invoices are already waiting. */
+  startWeeks: z.number().int().nonnegative().default(0),
+  briefing: z.string().min(1),
+  tasks: z
+    .array(z.object({ id, text: z.string().min(1), hint: z.string().min(1), done: labCheckSchema }))
+    .min(1),
+  /** Points taken off for bad habits, read from the engine's audit tallies. */
+  penalties: z
+    .array(
+      z.object({
+        audit: z.enum(['posWithoutRequisition', 'invoicesPaidUnmatched', 'invoicesPastDue']),
+        points: z.number().int().positive(),
+        text: z.string().min(1),
+      }),
+    )
+    .default([]),
+  passAt: z.number().int().min(0).max(100).default(70),
+  /** Shown when the lab is finished. */
+  debrief: z.object({ text: z.string().min(1), ...lessonLink }).optional(),
+});
+
+export const courseStepSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('lesson'), lessonId: id }),
+  z.object({ type: z.literal('activity'), activityId: id }),
+  z.object({
+    type: z.literal('check'),
+    id,
+    title: z.string().min(1).default('Quick check'),
+    questions: z.array(quickCheckQuestionSchema).min(1).max(6),
+  }),
+  z.object({ type: z.literal('lab'), labId: id }),
+]);
+
+export const TRACKS = ['procurement', 'inventory', 'order-to-cash', 'planning', 'master-data'] as const;
+
+export const courseSchema = z.object({
+  id,
+  title: z.string().min(1),
+  track: z.enum(TRACKS),
+  /** Order on the course list. */
+  order: z.number().int().default(100),
+  status: z.enum(['available', 'coming-soon']).default('available'),
+  minutes: z.number().int().positive(),
+  summary: z.string().min(1),
+  outcomes: z.array(z.string().min(1)).default([]),
+  /** Real SAP transactions the course practices, shown as reference tags. */
+  sapEquivalents: z.array(z.string()).default([]),
+  steps: z.array(courseStepSchema).default([]),
+});
+
+export type QuickCheckQuestion = z.infer<typeof quickCheckQuestionSchema>;
+export type LabCheck = z.infer<typeof labCheckSchema>;
+export type Lab = z.infer<typeof labSchema>;
+export type CourseStep = z.infer<typeof courseStepSchema>;
+export type Course = z.infer<typeof courseSchema>;
+export type Track = (typeof TRACKS)[number];

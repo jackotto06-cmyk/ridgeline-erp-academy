@@ -133,8 +133,16 @@ function receiveInbound(s: SimState, rng: Rng, events: SimEvent[]): void {
       matchStatus: 'awaiting_receipt',
       matchNotes: ['No goods receipt posted yet.'],
       paid: false,
+      ...(s.config.manualInvoiceEntry ? { posted: false } : {}),
     });
-    events.push({ week: s.week, kind: 'info', text: `${vendor.name} sent invoice ${invId}.`, ref: invId });
+    events.push({
+      week: s.week,
+      kind: 'info',
+      text: s.config.manualInvoiceEntry
+        ? `${vendor.name} sent invoice ${invId}. It is waiting in accounts payable to be posted.`
+        : `${vendor.name} sent invoice ${invId}.`,
+      ref: invId,
+    });
 
     if (s.config.autoReceive) postReceipt(s, shipmentId, events);
   }

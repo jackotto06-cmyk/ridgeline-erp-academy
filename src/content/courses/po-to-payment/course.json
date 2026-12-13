@@ -1,0 +1,54 @@
+{
+  "id": "po-to-payment",
+  "title": "Purchase order to payment in the system",
+  "track": "procurement",
+  "order": 20,
+  "minutes": 25,
+  "summary": "Run a full procure-to-pay cycle in the Workbench, from a requisition to a clean payment, then read the document flow.",
+  "outcomes": [
+    "Create and release a purchase requisition",
+    "Turn it into a purchase order with the right supplier",
+    "Receive goods, post the invoice and pay it cleanly",
+    "Trace every document in the document flow"
+  ],
+  "sapEquivalents": ["ME51N", "ME54N", "ME21N", "MIGO", "MIRO", "F110"],
+  "steps": [
+    { "type": "lesson", "lessonId": "p2p-need-to-po" },
+    {
+      "type": "check",
+      "id": "pr-po-basics",
+      "questions": [
+        {
+          "q": "What is the difference between a purchase requisition and a purchase order?",
+          "options": [
+            "There is none, they are two names for the same document",
+            "A requisition is an internal request; a PO is the commitment sent to the supplier",
+            "A requisition goes to the supplier; a PO stays inside the company",
+            "A PO is only needed for orders over $10,000"
+          ],
+          "answer": 1,
+          "why": "The requisition asks for permission inside the company. Once approved, purchasing turns it into a PO, which is the legal commitment to the supplier."
+        },
+        {
+          "q": "A buyer creates a PO without any approved requisition. What is that called?",
+          "options": ["Expediting", "Three-way matching", "Maverick buying", "Blanket ordering"],
+          "answer": 2,
+          "why": "Buying outside the approval process is maverick buying. It skips the budget check and makes spend hard to control."
+        },
+        {
+          "q": "Why post a goods receipt as soon as a delivery arrives?",
+          "options": [
+            "Parts on the dock are not in stock until it is posted, and the invoice cannot match without it",
+            "It pays the supplier automatically",
+            "It creates the purchase order",
+            "It is only needed for damaged deliveries"
+          ],
+          "answer": 0,
+          "why": "Until the receipt is posted, the system does not know the parts arrived: production cannot use them and the invoice waits for a receipt to match."
+        }
+      ]
+    },
+    { "type": "lab", "labId": "p2p-lab" },
+    { "type": "lesson", "lessonId": "p2p-paying-vendors" }
+  ]
+}

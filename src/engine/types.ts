@@ -125,6 +125,11 @@ export type VendorInvoice = {
   lateFeeCharged?: boolean;
   /** Week the invoice was disputed; the vendor corrects it the following week. */
   disputedWeek?: number;
+  /**
+   * False while the paper invoice sits in accounts payable waiting to be entered
+   * (only when `manualInvoiceEntry` is on). Missing means posted, so older saves still work.
+   */
+  posted?: boolean;
 };
 
 export type SalesOrder = {
@@ -190,6 +195,8 @@ export type SimConfig = {
   cancelAfterWeeksLate: number;
   /** Post goods receipts automatically when shipments arrive. */
   autoReceive: boolean;
+  /** Vendor invoices arrive unposted and must be entered by accounts payable (Workbench labs). */
+  manualInvoiceEntry?: boolean;
   demand: DemandStream[];
 };
 

@@ -1,0 +1,13 @@
+{
+  "id": "master-data",
+  "title": "Material and vendor master data",
+  "track": "master-data",
+  "order": 90,
+  "status": "coming-soon",
+  "minutes": 15,
+  "summary": "Create a material and a vendor, and see what breaks when a field is wrong.",
+  "sapEquivalents": [
+    "MM01",
+    "BP"
+  ]
+}

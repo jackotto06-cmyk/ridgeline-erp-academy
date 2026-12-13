@@ -1,0 +1,14 @@
+{
+  "id": "order-to-cash",
+  "title": "Sales order to cash in the system",
+  "track": "order-to-cash",
+  "order": 60,
+  "status": "coming-soon",
+  "minutes": 25,
+  "summary": "Sales order, availability check, delivery, goods issue and billing in the Workbench.",
+  "sapEquivalents": [
+    "VA01",
+    "VL01N",
+    "VF01"
+  ]
+}

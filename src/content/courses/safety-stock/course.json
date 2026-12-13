@@ -1,0 +1,10 @@
+{
+  "id": "safety-stock",
+  "title": "Safety stock and reorder points",
+  "track": "planning",
+  "order": 70,
+  "status": "coming-soon",
+  "minutes": 15,
+  "summary": "How much buffer to hold, and when to reorder, with a run-the-business round.",
+  "sapEquivalents": []
+}

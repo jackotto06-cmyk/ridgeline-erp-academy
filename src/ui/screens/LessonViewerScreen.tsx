@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { lessons, moduleOf } from '../../content/loader';
+import { getCourse, lessons, moduleOf } from '../../content/loader';
 import { useProgress } from '../../progress/progressStore';
 import { itemPath, nextItemAfter } from '../../progress/unlocks';
 import { Badge, Button, Card } from '../components/ui';
@@ -30,17 +30,19 @@ export function LessonViewerScreen() {
   const module = moduleOf(lesson.id);
   const screen = lesson.screens[index];
   const last = index === lesson.screens.length - 1;
-  const next = nextItemAfter(module, lesson.id);
+  // Opened from a topic course: go back to the course instead of the module's next step.
+  const course = getCourse(params.get('course') ?? '');
+  const next = course ? null : nextItemAfter(module, lesson.id);
 
   const finish = () => {
     completeLesson(lesson.id);
-    navigate(next ? itemPath(next) : '/modules');
+    navigate(course ? `/course/${course.id}` : next ? itemPath(next) : '/modules');
   };
 
   return (
     <div className="mx-auto max-w-3xl">
       <div className="mb-4 flex flex-wrap items-center gap-2 text-sm text-muted">
-        <span>Module {module?.number} · {module?.title}</span>
+        <span>{course ? `Course · ${course.title}` : module ? `Module ${module.number} · ${module.title}` : 'Lesson'}</span>
         <span aria-hidden>·</span>
         <span>About {lesson.minutes} min</span>
       </div>
@@ -93,7 +95,7 @@ export function LessonViewerScreen() {
       <div className="mt-5 flex items-center justify-between gap-3">
         <Button variant="secondary" disabled={index === 0} onClick={() => setIndex((i) => i - 1)}>Back</Button>
         {last ? (
-          <Button onClick={finish}>{next ? 'Done, continue' : 'Done'}</Button>
+          <Button onClick={finish}>{course ? 'Done, back to course' : next ? 'Done, continue' : 'Done'}</Button>
         ) : (
           <Button onClick={() => setIndex((i) => i + 1)}>Next</Button>
         )}

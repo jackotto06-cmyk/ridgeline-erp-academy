@@ -10,6 +10,7 @@ export type Action =
   | { type: 'expeditePurchaseOrder'; poId: string }
   | { type: 'cancelPurchaseOrder'; poId: string }
   | { type: 'postGoodsReceipt'; shipmentId: string }
+  | { type: 'postInvoice'; invoiceId: string; amount: number }
   | { type: 'payInvoice'; invoiceId: string }
   | { type: 'disputeInvoice'; invoiceId: string };
 
@@ -23,6 +24,7 @@ export const ACTION_TYPES: readonly ActionType[] = [
   'expeditePurchaseOrder',
   'cancelPurchaseOrder',
   'postGoodsReceipt',
+  'postInvoice',
   'payInvoice',
   'disputeInvoice',
 ];

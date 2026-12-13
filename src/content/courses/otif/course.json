@@ -1,0 +1,10 @@
+{
+  "id": "otif",
+  "title": "OTIF: measuring delivery performance",
+  "track": "order-to-cash",
+  "order": 40,
+  "status": "coming-soon",
+  "minutes": 15,
+  "summary": "What on time and in full really measures, and why one late line fails the whole order.",
+  "sapEquivalents": []
+}

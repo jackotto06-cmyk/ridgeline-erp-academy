@@ -1,5 +1,5 @@
-import { useParams, useNavigate } from 'react-router-dom';
-import { activities, lessons, moduleOf } from '../../content/loader';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
+import { activities, getCourse, lessons, moduleOf } from '../../content/loader';
 import { useProgress } from '../../progress/progressStore';
 import { itemPath, nextItemAfter } from '../../progress/unlocks';
 import { Badge, Button } from '../components/ui';
@@ -18,20 +18,23 @@ export function ActivityScreen() {
   const record = useProgress((s) => s.activities[activityId]);
   const recordActivity = useProgress((s) => s.recordActivity);
   const navigate = useNavigate();
+  const [params] = useSearchParams();
   if (!activity) return <NotFoundScreen />;
 
   const module = moduleOf(activity.id);
-  const next = nextItemAfter(module, activity.id);
+  // Opened from a topic course: continue back to the course.
+  const course = getCourse(params.get('course') ?? '');
+  const next = course ? null : nextItemAfter(module, activity.id);
   const onDone: ActivityDone = (points) => recordActivity(activity.id, points, points >= activity.scoring.passAt);
-  const goNext = () => navigate(next ? itemPath(next) : '/kpis');
+  const goNext = () => navigate(course ? `/course/${course.id}` : next ? itemPath(next) : '/kpis');
 
-  const props = { onDone, onContinue: goNext, continueLabel: next ? 'Continue' : 'See my KPIs' };
+  const props = { onDone, onContinue: goNext, continueLabel: course ? 'Back to course' : next ? 'Continue' : 'See my KPIs' };
 
   return (
     <div>
       <div className="mb-6">
         <div className="mb-2 flex flex-wrap items-center gap-2 text-sm text-muted">
-          <span>Module {module?.number} · {module?.title}</span>
+          <span>{course ? `Course · ${course.title}` : `Module ${module?.number} · ${module?.title}`}</span>
           <span aria-hidden>·</span>
           <span>Pass at {activity.scoring.passAt} of {activity.scoring.maxPoints}</span>
           {record && <Badge tone={record.passed ? 'good' : 'warning'}>Best {record.best}</Badge>}

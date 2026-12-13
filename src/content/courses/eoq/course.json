@@ -1,0 +1,10 @@
+{
+  "id": "eoq",
+  "title": "EOQ and order sizing",
+  "track": "planning",
+  "order": 100,
+  "status": "coming-soon",
+  "minutes": 10,
+  "summary": "Balance ordering cost against holding cost to pick an order size.",
+  "sapEquivalents": []
+}

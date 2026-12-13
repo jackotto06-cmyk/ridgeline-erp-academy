@@ -1,21 +1,24 @@
-import { NavLink, Outlet, Link } from 'react-router-dom';
+import { NavLink, Outlet, Link, useMatch } from 'react-router-dom';
 import { getModule } from '../../content/loader';
 import { itemPath, useModuleProgress } from '../../progress/unlocks';
 
 const NAV = [
   { to: '/', label: 'Home', end: true },
   { to: '/modules', label: 'Modules', end: false },
+  { to: '/courses', label: 'Courses', end: false },
   { to: '/kpis', label: 'KPIs', end: false },
 ];
 
 export function Layout() {
+  // A Workbench lab uses the whole window, like a real ERP session.
+  const lab = useMatch('/course/:courseId/lab/:labId');
   return (
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-20 bg-paper/75 text-ink backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
           <Link to="/" className="group flex items-center gap-2.5" aria-label="Ridgeline ERP Academy, home">
             <Logo />
-            <span className="font-display text-xl font-semibold leading-none tracking-tight">Ridgeline</span>
+            <span className="hidden font-display text-xl font-semibold leading-none tracking-tight min-[420px]:inline">Ridgeline</span>
             <span className="hidden rounded-md border border-lime/25 bg-lime/10 px-1.5 py-0.5 font-mono text-xs text-lime sm:inline">
               ERP Academy
             </span>
@@ -27,7 +30,7 @@ export function Layout() {
                 to={n.to}
                 end={n.end}
                 className={({ isActive }) =>
-                  `rounded-full px-3 py-1.5 text-base font-medium transition-colors sm:px-4 ${isActive ? 'bg-white/10 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]' : 'text-muted hover:text-ink'}`
+                  `rounded-full px-2.5 py-1.5 text-[15px] font-medium transition-colors sm:px-4 sm:text-base ${isActive ? 'bg-white/10 text-ink shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]' : 'text-muted hover:text-ink'}`
                 }
               >
                 {n.label}
@@ -42,10 +45,10 @@ export function Layout() {
           className="h-px bg-[linear-gradient(90deg,transparent_0%,rgb(201_242_122/0.55)_12%,rgb(62_207_142/0.35)_35%,rgb(255_255_255/0.09)_60%)]"
         />
       </header>
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8">
+      <main className={lab ? 'flex w-full flex-1 flex-col' : 'mx-auto w-full max-w-6xl flex-1 px-4 py-8'}>
         <Outlet />
       </main>
-      <footer className="border-t border-line">
+      <footer className={`border-t border-line${lab ? ' hidden' : ''}`}>
         <div className="mx-auto max-w-6xl px-4 py-5 text-sm text-muted">
           Ridgeline Bikes is a fictional company. Progress is saved in this browser only.
         </div>

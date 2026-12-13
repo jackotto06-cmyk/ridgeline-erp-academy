@@ -1,0 +1,66 @@
+{
+  "id": "p2p-lab",
+  "title": "Buy 50 wheel sets, start to finish",
+  "scenarioId": "p2p-lab",
+  "briefing": "Production needs 50 wheel sets for next week and only 12 are on hand. Coastal Cycle Supply sells them at $70 with a one-week lead time. Run the purchase through the system the way purchasing and accounts payable would, and get the supplier paid the right amount.",
+  "tasks": [
+    {
+      "id": "request",
+      "text": "Create a purchase requisition for 50 wheel sets",
+      "hint": "Open Create Purchase Requisition (PR-CREATE, SAP: ME51N).",
+      "done": { "kind": "requisition", "materialId": "WHL-SET", "minQty": 50 }
+    },
+    {
+      "id": "release",
+      "text": "Release (approve) the requisition",
+      "hint": "Open Release Requisitions (PR-RELEASE, SAP: ME54N) and release it.",
+      "done": { "kind": "requisition", "materialId": "WHL-SET", "status": ["approved", "converted"] }
+    },
+    {
+      "id": "order",
+      "text": "Create a purchase order to Coastal Cycle Supply from the requisition",
+      "hint": "Open Create Purchase Order (PO-CREATE, SAP: ME21N). Use value help (F4) on Supplier and Requisition.",
+      "done": { "kind": "po", "vendorId": "V-COASTAL", "materialId": "WHL-SET", "minQty": 50, "withRequisition": true }
+    },
+    {
+      "id": "receive",
+      "text": "Receive the delivery when it arrives",
+      "hint": "Use Next week in the top bar to let a week pass, then Post Goods Receipt (GR-POST, SAP: MIGO).",
+      "done": { "kind": "receipt", "materialId": "WHL-SET" }
+    },
+    {
+      "id": "post",
+      "text": "Post the supplier invoice exactly as billed",
+      "hint": "Create Supplier Invoice (INV-POST, SAP: MIRO). The incoming invoice shows the amount to enter.",
+      "done": { "kind": "invoice", "posted": true }
+    },
+    {
+      "id": "resolve",
+      "text": "Resolve any payment block without overpaying",
+      "hint": "Blocked Invoices (INV-BLOCKED, SAP: MRBR). Dispute a price you never agreed to.",
+      "done": { "kind": "invoice", "disputed": true }
+    },
+    {
+      "id": "pay",
+      "text": "Pay the supplier",
+      "hint": "Next week brings the corrected invoice. Then Pay Invoices (PAY-RUN, SAP: F110).",
+      "done": { "kind": "invoice", "paid": true }
+    },
+    {
+      "id": "trace",
+      "text": "Open the document flow for your purchase order",
+      "hint": "Document Flow (DOC-FLOW), or click your PO in Manage Purchase Orders.",
+      "done": { "kind": "opened", "app": "doc-flow" }
+    }
+  ],
+  "penalties": [
+    { "audit": "posWithoutRequisition", "points": 20, "text": "Created a purchase order without an approved requisition" },
+    { "audit": "invoicesPaidUnmatched", "points": 40, "text": "Paid an invoice that did not match the PO and receipt" }
+  ],
+  "passAt": 70,
+  "debrief": {
+    "text": "Every document pointed at the one before it: requisition, PO, delivery, goods receipt, invoice and payment. That chain is what lets accounts payable pay with confidence, and why the price variance was caught before any money left.",
+    "lessonId": "p2p-three-way-match",
+    "screen": 0
+  }
+}
