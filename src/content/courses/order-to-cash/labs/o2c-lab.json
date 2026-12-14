@@ -1,0 +1,77 @@
+{
+  "id": "o2c-lab",
+  "title": "Ship and bill Metro's 20 bikes",
+  "scenarioId": "o2c-lab",
+  "briefing": "Metro Bike Share has emailed a purchase order for 20 city bikes, wanted next week. Ridgeline has 32 bikes on hand, and Northside Outfitters already has an order for 12 of them due next week too. Take Metro's order from sales order to cash, the way sales, shipping and billing would, and leave enough stock for Northside.",
+  "tasks": [
+    {
+      "id": "order",
+      "text": "Enter a sales order for Metro Bike Share: 20 city bikes",
+      "hint": "Create Sales Order (SO-CREATE, SAP: VA01). Use value help (F4) for the customer and the material. The availability check shows what you can confirm.",
+      "done": {
+        "kind": "salesOrder",
+        "customerId": "C-METRO",
+        "materialId": "BIKE-CITY",
+        "minQty": 20
+      }
+    },
+    {
+      "id": "deliver",
+      "text": "Create the outbound delivery for Metro's order",
+      "hint": "Create Outbound Delivery (DLV-CREATE, SAP: VL01N), or the Deliver button in Sales Orders (SO-LIST, SAP: VA05).",
+      "done": {
+        "kind": "delivery",
+        "customerId": "C-METRO",
+        "minQty": 20
+      }
+    },
+    {
+      "id": "issue",
+      "text": "Post goods issue so the bikes leave the warehouse",
+      "hint": "Post Goods Issue (DLV-GI, SAP: VL02N).",
+      "done": {
+        "kind": "delivery",
+        "customerId": "C-METRO",
+        "goodsIssued": true,
+        "minQty": 20
+      }
+    },
+    {
+      "id": "bill",
+      "text": "Create the invoice for what shipped",
+      "hint": "Create Billing Document (BILL-CREATE, SAP: VF01).",
+      "done": {
+        "kind": "billing",
+        "customerId": "C-METRO",
+        "billKind": "invoice"
+      }
+    },
+    {
+      "id": "paid",
+      "text": "Let a week pass and see Metro's payment clear the invoice",
+      "hint": "Use Next week in the top bar, then check Customer Open Items (AR-ITEMS, SAP: FBL5N).",
+      "done": {
+        "kind": "billing",
+        "customerId": "C-METRO",
+        "billKind": "invoice",
+        "cleared": true
+      }
+    },
+    {
+      "id": "trace",
+      "text": "Open the document flow for Metro's sales order",
+      "hint": "Document Flow (DOC-FLOW), or the Flow button in Sales Orders.",
+      "done": {
+        "kind": "opened",
+        "app": "doc-flow"
+      }
+    }
+  ],
+  "penalties": [],
+  "passAt": 70,
+  "debrief": {
+    "text": "Every document pointed back to the sales order: delivery, goods issue, invoice and payment. Stock went down at goods issue, not when the order was entered, and the money arrived only when Metro paid.",
+    "lessonId": "o2c-deliver-and-bill",
+    "screen": 2
+  }
+}

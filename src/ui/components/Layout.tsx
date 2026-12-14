@@ -1,6 +1,6 @@
 import { NavLink, Outlet, Link, useMatch } from 'react-router-dom';
-import { getModule } from '../../content/loader';
-import { itemPath, useModuleProgress } from '../../progress/unlocks';
+import { modules } from '../../content/loader';
+import { itemPath, useCurrentModule, useModuleProgress } from '../../progress/unlocks';
 
 const NAV = [
   { to: '/', label: 'Home', end: true },
@@ -59,7 +59,7 @@ export function Layout() {
 
 /** Progress through the playable module, linking to the next step. */
 function ProgressChip() {
-  const module = getModule('procure-to-pay')!;
+  const module = useCurrentModule(modules);
   const { doneCount, total, next } = useModuleProgress(module);
   const r = 7;
   const c = 2 * Math.PI * r;

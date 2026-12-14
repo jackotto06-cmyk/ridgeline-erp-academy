@@ -92,12 +92,34 @@ export type InboundShipment = {
   received: boolean;
 };
 
+/** Where stock sits. Only unrestricted stock can be used in production or shipped to customers. */
+export type StockType = 'unrestricted' | 'quality' | 'blocked';
+
 export type GoodsReceipt = {
   id: string;
   poId: string;
   shipmentId: string;
   week: number;
   lines: { materialId: string; qtyReceived: number; qtyDamaged: number }[];
+  /** Stock type the good units were posted to. Missing means unrestricted (older saves). */
+  stockType?: StockType;
+};
+
+/**
+ * A goods movement between stock types, or out of stock (scrap).
+ * Movement types follow the common ERP numbering: 321 quality to unrestricted,
+ * 350 quality to blocked, 343 blocked to unrestricted, 344 unrestricted to blocked,
+ * 349 blocked to quality, 553 scrap from quality, 555 scrap from blocked, 551 scrap from unrestricted.
+ */
+export type StockMovement = {
+  id: string;
+  week: number;
+  materialId: string;
+  qty: number;
+  movementType: string;
+  from: StockType;
+  /** Missing for scrap. */
+  to?: StockType;
 };
 
 export type MatchStatus =
@@ -138,9 +160,68 @@ export type SalesOrder = {
   week: number;
   requestedWeek: number;
   lines: DocLine[];
+  /** shipped = every unit has left the building. */
   status: 'open' | 'shipped' | 'cancelled';
+  /** Week the last unit shipped (for OTIF: on time means this week is on or before the requested week). */
   shippedWeek?: number;
   shippedQty?: number;
+  /** Each partial or full shipment, so fill rate can count units that left on time. Missing on older saves. */
+  shipments?: { week: number; qty: number }[];
+  /** Units the availability check confirmed when the order was entered (Workbench orders only). */
+  confirmedQty?: number;
+};
+
+/** Outbound delivery: picks stock for a sales order, then goods issue takes it out of the warehouse. */
+export type OutboundDelivery = {
+  id: string;
+  soId: string;
+  customerId: string;
+  week: number;
+  lines: { materialId: string; qty: number }[];
+  goodsIssued: boolean;
+  giWeek?: number;
+  /** What the customer signed for on the proof of delivery. Missing until the customer confirms receipt. */
+  pod?: { week: number; lines: { materialId: string; qtyReceived: number; qtyDamaged: number }[] };
+};
+
+/** A customer billing document: an invoice for a delivery, or a credit memo for an approved claim. */
+export type CustomerBill = {
+  id: string;
+  kind: 'invoice' | 'credit_memo';
+  soId: string;
+  deliveryId?: string;
+  claimId?: string;
+  customerId: string;
+  week: number;
+  dueWeek: number;
+  lines: DocLine[];
+  total: number;
+  /** For invoices: the customer paid. For credit memos: settled against an invoice or refunded. */
+  cleared: boolean;
+  clearedWeek?: number;
+};
+
+export type ClaimReason = 'short' | 'damaged' | 'over';
+
+/**
+ * A customer complaint about a delivery (over, short or damaged). Approving it creates a
+ * credit memo request for the approved quantity; billing it creates the credit memo.
+ */
+export type CustomerClaim = {
+  id: string;
+  soId: string;
+  deliveryId?: string;
+  customerId: string;
+  week: number;
+  reason: ClaimReason;
+  materialId: string;
+  /** Units the customer says were short, damaged or extra. */
+  claimedQty: number;
+  /** The customer's own words. */
+  text?: string;
+  status: 'open' | 'approved' | 'rejected' | 'credited';
+  approvedQty?: number;
+  creditMemoId?: string;
 };
 
 // ---------- Finance ----------
@@ -152,7 +233,9 @@ export type LedgerCategory =
   | 'holding'
   | 'overhead'
   | 'late_fee'
-  | 'overpayment';
+  | 'overpayment'
+  | 'scrap'
+  | 'refund';
 
 export type LedgerEntry = {
   week: number;
@@ -197,10 +280,25 @@ export type SimConfig = {
   autoReceive: boolean;
   /** Vendor invoices arrive unposted and must be entered by accounts payable (Workbench labs). */
   manualInvoiceEntry?: boolean;
+  /**
+   * Customer orders do not ship by themselves: someone has to create the delivery, post goods issue
+   * and bill the customer (Workbench labs). Off means the warehouse ships due orders automatically.
+   */
+  manualOrderToCash?: boolean;
+  /** Automatic shipping only: ship what is available when an order cannot ship in full. */
+  partialShipments?: boolean;
+  /** Automatic shipping only: this customer's due orders ship first. */
+  priorityCustomerId?: string;
+  /** Weeks between billing and the customer paying (manual order-to-cash). */
+  customerPaymentWeeks: number;
   demand: DemandStream[];
 };
 
-export type InventoryRecord = { onHand: number; reserved: number };
+/**
+ * onHand is unrestricted stock; reserved is the part of it already picked for deliveries.
+ * quality and blocked stock cannot be used until moved to unrestricted (missing = 0 on older saves).
+ */
+export type InventoryRecord = { onHand: number; reserved: number; quality?: number; blocked?: number };
 
 export type SimEventKind = 'info' | 'good' | 'warning' | 'bad';
 
@@ -240,6 +338,10 @@ export type Counters = {
   gr: number;
   inv: number;
   so: number;
+  dlv: number;
+  bil: number;
+  clm: number;
+  mvt: number;
 };
 
 /** Separate random streams so a supply decision never changes customer demand. */
@@ -258,6 +360,11 @@ export type SimState = {
     receipts: GoodsReceipt[];
     invoices: VendorInvoice[];
     salesOrders: SalesOrder[];
+    /** Order-to-cash and stock documents. Saves from before Module 3 lack them; upgradeState adds them. */
+    deliveries: OutboundDelivery[];
+    bills: CustomerBill[];
+    claims: CustomerClaim[];
+    movements: StockMovement[];
   };
   finance: { cash: number; ledger: LedgerEntry[] };
   counters: Counters;
@@ -271,6 +378,10 @@ export type SimState = {
     invoicesPaidUnmatched: number;
     invoicesPastDue: number;
     discountsTaken: number;
+    /** Claim units credited beyond what the proof of delivery supports. */
+    creditsWithoutProof: number;
+    /** Claims rejected although the proof of delivery backs them. */
+    validClaimsRejected: number;
   };
 };
 

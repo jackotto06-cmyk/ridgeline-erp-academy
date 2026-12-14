@@ -28,7 +28,7 @@ export type OptionOutcome = {
   state: SimState;
   events: SimEvent[];
   summary: RunSummary;
-  /** Extra money this decision cost: fees plus change in committed purchase spend. */
+  /** Extra money this decision cost: fees, credits given to customers, plus change in committed purchase spend. */
   decisionCost: number;
 };
 
@@ -43,7 +43,8 @@ export function simulateDecision(scenarioId: string, actions: Action[], weeks: n
     events.push(...r.events);
   }
   const fees = s.finance.ledger.filter((e) => e.category === 'expedite').reduce((t, e) => t - e.amount, 0);
-  const decisionCost = fees + committedSpend(s) - committedSpend(start);
+  const credits = (st: SimState) => st.docs.bills.filter((b) => b.kind === 'credit_memo').reduce((t, b) => t + b.total, 0);
+  const decisionCost = fees + credits(s) - credits(start) + committedSpend(s) - committedSpend(start);
   const run = advanceWeeks(s, weeks);
   events.push(...run.events);
   return { state: run.state, events, summary: summarizeRun(run.state.kpiHistory), decisionCost };

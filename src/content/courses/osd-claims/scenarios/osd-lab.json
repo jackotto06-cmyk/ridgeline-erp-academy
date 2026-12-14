@@ -1,0 +1,72 @@
+{
+  "id": "osd-lab",
+  "title": "Three customer claims",
+  "seed": 31,
+  "startWeek": 20,
+  "cash": 15000,
+  "config": {
+    "demand": [],
+    "weeklyOverhead": 0,
+    "holdingRatePerWeek": 0,
+    "finishedGoodsTarget": 0,
+    "assemblyCapacity": 0,
+    "manualOrderToCash": true,
+    "customerPaymentWeeks": 2
+  },
+  "inventory": {
+    "BIKE-CITY": 8,
+    "FRM-CITY": 0,
+    "WHL-SET": 0,
+    "DRV-KIT": 0
+  },
+  "pastDeliveries": [
+    {
+      "customerId": "C-METRO",
+      "materialId": "BIKE-CITY",
+      "qty": 20,
+      "shippedWeeksAgo": 2,
+      "pod": {
+        "received": 17,
+        "damaged": 0
+      },
+      "paid": false,
+      "claim": {
+        "reason": "short",
+        "qty": 3,
+        "text": "Only 17 bikes came off the truck. Our receiving team noted it on the delivery slip."
+      }
+    },
+    {
+      "customerId": "C-NORTH",
+      "materialId": "BIKE-CITY",
+      "qty": 12,
+      "shippedWeeksAgo": 2,
+      "pod": {
+        "received": 12,
+        "damaged": 2
+      },
+      "paid": false,
+      "claim": {
+        "reason": "damaged",
+        "qty": 4,
+        "text": "Four bikes have scratched frames. We can't sell them as new."
+      }
+    },
+    {
+      "customerId": "C-CAMPUS",
+      "materialId": "BIKE-CITY",
+      "qty": 10,
+      "shippedWeeksAgo": 3,
+      "pod": {
+        "received": 10,
+        "damaged": 0
+      },
+      "paid": true,
+      "claim": {
+        "reason": "short",
+        "qty": 1,
+        "text": "We counted 9 bikes in the store this week, not 10."
+      }
+    }
+  ]
+}

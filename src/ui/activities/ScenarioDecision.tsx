@@ -99,11 +99,12 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
               <h3 className="mb-1 text-lg font-medium">Every option, side by side</h3>
               <p className="mb-4 text-base text-muted">Same weeks, same customer demand. Only the decision changes.</p>
               <div className="overflow-x-auto">
-                <table className="w-full min-w-[420px] text-base">
+                <table className="w-full min-w-[480px] text-base">
                   <thead>
                     <tr className="border-b border-line text-left text-sm text-muted">
                       <th className="py-2 font-medium">Option</th>
                       <th className="py-2 text-right font-medium">OTIF</th>
+                      <th className="py-2 text-right font-medium">Fill rate</th>
                       <th className="py-2 text-right font-medium">Extra cost</th>
                       <th className="py-2 text-right font-medium">Lost orders</th>
                     </tr>
@@ -115,6 +116,7 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
                         <tr key={o.id} className={`border-b border-line ${o.id === choice ? 'bg-pine-50 font-medium' : ''}`}>
                           <td className="py-2 pr-2">{o.label}</td>
                           <td className={`py-2 text-right tabular-nums ${(r.summary.otif ?? 1) < 0.9 ? 'text-[#ff8a75]' : ''}`}>{pct(r.summary.otif)}</td>
+                          <td className="py-2 text-right tabular-nums">{pct(r.summary.fillRate)}</td>
                           <td className="py-2 text-right tabular-nums">{money(r.decisionCost)}</td>
                           <td className="py-2 text-right tabular-nums">{r.summary.lostOrders}</td>
                         </tr>
@@ -123,7 +125,7 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
                   </tbody>
                 </table>
               </div>
-              <p className="mt-3 text-sm text-muted">Extra cost = rush fees plus any change in what you committed to spend on parts.</p>
+              <p className="mt-3 text-sm text-muted">Fill rate = share of ordered units that shipped by the week they were wanted. Extra cost = rush fees, credits given to customers, plus any change in what you committed to spend on parts.</p>
             </Card>
           </div>
 

@@ -1,0 +1,67 @@
+{
+  "id": "o2c-order-the-steps",
+  "type": "process-order",
+  "title": "Put order-to-cash in order",
+  "intro": "Metro Bike Share wants 20 city bikes. Drag the steps into the order they happen, from the customer's order to the money in the bank.",
+  "lessonIds": [
+    "o2c-sales-order"
+  ],
+  "difficulty": 1,
+  "scoring": {
+    "maxPoints": 100,
+    "passAt": 75
+  },
+  "steps": [
+    {
+      "id": "po",
+      "label": "Metro emails its purchase order for 20 bikes",
+      "hint": "The customer starts it."
+    },
+    {
+      "id": "so",
+      "label": "Sales enters a sales order for Metro",
+      "hint": "The first document in your system."
+    },
+    {
+      "id": "atp",
+      "label": "The availability check confirms 20 bikes for week 12",
+      "hint": "It runs as the order is saved."
+    },
+    {
+      "id": "dlv",
+      "label": "Shipping creates the outbound delivery and picks the bikes",
+      "hint": "Stock is set aside, but has not left."
+    },
+    {
+      "id": "gi",
+      "label": "Goods issue is posted as the truck leaves",
+      "hint": "Stock goes down here."
+    },
+    {
+      "id": "bill",
+      "label": "Billing creates the invoice for the 20 bikes shipped",
+      "hint": "You bill what shipped."
+    },
+    {
+      "id": "pod",
+      "label": "Metro signs the proof of delivery",
+      "hint": "It happens when the bikes arrive."
+    },
+    {
+      "id": "pay",
+      "label": "Metro's payment arrives and clears the invoice",
+      "hint": "The last step."
+    }
+  ],
+  "correctOrder": [
+    "po",
+    "so",
+    "atp",
+    "dlv",
+    "gi",
+    "bill",
+    "pod",
+    "pay"
+  ],
+  "explanation": "The customer's order becomes your sales order, and the availability check runs as it is saved. The delivery comes before goods issue, because you pick before the truck leaves. Billing usually runs right after goods issue, often before the customer has even signed for the bikes, and payment comes last, on the due date."
+}

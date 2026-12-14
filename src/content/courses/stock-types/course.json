@@ -3,11 +3,65 @@
   "title": "Stock types and goods movements",
   "track": "inventory",
   "order": 30,
-  "status": "coming-soon",
   "minutes": 15,
   "summary": "Unrestricted, quality inspection and blocked stock, and the movements between them.",
+  "outcomes": [
+    "Post a goods receipt into quality inspection",
+    "Release good stock and block faulty stock with transfer postings",
+    "Scrap stock that cannot be used, and see what it costs",
+    "Read the stock overview by stock type"
+  ],
   "sapEquivalents": [
     "MIGO",
     "MMBE"
+  ],
+  "steps": [
+    {
+      "type": "lesson",
+      "lessonId": "inv-stock-types"
+    },
+    {
+      "type": "check",
+      "id": "stock-type-basics",
+      "questions": [
+        {
+          "q": "Which stock can production use to build bikes?",
+          "options": [
+            "Unrestricted only",
+            "Unrestricted and quality inspection",
+            "All three stock types",
+            "Blocked only"
+          ],
+          "answer": 0,
+          "why": "Only unrestricted stock is usable. Quality inspection and blocked stock are waiting for a decision."
+        },
+        {
+          "q": "Inspection finds 36 good kits and 4 faulty ones in a receipt sitting in quality inspection. What do you post?",
+          "options": [
+            "Release all 40 and sort it out later",
+            "Release 36 to unrestricted and move 4 to blocked",
+            "Scrap all 40",
+            "Post a second goods receipt"
+          ],
+          "answer": 1,
+          "why": "Release what passed, and block what failed so no one can use it while you decide whether to return or scrap it."
+        },
+        {
+          "q": "What does scrapping 4 blocked kits do?",
+          "options": [
+            "Nothing, they were already blocked",
+            "Takes them out of stock and writes off their value as a cost",
+            "Sends them back to the supplier",
+            "Moves them to unrestricted"
+          ],
+          "answer": 1,
+          "why": "Scrapping removes the units from stock for good and books their value as a cost. No cash moves, but the money is gone."
+        }
+      ]
+    },
+    {
+      "type": "lab",
+      "labId": "stock-lab"
+    }
   ]
 }

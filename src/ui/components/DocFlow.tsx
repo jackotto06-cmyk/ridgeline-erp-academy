@@ -12,6 +12,12 @@ export const STEP_LABEL: Record<FlowStepKind, string> = {
   receipt: 'Goods receipt',
   invoice: 'Invoice',
   payment: 'Payment',
+  salesOrder: 'Sales order',
+  delivery: 'Delivery',
+  goodsIssue: 'Goods issue',
+  claim: 'Proof of delivery',
+  billing: 'Billing',
+  customerPayment: 'Customer payment',
 };
 
 const STATUS_STYLE: Record<FlowStatus, { box: string; text: string; word: string }> = {

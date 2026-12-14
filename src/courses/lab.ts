@@ -27,7 +27,11 @@ export function isCheckMet(state: SimState, opened: readonly string[], check: La
           po.lines.some((l) => (!check.materialId || l.materialId === check.materialId) && l.qty >= (check.minQty ?? 1)),
       );
     case 'receipt':
-      return docs.receipts.some((gr) => !check.materialId || gr.lines.some((l) => l.materialId === check.materialId));
+      return docs.receipts.some(
+        (gr) =>
+          (!check.materialId || gr.lines.some((l) => l.materialId === check.materialId)) &&
+          (!check.stockType || (gr.stockType ?? 'unrestricted') === check.stockType),
+      );
     case 'invoice':
       return docs.invoices.some(
         (inv) =>
@@ -39,7 +43,59 @@ export function isCheckMet(state: SimState, opened: readonly string[], check: La
       );
     case 'opened':
       return opened.includes(check.app);
+    case 'salesOrder':
+      return docs.salesOrders.some(
+        (so) =>
+          so.status !== 'cancelled' &&
+          so.week >= startOf(state) &&
+          (!check.customerId || so.customerId === check.customerId) &&
+          so.lines.some((l) => (!check.materialId || l.materialId === check.materialId) && l.qty >= (check.minQty ?? 1)),
+      );
+    case 'delivery': {
+      const matching = (docs.deliveries ?? []).filter(
+        (d) =>
+          (!check.customerId || d.customerId === check.customerId) &&
+          (check.goodsIssued === undefined || d.goodsIssued === check.goodsIssued),
+      );
+      const units = matching.reduce((s, d) => s + d.lines.reduce((a, l) => a + l.qty, 0), 0);
+      return matching.length > 0 && units >= (check.minQty ?? 1);
+    }
+    case 'billing':
+      return (docs.bills ?? []).some(
+        (b) =>
+          b.kind === check.billKind &&
+          // Documents that came with the scenario count only when the task is about their payment.
+          (check.cleared !== undefined || b.week >= startOf(state)) &&
+          (!check.customerId || b.customerId === check.customerId) &&
+          (check.cleared === undefined || b.cleared === check.cleared),
+      );
+    case 'claim':
+      return (docs.claims ?? []).some(
+        (c) =>
+          (!check.customerId || c.customerId === check.customerId) &&
+          (!check.status || check.status.includes(c.status)) &&
+          (check.approvedQty === undefined || c.approvedQty === check.approvedQty),
+      );
+    case 'stock': {
+      const rec = state.inventory[check.materialId];
+      const qty = !rec ? 0 : check.stockType === 'unrestricted' ? rec.onHand : check.stockType === 'quality' ? rec.quality ?? 0 : rec.blocked ?? 0;
+      return qty >= (check.min ?? 0) && qty <= (check.max ?? Infinity);
+    }
+    case 'movement': {
+      const matching = (docs.movements ?? []).filter(
+        (m) =>
+          (!check.materialId || m.materialId === check.materialId) &&
+          (!check.from || m.from === check.from) &&
+          (!check.to || (m.to ?? 'scrap') === check.to),
+      );
+      return matching.length > 0 && matching.reduce((s, m) => s + m.qty, 0) >= (check.minQty ?? 1);
+    }
   }
+}
+
+/** The week the lab began. Documents dated earlier came with the scenario. */
+function startOf(state: SimState): number {
+  return state.kpiHistory[0]?.week ?? state.week;
 }
 
 export type LabResult = {
@@ -57,7 +113,7 @@ export function evaluateLab(lab: Lab, state: SimState, opened: readonly string[]
   const doneCount = Object.values(done).filter(Boolean).length;
   const complete = doneCount === lab.tasks.length;
   const penalties = lab.penalties
-    .map((p) => ({ text: p.text, points: p.points, count: state.audit[p.audit] }))
+    .map((p) => ({ text: p.text, points: p.points, count: state.audit[p.audit] ?? 0 }))
     .filter((p) => p.count > 0);
   const lost = penalties.reduce((s, p) => s + p.points * p.count, 0);
   const points = Math.max(0, Math.round((100 * doneCount) / lab.tasks.length) - lost);

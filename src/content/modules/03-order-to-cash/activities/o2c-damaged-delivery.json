@@ -1,0 +1,74 @@
+{
+  "id": "o2c-damaged-delivery",
+  "type": "scenario-decision",
+  "title": "The damaged delivery",
+  "intro": "A customer says part of last week's delivery arrived damaged. You decide how to settle the claim, then the simulation runs two weeks so you can see the payment that follows.",
+  "lessonIds": [
+    "o2c-claims"
+  ],
+  "difficulty": 2,
+  "scoring": {
+    "maxPoints": 100,
+    "passAt": 70
+  },
+  "scenarioId": "damaged-delivery",
+  "situation": "It is week 15. Last week Ridgeline shipped **20 city bikes** to Northside Outfitters at **$540** each. The invoice for $10,800 is due in week 16.\n\nNorthside has sent a claim: **5 bikes arrived with bent front wheels.** The proof of delivery their receiving team signed shows **20 received, 3 damaged**.",
+  "prompt": "How do you settle Northside's claim?",
+  "simulateWeeks": 2,
+  "options": [
+    {
+      "id": "pod",
+      "label": "Credit the 3 bikes the POD shows",
+      "description": "Approve a credit for 3 bikes and issue the credit memo. Ask Northside for photos of the other 2.",
+      "actions": [
+        {
+          "type": "approveClaim",
+          "claimId": "CLM-401",
+          "qty": 3
+        },
+        {
+          "type": "createCreditMemo",
+          "claimId": "CLM-401"
+        }
+      ],
+      "points": 100,
+      "feedback": "Right. The POD supports 3 damaged bikes, so you credited $1,620 and Northside paid the invoice less the credit. Asking for evidence on the other 2 keeps the door open without giving money away."
+    },
+    {
+      "id": "all",
+      "label": "Credit all 5 to keep them happy",
+      "description": "Approve a credit for 5 bikes and issue the credit memo.",
+      "actions": [
+        {
+          "type": "approveClaim",
+          "claimId": "CLM-401",
+          "qty": 5
+        },
+        {
+          "type": "createCreditMemo",
+          "claimId": "CLM-401"
+        }
+      ],
+      "points": 50,
+      "feedback": "Northside was happy, but you credited $2,700, which is $1,080 more than the proof of delivery supports. The audit trail now shows a credit with no evidence behind 2 of the bikes."
+    },
+    {
+      "id": "reject",
+      "label": "Reject the claim",
+      "description": "Tell Northside the bikes left your dock in perfect condition.",
+      "actions": [
+        {
+          "type": "rejectClaim",
+          "claimId": "CLM-401"
+        }
+      ],
+      "points": 20,
+      "feedback": "You kept the $10,800, but the POD your own customer signed shows 3 damaged bikes. Rejecting a claim the evidence supports damages the relationship, and in real life Northside would likely hold back payment until it was settled."
+    }
+  ],
+  "debrief": {
+    "text": "Settle claims on the evidence: credit what the proof of delivery supports, ask for more on the rest, and never reject what the POD shows.",
+    "lessonId": "o2c-claims",
+    "screen": 1
+  }
+}

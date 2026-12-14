@@ -1,0 +1,81 @@
+{
+  "id": "stock-lab",
+  "title": "Inspect, release, block and scrap",
+  "scenarioId": "stock-lab",
+  "startWeeks": 1,
+  "briefing": "Forty drivetrain kits from Coastal Cycle Supply are on the dock. Ridgeline's rule is that drivetrains are inspected before they reach the line. Inspection will find that 4 kits have faulty chains, and Coastal will not take them back. Post the movements so the stock in the system matches what is really usable.",
+  "tasks": [
+    {
+      "id": "receive",
+      "text": "Post the goods receipt for the 40 kits into quality inspection",
+      "hint": "Post Goods Receipt (GR-POST, SAP: MIGO). Set Stock type to Quality inspection before you post.",
+      "done": {
+        "kind": "receipt",
+        "materialId": "DRV-KIT",
+        "stockType": "quality"
+      }
+    },
+    {
+      "id": "look",
+      "text": "Check the kits in the stock overview",
+      "hint": "Stock Overview (STOCK, SAP: MMBE). Find the Quality inspection column.",
+      "done": {
+        "kind": "opened",
+        "app": "stock"
+      }
+    },
+    {
+      "id": "release",
+      "text": "Release the 36 good kits to unrestricted use",
+      "hint": "Transfer Stock (STOCK-MOVE, SAP: MIGO transfer posting). From Quality inspection to Unrestricted use: movement type 321.",
+      "done": {
+        "kind": "movement",
+        "materialId": "DRV-KIT",
+        "from": "quality",
+        "to": "unrestricted",
+        "minQty": 36
+      }
+    },
+    {
+      "id": "block",
+      "text": "Move the 4 faulty kits to blocked stock",
+      "hint": "Transfer Stock (STOCK-MOVE). To Blocked stock.",
+      "done": {
+        "kind": "movement",
+        "materialId": "DRV-KIT",
+        "to": "blocked",
+        "minQty": 4
+      }
+    },
+    {
+      "id": "scrap",
+      "text": "Scrap the 4 blocked kits",
+      "hint": "Transfer Stock (STOCK-MOVE). From Blocked stock, To Scrap.",
+      "done": {
+        "kind": "movement",
+        "materialId": "DRV-KIT",
+        "to": "scrap",
+        "minQty": 4
+      }
+    },
+    {
+      "id": "check",
+      "text": "End with exactly 46 drivetrain kits in unrestricted stock",
+      "hint": "10 were there before, plus the 36 you released. If more got through, move them back to blocked.",
+      "done": {
+        "kind": "stock",
+        "materialId": "DRV-KIT",
+        "stockType": "unrestricted",
+        "min": 46,
+        "max": 46
+      }
+    }
+  ],
+  "penalties": [],
+  "passAt": 70,
+  "debrief": {
+    "text": "The receipt went to quality inspection (101), the good kits were released (321), the faulty ones blocked (350) and scrapped (555). Each movement left a material document, and the scrap wrote $240 of kits off as a cost.",
+    "lessonId": "inv-stock-types",
+    "screen": 1
+  }
+}

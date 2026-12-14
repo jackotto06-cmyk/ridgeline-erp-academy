@@ -3,6 +3,42 @@
   "number": 3,
   "title": "Order-to-cash",
   "summary": "Take a customer order through availability check, delivery and billing, and handle the exceptions that hurt OTIF: shortages, damage and claims.",
-  "status": "coming-soon",
-  "topics": ["Sales orders", "Availability check", "Delivery and billing", "OTIF", "OS&D claims"]
+  "status": "available",
+  "topics": [
+    "Sales orders",
+    "Availability check",
+    "Delivery and billing",
+    "OTIF",
+    "OS&D claims"
+  ],
+  "sequence": [
+    {
+      "kind": "lesson",
+      "id": "o2c-sales-order"
+    },
+    {
+      "kind": "activity",
+      "id": "o2c-order-the-steps"
+    },
+    {
+      "kind": "lesson",
+      "id": "o2c-deliver-and-bill"
+    },
+    {
+      "kind": "lesson",
+      "id": "o2c-otif"
+    },
+    {
+      "kind": "activity",
+      "id": "o2c-not-enough-bikes"
+    },
+    {
+      "kind": "lesson",
+      "id": "o2c-claims"
+    },
+    {
+      "kind": "activity",
+      "id": "o2c-damaged-delivery"
+    }
+  ]
 }

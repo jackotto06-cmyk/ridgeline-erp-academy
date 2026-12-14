@@ -130,3 +130,24 @@ export function Btn({ primary, negative, ...props }: React.ButtonHTMLAttributes<
 export function Pill({ tone, children }: { tone?: 'ok' | 'err' | 'warn'; children: ReactNode }) {
   return <span className={`wb-pill${tone ? ` ${tone}` : ''}`}>{children}</span>;
 }
+
+/** A labeled dropdown in the Workbench style. */
+export function Select({ label, value, onChange, options, required }: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: { value: string; label: string }[];
+  required?: boolean;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className={required ? 'req' : undefined}>{label}</label>
+      <div className="wb-fld">
+        <select id={id} value={value} onChange={(e) => onChange(e.target.value)}>
+          {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+      </div>
+    </div>
+  );
+}

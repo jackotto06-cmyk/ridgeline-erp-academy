@@ -17,7 +17,8 @@ export function ModuleMapScreen() {
   return (
     <div>
       <PageTitle eyebrow="Module map" title="Six modules, one company">
-        Each module follows a real ERP process at Ridgeline Bikes. Modules open as they are released; Module 2 is ready now.
+        Each module follows a real ERP process at Ridgeline Bikes. Modules open as they are released;{' '}
+        {released()} ready now.
       </PageTitle>
       <ol className="space-y-4">
         {modules.map((m) => (
@@ -87,4 +88,11 @@ function ModuleCard({ module: m }: { module: ModuleDef }) {
       )}
     </Card>
   );
+}
+
+/** "Module 2 is" or "Modules 2 and 3 are", from the released modules. */
+function released(): string {
+  const n = modules.filter((m) => m.status === 'available').map((m) => m.number);
+  if (n.length <= 1) return `Module ${n[0] ?? 2} is`;
+  return `Modules ${n.slice(0, -1).join(', ')} and ${n[n.length - 1]} are`;
 }

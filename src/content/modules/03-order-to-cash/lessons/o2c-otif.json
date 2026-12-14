@@ -1,0 +1,98 @@
+{
+  "id": "o2c-otif",
+  "title": "OTIF: on time, in full",
+  "summary": "What OTIF really measures, why one late line fails the whole order, and how fill rate tells the rest of the story.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "One number customers watch",
+      "body": "**OTIF** (on time, in full) is the share of orders that arrived **complete** by the week the customer asked for.\n\nIt is strict on purpose. An order for 20 bikes that arrives with 19 on time and 1 a week later is **not** OTIF. Neither is an order that arrives complete but a day late. Each order is either a hit or a miss.",
+      "callout": {
+        "kind": "real-world",
+        "text": "Large customers often write an OTIF target into the contract, such as 95%, and charge a fee for every order that misses. Metro Bike Share's target is 95%."
+      }
+    },
+    {
+      "title": "Counting it",
+      "body": "OTIF = orders delivered on time and in full ÷ orders that were due.\n\nSay three orders were due in week 8:\n\n- Metro, 12 bikes: all 12 shipped in week 8. **Hit.**\n- Campus Cycles, 10 bikes: 2 in week 8, 8 in week 9. **Miss** (not in full on time).\n- Northside, 6 bikes: all 6 in week 9. **Miss** (late).\n\nOTIF = 1 ÷ 3 = **33%**, even though 20 of the 28 bikes (71%) were on time.",
+      "diagram": {
+        "type": "docflow",
+        "steps": [
+          {
+            "kind": "salesOrder",
+            "status": "done",
+            "docId": "SO-2002",
+            "label": "Confirmed",
+            "detail": "Wanted by week 8"
+          },
+          {
+            "kind": "delivery",
+            "status": "done",
+            "docId": "DLV-3002",
+            "label": "Picked"
+          },
+          {
+            "kind": "goodsIssue",
+            "status": "late",
+            "label": "Shipped 1 wk late",
+            "detail": "2 in week 8, 8 in week 9"
+          },
+          {
+            "kind": "claim",
+            "status": "done",
+            "label": "Signed in full"
+          },
+          {
+            "kind": "billing",
+            "status": "done",
+            "docId": "BIL-6002",
+            "label": "Billed"
+          },
+          {
+            "kind": "customerPayment",
+            "status": "waiting",
+            "label": "Due week 11"
+          }
+        ],
+        "highlight": [
+          "goodsIssue"
+        ],
+        "caption": "Campus Cycles got most of its bikes on time, but OTIF still counts the order as a miss."
+      }
+    },
+    {
+      "title": "Fill rate shows how close you came",
+      "body": "Because OTIF is all or nothing, companies track **fill rate** beside it: the share of ordered **units** that shipped on time. In the example, fill rate is 71% while OTIF is 33%.\n\n- OTIF tells you how many customers had a clean experience.\n- Fill rate tells you how much of the demand you actually served.\n\nWhen OTIF is low but fill rate is high, you are close: a few short lines are failing whole orders. When both are low, you have a supply problem.",
+      "callout": {
+        "kind": "tip",
+        "text": "A partial shipment never rescues OTIF for that order, but it raises fill rate and gets the customer most of what they need sooner."
+      }
+    },
+    {
+      "title": "What drives OTIF",
+      "body": "Most OTIF misses trace back to a few causes:\n\n1. **No stock**: the availability check failed because supply was late or the forecast was low.\n2. **Allocation**: stock existed, but another order took it first.\n3. **Execution**: the delivery was not created or goods issue was not posted in time.\n4. **Damage or shortage in transit**: the order left complete but did not arrive that way.\n\nThe fix is different for each, which is why the document flow matters: it shows which step failed.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "Do not 'fix' OTIF by changing the requested date after the fact. Customers notice, and the number stops meaning anything."
+      }
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "OTIF",
+      "definition": "On time, in full: orders delivered complete by the requested week, divided by orders due."
+    },
+    {
+      "term": "Fill rate",
+      "definition": "Units shipped on time divided by units ordered."
+    },
+    {
+      "term": "Partial shipment",
+      "definition": "Sending the units you have now and the rest later, on the same order."
+    },
+    {
+      "term": "Allocation",
+      "definition": "Deciding which orders get scarce stock first."
+    }
+  ]
+}

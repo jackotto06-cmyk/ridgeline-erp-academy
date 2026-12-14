@@ -1,0 +1,54 @@
+{
+  "id": "inv-stock-types",
+  "title": "Stock types and goods movements",
+  "summary": "Not all stock is usable: unrestricted, quality inspection and blocked stock, and the postings that move units between them.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "Three kinds of stock",
+      "body": "The ERP does not just count how many units you have. It also records **which state** they are in:\n\n- **Unrestricted use**: good stock that production and shipping can use.\n- **Quality inspection**: received, but waiting for someone to check it.\n- **Blocked**: known or suspected to be bad, held so no one uses it.\n\nAll three count in the value of your inventory. Only unrestricted stock can be built into bikes or shipped.",
+      "callout": {
+        "kind": "real-world",
+        "text": "Parts that affect safety, like brakes and drivetrains, are often received straight into quality inspection so a sample can be tested before anything reaches the line."
+      }
+    },
+    {
+      "title": "Movements and movement types",
+      "body": "Every change in stock is a **goods movement**, and each one creates a **material document**. A short code, the **movement type**, says what kind of movement it was. Common ones:\n\n- **101**: goods receipt for a purchase order\n- **321**: quality inspection → unrestricted (release)\n- **350**: quality inspection → blocked\n- **343**: blocked → unrestricted\n- **555**: scrap from blocked stock\n\nMoving stock between types inside the warehouse is called a **transfer posting**. Nothing physically leaves, but what the system lets you do with the units changes.",
+      "callout": {
+        "kind": "tip",
+        "text": "Movement type codes like these are widely used across ERP systems, so they are worth recognizing. The Workbench fills the code in for you from the From and To you pick."
+      }
+    },
+    {
+      "title": "Scrap is a real cost",
+      "body": "When blocked stock cannot be returned or repaired, it is **scrapped**. The units leave stock for good and their value is written off as a cost.\n\nNo cash moves when you scrap, which makes it easy to forget. But the money was spent when you bought the parts, and scrapping is when you admit you will not get it back.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "Releasing faulty parts to unrestricted to avoid a write-off just moves the problem onto the assembly line, and then to your customers."
+      }
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "Unrestricted stock",
+      "definition": "Good stock that can be used or shipped."
+    },
+    {
+      "term": "Quality inspection stock",
+      "definition": "Received stock waiting to be checked."
+    },
+    {
+      "term": "Blocked stock",
+      "definition": "Stock held because it is or may be faulty."
+    },
+    {
+      "term": "Movement type",
+      "definition": "The code that says what kind of goods movement was posted."
+    },
+    {
+      "term": "Transfer posting",
+      "definition": "Moving stock from one stock type to another without it leaving the plant."
+    }
+  ]
+}

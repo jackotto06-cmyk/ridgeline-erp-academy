@@ -1,0 +1,67 @@
+{
+  "id": "o2c-not-enough-bikes",
+  "type": "scenario-decision",
+  "title": "Not enough bikes for every order",
+  "intro": "Two orders are due this week and you can only fill one of them. You set the shipping rule, then the simulation runs two weeks so you can see what it did to OTIF and fill rate.",
+  "lessonIds": [
+    "o2c-otif"
+  ],
+  "difficulty": 2,
+  "scoring": {
+    "maxPoints": 100,
+    "passAt": 70
+  },
+  "scenarioId": "not-enough-bikes",
+  "situation": "It is week 8. Ridgeline has **14 finished city bikes**. Two orders are due this week: **Metro Bike Share, 12 bikes** (entered first) and **Campus Cycles, 10 bikes**.\n\nThe assembly line is waiting for frames, which arrive next week, so the missing bikes can ship in **week 9**. Campus Cycles has told you it would rather get some bikes now than wait for all of them. Metro wants complete deliveries.",
+  "prompt": "How should the warehouse ship this week?",
+  "simulateWeeks": 2,
+  "options": [
+    {
+      "id": "default",
+      "label": "Oldest order first, complete orders only",
+      "description": "Keep the standard rule: Metro's 12 ship, Campus waits until all 10 can go together.",
+      "actions": [
+        {
+          "type": "setOrderPolicy",
+          "partialShipments": false,
+          "priorityCustomerId": null
+        }
+      ],
+      "points": 70,
+      "feedback": "Metro was served on time and Campus got all 10 bikes a week late. OTIF was 50% and fill rate 55%. Two bikes sat in the warehouse all week while Campus, which had said it would take a partial delivery, waited for them."
+    },
+    {
+      "id": "partial",
+      "label": "Oldest order first, allow partial shipments",
+      "description": "Metro's 12 ship complete. Campus gets the 2 bikes left over now and 8 next week.",
+      "actions": [
+        {
+          "type": "setOrderPolicy",
+          "partialShipments": true,
+          "priorityCustomerId": null
+        }
+      ],
+      "points": 100,
+      "feedback": "Best call here. OTIF was still 50%, because Campus's order was not complete on time, but fill rate rose to 64% and Campus had bikes a week sooner, which is what it asked for. A partial shipment cannot rescue OTIF for that order, but it serves more of the demand."
+    },
+    {
+      "id": "campus-first",
+      "label": "Campus Cycles first, complete orders only",
+      "description": "Give Campus all 10 bikes now. Metro's 12 wait for next week.",
+      "actions": [
+        {
+          "type": "setOrderPolicy",
+          "partialShipments": false,
+          "priorityCustomerId": "C-CAMPUS"
+        }
+      ],
+      "points": 40,
+      "feedback": "OTIF was the same 50%, but fill rate fell to 45%: 4 bikes sat unused because Metro's 12 could not ship complete. And you made your biggest customer, the one with a 95% OTIF target that wants complete deliveries, wait a week."
+    }
+  ],
+  "debrief": {
+    "text": "When stock is short, OTIF often cannot be saved for every order. Use fill rate to see how much demand you served, and use what each customer told you: partial deliveries for the customer who accepts them, complete ones for the customer who needs them.",
+    "lessonId": "o2c-otif",
+    "screen": 2
+  }
+}

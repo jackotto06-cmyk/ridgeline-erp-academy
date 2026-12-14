@@ -1,4 +1,5 @@
 import type {
+  ClaimReason,
   Counters,
   MasterData,
   Material,
@@ -18,6 +19,7 @@ export const DEFAULT_CONFIG: SimConfig = {
   customerLeadWeeks: 1,
   cancelAfterWeeksLate: 2,
   autoReceive: false,
+  customerPaymentWeeks: 2,
   demand: [],
 };
 
@@ -48,9 +50,27 @@ export type ScenarioSpec = {
     qty: number;
     requestedInWeeks: number;
   }[];
+  /** Stock already sitting in quality inspection or blocked, per material. */
+  qualityStock?: Record<string, number>;
+  blockedStock?: Record<string, number>;
+  /**
+   * Orders that already shipped and were billed before the scenario starts, with what the customer
+   * signed for on the proof of delivery and, optionally, the complaint they sent about it.
+   */
+  pastDeliveries?: {
+    customerId: string;
+    materialId: string;
+    qty: number;
+    /** Weeks before the start week that the goods left. */
+    shippedWeeksAgo: number;
+    pod?: { received: number; damaged: number };
+    /** Whether the customer has already paid the invoice. */
+    paid?: boolean;
+    claim?: { reason: ClaimReason; qty: number; text?: string };
+  }[];
 };
 
-const EMPTY_COUNTERS: Counters = { pr: 1000, po: 4500, shp: 700, gr: 5000, inv: 8800, so: 2000 };
+const EMPTY_COUNTERS: Counters = { pr: 1000, po: 4500, shp: 700, gr: 5000, inv: 8800, so: 2000, dlv: 3000, bil: 6000, clm: 400, mvt: 7000 };
 
 export function createInitialState(master: MasterData, scenario: ScenarioSpec): SimState {
   const week = scenario.startWeek ?? 1;
@@ -58,7 +78,12 @@ export function createInitialState(master: MasterData, scenario: ScenarioSpec): 
 
   const inventory: SimState['inventory'] = {};
   for (const m of master.materials) {
-    inventory[m.id] = { onHand: scenario.inventory[m.id] ?? 0, reserved: 0 };
+    inventory[m.id] = {
+      onHand: scenario.inventory[m.id] ?? 0,
+      reserved: 0,
+      quality: scenario.qualityStock?.[m.id] ?? 0,
+      blocked: scenario.blockedStock?.[m.id] ?? 0,
+    };
   }
 
   const state: SimState = {
@@ -67,13 +92,13 @@ export function createInitialState(master: MasterData, scenario: ScenarioSpec): 
     master: { ...master, vendors },
     config: { ...DEFAULT_CONFIG, ...(scenario.config ?? {}) },
     inventory,
-    docs: { prs: [], pos: [], shipments: [], receipts: [], invoices: [], salesOrders: [] },
+    docs: { prs: [], pos: [], shipments: [], receipts: [], invoices: [], salesOrders: [], deliveries: [], bills: [], claims: [], movements: [] },
     finance: { cash: scenario.cash, ledger: [] },
     counters: { ...EMPTY_COUNTERS },
     events: [],
     kpiHistory: [],
     actionLog: [],
-    audit: { posWithoutRequisition: 0, invoicesPaidUnmatched: 0, invoicesPastDue: 0, discountsTaken: 0 },
+    audit: { posWithoutRequisition: 0, invoicesPaidUnmatched: 0, invoicesPastDue: 0, discountsTaken: 0, creditsWithoutProof: 0, validClaimsRejected: 0 },
   };
 
   for (const po of scenario.openPurchaseOrders ?? []) {
@@ -107,6 +132,89 @@ export function createInitialState(master: MasterData, scenario: ScenarioSpec): 
     });
   }
 
+  for (const past of scenario.pastDeliveries ?? []) {
+    const material = getMaterial(state, past.materialId);
+    const shipWeek = week - past.shippedWeeksAgo;
+    const unitPrice = material.salesPrice ?? 0;
+    const soId = nextId(state, 'so');
+    state.docs.salesOrders.push({
+      id: soId,
+      customerId: past.customerId,
+      week: shipWeek - 1,
+      requestedWeek: shipWeek,
+      lines: [{ materialId: past.materialId, qty: past.qty, unitPrice }],
+      status: 'shipped',
+      shippedWeek: shipWeek,
+      shippedQty: past.qty,
+      shipments: [{ week: shipWeek, qty: past.qty }],
+    });
+    const deliveryId = nextId(state, 'dlv');
+    const received = past.pod?.received ?? past.qty;
+    state.docs.deliveries.push({
+      id: deliveryId,
+      soId,
+      customerId: past.customerId,
+      week: shipWeek,
+      lines: [{ materialId: past.materialId, qty: past.qty }],
+      goodsIssued: true,
+      giWeek: shipWeek,
+      pod: { week: shipWeek + 1, lines: [{ materialId: past.materialId, qtyReceived: received, qtyDamaged: past.pod?.damaged ?? 0 }] },
+    });
+    const lines = [{ materialId: past.materialId, qty: past.qty, unitPrice }];
+    state.docs.bills.push({
+      id: nextId(state, 'bil'),
+      kind: 'invoice',
+      soId,
+      deliveryId,
+      customerId: past.customerId,
+      week: shipWeek,
+      dueWeek: shipWeek + state.config.customerPaymentWeeks,
+      lines,
+      total: lineTotal(lines),
+      cleared: !!past.paid,
+      clearedWeek: past.paid ? shipWeek + 1 : undefined,
+    });
+    if (past.claim) {
+      state.docs.claims.push({
+        id: nextId(state, 'clm'),
+        soId,
+        deliveryId,
+        customerId: past.customerId,
+        week: week - 1,
+        reason: past.claim.reason,
+        materialId: past.materialId,
+        claimedQty: past.claim.qty,
+        text: past.claim.text,
+        status: 'open',
+      });
+    }
+  }
+
+  return state;
+}
+
+/**
+ * Bring a state saved by an older version up to date: Module 3 added order-to-cash
+ * documents, stock types and two audit tallies. Safe to call on any state; returns the same object.
+ */
+export function upgradeState(state: SimState): SimState {
+  const d = state.docs as Partial<SimState['docs']> & SimState['docs'];
+  d.deliveries ??= [];
+  d.bills ??= [];
+  d.claims ??= [];
+  d.movements ??= [];
+  const c = state.counters as Partial<Counters> & Counters;
+  c.dlv ??= EMPTY_COUNTERS.dlv;
+  c.bil ??= EMPTY_COUNTERS.bil;
+  c.clm ??= EMPTY_COUNTERS.clm;
+  c.mvt ??= EMPTY_COUNTERS.mvt;
+  state.audit.creditsWithoutProof ??= 0;
+  state.audit.validClaimsRejected ??= 0;
+  state.config.customerPaymentWeeks ??= DEFAULT_CONFIG.customerPaymentWeeks;
+  for (const rec of Object.values(state.inventory)) {
+    rec.quality ??= 0;
+    rec.blocked ??= 0;
+  }
   return state;
 }
 
@@ -117,6 +225,10 @@ const PREFIX: Record<keyof Counters, string> = {
   gr: 'GR',
   inv: 'INV',
   so: 'SO',
+  dlv: 'DLV',
+  bil: 'BIL',
+  clm: 'CLM',
+  mvt: 'MVT',
 };
 
 /** Mutates the counters of a draft state and returns the next document id. */
@@ -137,11 +249,14 @@ export function getVendor(state: SimState, id: string): Vendor {
   return v;
 }
 
+/** Every unit the company owns, whatever its stock type. */
+export function totalStock(state: SimState, materialId: string): number {
+  const r = state.inventory[materialId];
+  return r ? r.onHand + (r.quality ?? 0) + (r.blocked ?? 0) : 0;
+}
+
 export function inventoryValue(state: SimState): number {
-  return state.master.materials.reduce(
-    (sum, m) => sum + (state.inventory[m.id]?.onHand ?? 0) * m.standardCost,
-    0,
-  );
+  return state.master.materials.reduce((sum, m) => sum + totalStock(state, m.id) * m.standardCost, 0);
 }
 
 /** Units on open POs that have not yet been received, per material. */
