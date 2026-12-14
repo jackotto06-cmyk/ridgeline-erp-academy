@@ -3,8 +3,61 @@
   "title": "OTIF: measuring delivery performance",
   "track": "order-to-cash",
   "order": 40,
-  "status": "coming-soon",
   "minutes": 15,
   "summary": "What on time and in full really measures, and why one late line fails the whole order.",
-  "sapEquivalents": []
+  "outcomes": [
+    "Calculate OTIF and fill rate for a set of orders",
+    "Explain why a partial shipment never counts as OTIF",
+    "Pick a shipping rule when stock is short, and see what it does to both numbers"
+  ],
+  "sapEquivalents": [],
+  "steps": [
+    {
+      "type": "lesson",
+      "lessonId": "o2c-otif"
+    },
+    {
+      "type": "check",
+      "id": "otif-basics",
+      "questions": [
+        {
+          "q": "Four orders were due this week. Three arrived complete and on time. The fourth arrived complete one day late. What is OTIF?",
+          "options": [
+            "100%",
+            "75%",
+            "25%",
+            "It depends on the order sizes"
+          ],
+          "answer": 1,
+          "why": "OTIF counts orders, and each one is a hit or a miss. A day late is late, so 3 of 4 orders were OTIF: 75%."
+        },
+        {
+          "q": "An order for 20 bikes ships 19 on time and 1 a week later. How does it count?",
+          "options": [
+            "As OTIF, since 95% arrived on time",
+            "As a miss for OTIF; fill rate counts the 19 on-time bikes",
+            "As a lost order",
+            "It does not count until the last bike ships"
+          ],
+          "answer": 1,
+          "why": "In full means every unit. The order misses OTIF, while fill rate gives credit for the 19 bikes that were on time."
+        },
+        {
+          "q": "OTIF is 60% but fill rate is 97%. What does that most likely mean?",
+          "options": [
+            "There is a big supply shortage",
+            "Customers are ordering too much",
+            "Most orders are almost complete: a few short lines are failing whole orders",
+            "The numbers must be wrong"
+          ],
+          "answer": 2,
+          "why": "High fill rate means almost all units ship on time. Low OTIF then points to small shortfalls spread across many orders."
+        }
+      ]
+    },
+    {
+      "type": "activity",
+      "activityId": "o2c-not-enough-bikes"
+    }
+  ]
 }

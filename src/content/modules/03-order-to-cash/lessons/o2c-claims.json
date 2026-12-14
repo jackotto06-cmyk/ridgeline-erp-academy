@@ -1,0 +1,91 @@
+{
+  "id": "o2c-claims",
+  "title": "OS&D claims and credit memos",
+  "summary": "When a customer says an order arrived over, short or damaged: check the proof of delivery, then credit what it supports.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "The customer's side of OS&D",
+      "body": "In procure-to-pay you checked suppliers' deliveries for **OS&D**: over, short and damaged. Your customers do the same to you.\n\nWhen an order arrives wrong, the customer sends a **claim**: \"we received 17 bikes, not 20\" or \"4 arrived with bent wheels\". Until it is settled, they usually hold back payment on that invoice.",
+      "callout": {
+        "kind": "real-world",
+        "text": "Freight damage is often the carrier's fault. The shipper credits the customer quickly to protect the relationship, then files its own claim against the carrier."
+      }
+    },
+    {
+      "title": "Check the proof of delivery",
+      "body": "Before you credit anything, compare the claim with the **proof of delivery (POD)** the customer signed:\n\n- If the POD shows the shortage or damage, the claim is **valid**. Credit it.\n- If the POD was signed clean, the claim is **not supported**. Ask for evidence or reject it.\n- If the POD shows part of it, credit **what the POD supports**.\n\nThis is the customer-side version of the 3-way match: sales order, delivery and POD must agree before money moves.",
+      "diagram": {
+        "type": "docflow",
+        "steps": [
+          {
+            "kind": "salesOrder",
+            "status": "done",
+            "docId": "SO-2003",
+            "label": "Confirmed"
+          },
+          {
+            "kind": "delivery",
+            "status": "done",
+            "docId": "DLV-3003",
+            "label": "Picked"
+          },
+          {
+            "kind": "goodsIssue",
+            "status": "done",
+            "docId": "DLV-3003",
+            "label": "Shipped on time"
+          },
+          {
+            "kind": "claim",
+            "status": "blocked",
+            "docId": "CLM-401",
+            "label": "4 damaged claimed",
+            "detail": "Check the proof of delivery"
+          },
+          {
+            "kind": "billing",
+            "status": "done",
+            "docId": "BIL-6003",
+            "label": "Billed"
+          },
+          {
+            "kind": "customerPayment",
+            "status": "waiting",
+            "label": "Due week 15"
+          }
+        ],
+        "highlight": [
+          "claim"
+        ],
+        "caption": "An open claim sits between the shipment and the payment until someone checks it against the POD."
+      }
+    },
+    {
+      "title": "Credit memo request, then credit memo",
+      "body": "A valid claim is settled with a **credit memo**: a negative invoice that reduces what the customer owes.\n\n1. Customer service records a **credit memo request** for the quantity the POD supports. In many companies a manager approves it.\n2. Billing turns it into the **credit memo**.\n3. If the invoice is still open, the customer pays the invoice **less** the credit. If they already paid, you **refund** the difference.\n\nRevenue goes down by the credit, and the document flow shows exactly why.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "Crediting more than the POD supports is giving money away, and auditors look for it. Rejecting a claim the POD backs up costs you the customer's trust."
+      }
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "Customer claim",
+      "definition": "A customer's report that an order arrived over, short or damaged."
+    },
+    {
+      "term": "Credit memo request",
+      "definition": "The approved request to credit a customer for a quantity."
+    },
+    {
+      "term": "Credit memo",
+      "definition": "A negative invoice that reduces what the customer owes."
+    },
+    {
+      "term": "Refund",
+      "definition": "Money paid back when the customer had already paid the invoice."
+    }
+  ]
+}

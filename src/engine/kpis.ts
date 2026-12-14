@@ -1,5 +1,6 @@
 import type { LedgerCategory, SimState, WeeklyKpis } from './types';
 import { inventoryValue, round2 } from './state';
+import { isOnTimeInFull, orderQty, unitsShippedBy } from './processes/orderToCash';
 
 // Purchases are not a cost when paid: they become inventory, and turn into cost
 // (cost of goods sold) when a bike ships. This keeps "pay later" from looking cheaper.
@@ -10,6 +11,7 @@ const COST_CATEGORIES: LedgerCategory[] = [
   'overhead',
   'late_fee',
   'overpayment',
+  'scrap',
 ];
 
 /** KPIs for the week that just finished. Call after shipping, before the week advances. */
@@ -19,10 +21,11 @@ export function weeklyKpis(
 ): WeeklyKpis {
   const week = state.week;
   const due = state.docs.salesOrders.filter((o) => o.requestedWeek === week);
-  const onTime = due.filter((o) => o.status === 'shipped' && (o.shippedWeek ?? Infinity) <= o.requestedWeek);
-  const units = (os: typeof due) => os.reduce((s, o) => s + o.lines.reduce((a, l) => a + l.qty, 0), 0);
-  const unitsDue = units(due);
-  const unitsOnTime = units(onTime);
+  // On time and in full: every unit of the order left by its requested week. A partial
+  // shipment counts toward fill rate (units) but fails OTIF (orders).
+  const onTime = due.filter(isOnTimeInFull);
+  const unitsDue = due.reduce((s, o) => s + orderQty(o), 0);
+  const unitsOnTime = due.reduce((s, o) => s + Math.min(orderQty(o), unitsShippedBy(o, o.requestedWeek)), 0);
   const invValue = round2(inventoryValue(state));
   const totalCost =
     tally.cogs -

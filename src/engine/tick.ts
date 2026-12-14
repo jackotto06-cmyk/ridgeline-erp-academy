@@ -4,15 +4,15 @@
 
 import type { SimEvent, SimState, StepResult } from './types';
 import { Rng } from './rng';
-import { clone, getMaterial, getVendor, inventoryValue, lineTotal, nextId, round2 } from './state';
+import { clone, getMaterial, getVendor, inventoryValue, lineTotal, nextId, round2, upgradeState } from './state';
 import { assemble } from './processes/production';
-import { cancelStaleOrders, shipDueOrders } from './processes/orderToCash';
+import { billedThisWeek, cancelStaleOrders, customerWeek, manualCogs, shipDueOrders } from './processes/orderToCash';
 import { matchInvoice, receivedGoodQty, refreshMatches, termsInWeeks } from './processes/procureToPay';
 import { postReceipt } from './reducer';
 import { weeklyKpis } from './kpis';
 
 export function advanceWeek(state: SimState): StepResult {
-  const s = clone(state);
+  const s = upgradeState(clone(state));
   const events: SimEvent[] = [];
   const supply = new Rng(s.rng.supply);
   const demand = new Rng(s.rng.demand);
@@ -20,7 +20,11 @@ export function advanceWeek(state: SimState): StepResult {
 
   // ----- Close week W -----
   const { shortParts } = assemble(s, events);
-  const tally = shipDueOrders(s, events);
+  const tally = s.config.manualOrderToCash
+    ? { revenue: billedThisWeek(s, 'invoice'), cogs: manualCogs(s) }
+    : shipDueOrders(s, events);
+  // Credit memos give back revenue in both modes.
+  tally.revenue = round2(tally.revenue - billedThisWeek(s, 'credit_memo'));
   const lostOrders = cancelStaleOrders(s, events);
   chargeLateFees(s, events);
   chargeWeeklyCosts(s);
@@ -31,6 +35,7 @@ export function advanceWeek(state: SimState): StepResult {
   s.week = W + 1;
   receiveInbound(s, supply, events);
   correctDisputedInvoices(s, events);
+  customerWeek(s, events);
   generateDemand(s, demand, events);
   refreshMatches(s);
 

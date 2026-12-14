@@ -1,0 +1,91 @@
+{
+  "id": "o2c-sales-order",
+  "title": "Taking a sales order",
+  "summary": "The sales order records what the customer wants and when, and the availability check decides what you can promise.",
+  "minutes": 4,
+  "screens": [
+    {
+      "title": "The sales order",
+      "body": "Order-to-cash starts when a customer asks for something. Metro Bike Share emails a purchase order for 20 city bikes, wanted in week 12. Sales enters it as a **sales order (SO)** in the ERP.\n\nThe sales order holds who is buying (the **sold-to party**), what, how many, at what price and the **requested delivery week**. Every document that follows (delivery, goods issue, invoice) points back to it.",
+      "callout": {
+        "kind": "real-world",
+        "text": "The customer's purchase order and your sales order are the same deal seen from two sides. Their PO number is usually copied onto your sales order so both companies can find it."
+      },
+      "diagram": {
+        "type": "docflow",
+        "steps": [
+          {
+            "kind": "salesOrder",
+            "status": "done",
+            "docId": "SO-2001",
+            "label": "Confirmed",
+            "detail": "Wanted by week 12"
+          },
+          {
+            "kind": "delivery",
+            "status": "pending",
+            "label": "Not yet"
+          },
+          {
+            "kind": "goodsIssue",
+            "status": "pending",
+            "label": "Not yet"
+          },
+          {
+            "kind": "claim",
+            "status": "pending",
+            "label": "Not yet"
+          },
+          {
+            "kind": "billing",
+            "status": "pending",
+            "label": "Not yet"
+          },
+          {
+            "kind": "customerPayment",
+            "status": "pending",
+            "label": "Not yet"
+          }
+        ],
+        "highlight": [
+          "salesOrder"
+        ],
+        "caption": "The sales order is the first document in the order-to-cash flow. Everything after it points back to it."
+      }
+    },
+    {
+      "title": "The availability check",
+      "body": "Before you promise a date, the system runs an **availability check**. It compares the order with stock that is free to promise: what is on hand, minus what other orders have already reserved.\n\n- If there is enough, the order is **confirmed in full** for the requested week.\n- If not, it is **confirmed in part**, and the rest waits for new stock.\n\nThe free quantity is often called **available to promise (ATP)**.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "Stock that is already picked for another customer's delivery is not available, even though it is still on the shelf."
+      }
+    },
+    {
+      "title": "Backorders",
+      "body": "When an order cannot ship in full by the requested week, the missing units become a **backorder**. A backorder is a promise you have not kept yet.\n\nYou then have choices: ship what you have now and the rest later (a **partial shipment**), hold the order until it can go complete, or give another customer's stock to this one. Each choice changes who gets their bikes on time, which is what the next lessons measure.",
+      "callout": {
+        "kind": "tip",
+        "text": "In the game, an order that stays unshipped for more than two weeks past its requested week is cancelled by the customer and counts as a lost order."
+      }
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "Sales order (SO)",
+      "definition": "The ERP record of a customer's order: who, what, how many, price and requested week."
+    },
+    {
+      "term": "Availability check",
+      "definition": "The test of whether free stock covers an order, run when the order is entered."
+    },
+    {
+      "term": "Available to promise (ATP)",
+      "definition": "Stock on hand minus what other orders have already reserved."
+    },
+    {
+      "term": "Backorder",
+      "definition": "Ordered units that could not ship by the requested week."
+    }
+  ]
+}

@@ -7,10 +7,18 @@ export type AppId =
   | 'po-list'
   | 'gr-post'
   | 'stock'
+  | 'stock-move'
   | 'inv-post'
   | 'inv-blocked'
   | 'pay-run'
-  | 'doc-flow';
+  | 'doc-flow'
+  | 'so-create'
+  | 'so-list'
+  | 'dlv-create'
+  | 'dlv-gi'
+  | 'claims'
+  | 'bill-create'
+  | 'ar';
 
 export type WbApp = {
   id: AppId;
@@ -82,6 +90,15 @@ export const APPS: WbApp[] = [
     count: (s) => s.inventory['WHL-SET']?.onHand ?? 0,
   },
   {
+    id: 'stock-move',
+    code: 'STOCK-MOVE',
+    sap: 'MIGO (transfer)',
+    title: 'Transfer Stock',
+    subtitle: 'In quality inspection',
+    group: 'Inventory',
+    count: (s) => Object.values(s.inventory).reduce((n, r) => n + (r.quality ?? 0), 0),
+  },
+  {
     id: 'inv-post',
     code: 'INV-POST',
     sap: 'MIRO',
@@ -114,13 +131,88 @@ export const APPS: WbApp[] = [
     code: 'DOC-FLOW',
     sap: 'Related documents',
     title: 'Document Flow',
-    subtitle: 'Trace a purchase',
+    subtitle: 'Trace an order',
     group: 'Accounts payable',
+  },
+  {
+    id: 'so-create',
+    code: 'SO-CREATE',
+    sap: 'VA01',
+    title: 'Create Sales Order',
+    subtitle: 'Take a customer order',
+    group: 'Sales',
+  },
+  {
+    id: 'so-list',
+    code: 'SO-LIST',
+    sap: 'VA05',
+    title: 'Sales Orders',
+    subtitle: 'Open orders',
+    group: 'Sales',
+    count: (s) => s.docs.salesOrders.filter((o) => o.status === 'open').length,
+  },
+  {
+    id: 'dlv-create',
+    code: 'DLV-CREATE',
+    sap: 'VL01N',
+    title: 'Create Outbound Delivery',
+    subtitle: 'Pick an order',
+    group: 'Shipping',
+  },
+  {
+    id: 'dlv-gi',
+    code: 'DLV-GI',
+    sap: 'VL02N',
+    title: 'Post Goods Issue',
+    subtitle: 'Picked, not shipped',
+    group: 'Shipping',
+    count: (s) => s.docs.deliveries.filter((d) => !d.goodsIssued).length,
+  },
+  {
+    id: 'claims',
+    code: 'CLAIMS',
+    sap: 'VA01 (credit request)',
+    title: 'Customer Claims',
+    subtitle: 'Over, short and damaged',
+    group: 'Shipping',
+    count: (s) => s.docs.claims.filter((c) => c.status === 'open').length,
+    alert: true,
+  },
+  {
+    id: 'bill-create',
+    code: 'BILL-CREATE',
+    sap: 'VF01',
+    title: 'Create Billing Document',
+    subtitle: 'Invoices and credit memos',
+    group: 'Billing',
+    count: (s) =>
+      s.docs.deliveries.filter((d) => d.goodsIssued && !s.docs.bills.some((b) => b.kind === 'invoice' && b.deliveryId === d.id)).length +
+      s.docs.claims.filter((c) => c.status === 'approved').length,
+  },
+  {
+    id: 'ar',
+    code: 'AR-ITEMS',
+    sap: 'FBL5N',
+    title: 'Customer Open Items',
+    subtitle: 'Waiting for payment',
+    group: 'Billing',
+    count: (s) => s.docs.bills.filter((b) => b.kind === 'invoice' && !b.cleared).length,
   },
 ];
 
 export function findApp(input: string): WbApp | undefined {
   const c = input.trim().toUpperCase().replace(/^\/N/, '');
   if (!c) return undefined;
-  return APPS.find((a) => a.code === c || a.sap.toUpperCase() === c);
+  return APPS.find((a) => a.code === c || a.sap.toUpperCase() === c) ?? SAP_ALIASES[c];
 }
+
+/** Other real SAP codes that lead to the same screens. */
+const SAP_ALIASES: Record<string, WbApp | undefined> = {
+  VL02: APPS.find((a) => a.id === 'dlv-gi'),
+  VF04: APPS.find((a) => a.id === 'bill-create'),
+  VA02: APPS.find((a) => a.id === 'so-list'),
+  VA03: APPS.find((a) => a.id === 'so-list'),
+  VLPOD: APPS.find((a) => a.id === 'claims'),
+  MB1B: APPS.find((a) => a.id === 'stock-move'),
+  MIGO_TR: APPS.find((a) => a.id === 'stock-move'),
+};

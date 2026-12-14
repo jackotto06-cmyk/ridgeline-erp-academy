@@ -3,10 +3,70 @@
   "title": "OS&D claims: over, short and damaged",
   "track": "order-to-cash",
   "order": 50,
-  "status": "coming-soon",
-  "minutes": 15,
-  "summary": "Spot a short or damaged shipment, raise a claim and issue a credit memo.",
+  "minutes": 20,
+  "summary": "Check customer claims against the proof of delivery, raise credit memo requests and issue credit memos for what the evidence supports.",
+  "outcomes": [
+    "Read a proof of delivery against a customer claim",
+    "Credit valid claims with a credit memo request and a credit memo",
+    "Reject a claim the evidence does not support",
+    "See the customer pay the invoice less the credit"
+  ],
   "sapEquivalents": [
-    "VA01"
+    "VA01 (credit memo request)",
+    "VF01",
+    "FBL5N"
+  ],
+  "steps": [
+    {
+      "type": "lesson",
+      "lessonId": "o2c-claims"
+    },
+    {
+      "type": "check",
+      "id": "osd-basics",
+      "questions": [
+        {
+          "q": "Campus Cycles claims 2 bikes were missing. The proof of delivery they signed shows every bike received in good condition. What do you do?",
+          "options": [
+            "Credit the 2 bikes right away",
+            "Reject the claim, or ask for evidence, because the POD does not support it",
+            "Ship 2 more bikes for free",
+            "Cancel the invoice"
+          ],
+          "answer": 1,
+          "why": "The signed POD is the evidence. A claim it does not support should not be credited without more proof."
+        },
+        {
+          "q": "A customer already paid an invoice when you approve a credit for 3 bikes. What happens to the money?",
+          "options": [
+            "Nothing, the credit is lost",
+            "You refund the credit",
+            "They pay 3 bikes more next time",
+            "The original invoice is cancelled"
+          ],
+          "answer": 1,
+          "why": "A credit memo on a paid invoice means you owe the customer the difference, so it is refunded. On an open invoice it simply reduces what they pay."
+        },
+        {
+          "q": "Which document reduces what a customer owes?",
+          "options": [
+            "A debit memo",
+            "A goods receipt",
+            "A credit memo",
+            "A delivery note"
+          ],
+          "answer": 2,
+          "why": "A credit memo is a negative invoice. It reduces the customer's balance and your revenue."
+        }
+      ]
+    },
+    {
+      "type": "activity",
+      "activityId": "o2c-damaged-delivery"
+    },
+    {
+      "type": "lab",
+      "labId": "osd-lab"
+    }
   ]
 }

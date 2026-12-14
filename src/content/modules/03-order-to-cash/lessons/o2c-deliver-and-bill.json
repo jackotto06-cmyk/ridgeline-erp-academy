@@ -1,0 +1,142 @@
+{
+  "id": "o2c-deliver-and-bill",
+  "title": "Delivering and billing",
+  "summary": "The outbound delivery, goods issue, proof of delivery, billing document and customer payment.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "Delivery and picking",
+      "body": "When an order is due, shipping creates an **outbound delivery** from the sales order. The delivery tells the warehouse what to pick and pack.\n\nPicking sets the units aside for this customer. They are still in your stock, but no other order can use them.",
+      "diagram": {
+        "type": "docflow",
+        "steps": [
+          {
+            "kind": "salesOrder",
+            "status": "done",
+            "docId": "SO-2001",
+            "label": "Confirmed",
+            "detail": "Wanted by week 12"
+          },
+          {
+            "kind": "delivery",
+            "status": "done",
+            "docId": "DLV-3001",
+            "label": "Picked",
+            "detail": "Week 12"
+          },
+          {
+            "kind": "goodsIssue",
+            "status": "waiting",
+            "label": "Waiting",
+            "detail": "Post goods issue to ship"
+          },
+          {
+            "kind": "claim",
+            "status": "pending",
+            "label": "Not yet"
+          },
+          {
+            "kind": "billing",
+            "status": "pending",
+            "label": "Not yet"
+          },
+          {
+            "kind": "customerPayment",
+            "status": "pending",
+            "label": "Not yet"
+          }
+        ],
+        "highlight": [
+          "delivery",
+          "goodsIssue"
+        ],
+        "caption": "Picked bikes are reserved for Metro, but they have not left yet."
+      }
+    },
+    {
+      "title": "Goods issue and proof of delivery",
+      "body": "When the truck leaves, shipping posts the **goods issue (GI)**. This is the outbound twin of the goods receipt:\n\n- Stock goes **down** by the units shipped.\n- The **cost of goods sold** is booked: what those bikes cost you to make.\n\nWhen the bikes arrive, the customer signs a **proof of delivery (POD)** saying how many arrived and in what condition. Keep it: it is your evidence if anything is disputed later.",
+      "callout": {
+        "kind": "real-world",
+        "text": "Many companies count a shipment as on time only when the POD date is on or before the date the customer asked for, not when it left the dock."
+      }
+    },
+    {
+      "title": "Billing and getting paid",
+      "body": "Once goods issue is posted, billing creates the **customer invoice** (in the ERP, a **billing document**) from the delivery: units shipped times the price on the sales order. It opens an item in **accounts receivable** that the customer owes you.\n\nThe customer pays on the due date set by your payment terms. Until then, the money is revenue on paper but not cash in the bank. When the payment arrives it **clears** the open item, and the flow is complete.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "Bill only what shipped. Billing a full order when part of it is still on backorder is one of the fastest ways to start a customer dispute."
+      },
+      "diagram": {
+        "type": "docflow",
+        "steps": [
+          {
+            "kind": "salesOrder",
+            "status": "done",
+            "docId": "SO-2001",
+            "label": "Confirmed"
+          },
+          {
+            "kind": "delivery",
+            "status": "done",
+            "docId": "DLV-3001",
+            "label": "Picked"
+          },
+          {
+            "kind": "goodsIssue",
+            "status": "done",
+            "docId": "DLV-3001",
+            "label": "Shipped on time",
+            "detail": "Week 12"
+          },
+          {
+            "kind": "claim",
+            "status": "done",
+            "label": "Signed in full",
+            "detail": "Proof of delivery, week 13"
+          },
+          {
+            "kind": "billing",
+            "status": "done",
+            "docId": "BIL-6001",
+            "label": "Billed",
+            "detail": "$10,800, due week 14"
+          },
+          {
+            "kind": "customerPayment",
+            "status": "waiting",
+            "label": "Due week 14"
+          }
+        ],
+        "highlight": [
+          "billing",
+          "customerPayment"
+        ],
+        "caption": "A clean order-to-cash flow: every document points back to the sales order."
+      }
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "Outbound delivery",
+      "definition": "The document that tells the warehouse what to pick, pack and ship for a sales order."
+    },
+    {
+      "term": "Goods issue (GI)",
+      "definition": "The posting that takes shipped units out of stock and books their cost."
+    },
+    {
+      "term": "Proof of delivery (POD)",
+      "definition": "The customer's signed record of what arrived and in what condition."
+    },
+    {
+      "term": "Billing document",
+      "definition": "The customer invoice, created from what was shipped."
+    },
+    {
+      "term": "Accounts receivable",
+      "definition": "Money customers owe you for invoices not yet paid."
+    }
+  ]
+}

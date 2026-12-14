@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { buildDocFlow, receivedGoodQty, threeWayMatch, type FlowStatus, type SimState, type VendorInvoice } from '../../engine';
+import { buildDocFlow, buildSalesFlow, customerName, receivedGoodQty, threeWayMatch, type FlowStatus, type SimState, type VendorInvoice } from '../../engine';
 import { docNo, parseDocNo } from '../../courses/docNo';
 import { cap, money, parseAmount, useWb } from './context';
 import { AppHeader, Bar, Btn, Card, Field, Pill } from './parts';
@@ -346,6 +346,12 @@ const FLOW_NAME: Record<string, string> = {
   receipt: 'Material document',
   invoice: 'Supplier invoice',
   payment: 'Payment',
+  salesOrder: 'Sales order',
+  delivery: 'Outbound delivery',
+  goodsIssue: 'Goods issue',
+  claim: 'Proof of delivery / claim',
+  billing: 'Billing document',
+  customerPayment: 'Incoming payment',
 };
 const FLOW_ICON: Record<FlowStatus, { cls: string; icon: string; tone?: 'ok' | 'err' | 'warn' }> = {
   done: { cls: '', icon: '✓', tone: 'ok' },
@@ -361,24 +367,26 @@ const FLOW_ICON: Record<FlowStatus, { cls: string; icon: string; tone?: 'ok' | '
 export function DocFlowApp() {
   const { state, say, param, open } = useWb();
   const [ref, setRef] = useState(param ? docNo(param) : '');
-  const [poId, setPoId] = useState<string | null>(param ?? null);
-  const flow = poId ? buildDocFlow(state, poId) : undefined;
+  const [docId, setDocId] = useState<string | null>(param ?? null);
+  // A sales document leads to its sales order; a purchasing document to its purchase order.
+  const soId = docId ? salesOrderFor(state, docId) : undefined;
+  const sales = soId ? buildSalesFlow(state, soId) : undefined;
+  const poFlow = !sales && docId ? buildDocFlow(state, purchaseOrderFor(state, docId) ?? docId) : undefined;
+  const flow = sales
+    ? { title: `Sales order ${docNo(sales.soId)}`, partyLabel: 'Customer', party: sales.customerName, summary: sales.summary, finished: sales.finished, steps: sales.steps }
+    : poFlow
+      ? { title: `PO ${docNo(poFlow.poId)}`, partyLabel: 'Supplier', party: poFlow.vendorName, summary: poFlow.summary, finished: poFlow.finished, steps: poFlow.steps }
+      : undefined;
 
   const execute = () => {
     const id = parseDocNo(ref);
-    // Any document in the chain leads to its purchase order.
-    const po =
-      state.docs.pos.find((p) => p.id === id) ??
-      state.docs.pos.find((p) => p.id === state.docs.invoices.find((i) => i.id === id)?.poId) ??
-      state.docs.pos.find((p) => p.id === state.docs.receipts.find((r) => r.id === id)?.poId) ??
-      state.docs.pos.find((p) => p.prId === id);
-    if (!po) return say(`Document ${ref.trim() || '(blank)'} does not exist`, 'err');
-    setPoId(po.id);
+    if (!id || (!salesOrderFor(state, id) && !purchaseOrderFor(state, id))) return say(`Document ${ref.trim() || '(blank)'} does not exist`, 'err');
+    setDocId(id);
   };
 
   return (
     <>
-      <AppHeader app="doc-flow" title={flow ? `Document Flow: PO ${docNo(flow.poId)}` : undefined} />
+      <AppHeader app="doc-flow" title={flow ? `Document Flow: ${flow.title}` : undefined} />
       <div className="wb-body">
         <Card>
           <div className="wb-form">
@@ -387,8 +395,14 @@ export function DocFlowApp() {
               required
               value={ref}
               onChange={setRef}
-              placeholder="PO, invoice or material document"
-              help={{ title: 'Purchase orders', items: () => [...state.docs.pos].reverse().map((p) => ({ key: docNo(p.id), label: vendorName(state, p.vendorId) })) }}
+              placeholder="Order, delivery, invoice or billing document"
+              help={{
+                title: 'Orders',
+                items: () => [
+                  ...[...state.docs.salesOrders].reverse().map((o) => ({ key: docNo(o.id), label: `Sales order · ${customerName(state, o.customerId)}` })),
+                  ...[...state.docs.pos].reverse().map((p) => ({ key: docNo(p.id), label: `Purchase order · ${vendorName(state, p.vendorId)}` })),
+                ],
+              }}
             />
           </div>
           <div style={{ marginTop: 12 }}>
@@ -399,7 +413,7 @@ export function DocFlowApp() {
           <>
             <Card>
               <div className="wb-obj">
-                <div>Supplier<b>{flow.vendorName}</b></div>
+                <div>{flow.partyLabel}<b>{flow.party}</b></div>
                 <div>Items<b>{flow.summary}</b></div>
                 <div>Status<b>{flow.finished ? <Pill tone="ok">Complete</Pill> : <Pill tone="warn">In process</Pill>}</b></div>
               </div>
@@ -425,12 +439,33 @@ export function DocFlowApp() {
             </Card>
           </>
         )}
-        {!flow && !state.docs.pos.length && (
+        {!flow && !state.docs.pos.length && !state.docs.salesOrders.length && (
           <p className="wb-empty">
             No purchase orders yet. <button type="button" className="wb-link" onClick={() => open('po-create')}>Create one</button>
           </p>
         )}
       </div>
     </>
+  );
+}
+
+/** The purchase order behind any purchasing document. */
+function purchaseOrderFor(state: SimState, id: string): string | undefined {
+  return (
+    state.docs.pos.find((p) => p.id === id)?.id ??
+    state.docs.invoices.find((i) => i.id === id)?.poId ??
+    state.docs.receipts.find((r) => r.id === id)?.poId ??
+    state.docs.shipments.find((x) => x.id === id)?.poId ??
+    state.docs.pos.find((p) => p.prId === id)?.id
+  );
+}
+
+/** The sales order behind any sales document. */
+function salesOrderFor(state: SimState, id: string): string | undefined {
+  return (
+    state.docs.salesOrders.find((o) => o.id === id)?.id ??
+    state.docs.deliveries.find((d) => d.id === id)?.soId ??
+    state.docs.bills.find((b) => b.id === id)?.soId ??
+    state.docs.claims.find((c) => c.id === id)?.soId
   );
 }

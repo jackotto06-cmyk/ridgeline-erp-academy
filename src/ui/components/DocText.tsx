@@ -3,7 +3,7 @@
 
 import type { ReactNode } from 'react';
 
-const DOC_ID = /\b(?:PR|PO|SHP|GR|INV|SO)-\d+\b/g;
+const DOC_ID = /\b(?:PR|PO|SHP|GR|INV|SO|DLV|BIL|CLM|MVT)-\d+\b/g;
 
 export function Doc({ children }: { children: ReactNode }) {
   return <span className="font-mono text-[0.92em]">{children}</span>;

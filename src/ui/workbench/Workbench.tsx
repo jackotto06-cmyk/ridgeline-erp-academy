@@ -4,26 +4,35 @@ import { docNo } from '../../courses/docNo';
 import { APPS, findApp, type AppId } from './apps';
 import { WbContext, useWb, type Msg, type MsgKind, type WbApi } from './context';
 import { PoCreate, PoList, PrCreate, PrRelease } from './purchasing';
-import { GrPost, Stock } from './inventory';
+import { GrPost, Stock, StockMove } from './inventory';
+import { ArList, BillCreate, Claims, DlvCreate, DlvGi, SoCreate, SoList } from './sales';
 import { DocFlowApp, InvBlocked, InvPost, PayRun } from './payables';
 import './workbench.css';
 
-const SCREENS: Record<AppId, () => React.JSX.Element> = {
+export const SCREENS: Record<AppId, () => React.JSX.Element> = {
   'pr-create': PrCreate,
   'pr-release': PrRelease,
   'po-create': PoCreate,
   'po-list': PoList,
   'gr-post': GrPost,
   stock: Stock,
+  'stock-move': StockMove,
   'inv-post': InvPost,
   'inv-blocked': InvBlocked,
   'pay-run': PayRun,
   'doc-flow': DocFlowApp,
+  'so-create': SoCreate,
+  'so-list': SoList,
+  'dlv-create': DlvCreate,
+  'dlv-gi': DlvGi,
+  claims: Claims,
+  'bill-create': BillCreate,
+  ar: ArList,
 };
 
 /** Engine messages use short ids (PO-4501); show them as document numbers. */
 export const withDocNos = (text: string) =>
-  text.replace(/\b(?:PR|PO|SHP|GR|INV)-\d+\b/g, (id) => (id.startsWith('PO-') ? `PO ${docNo(id)}` : docNo(id))).replace(/\bPO PO /g, 'PO ');
+  text.replace(/\b(?:PR|PO|SHP|GR|INV|SO|DLV|BIL|CLM|MVT)-\d+\b/g, (id) => (id.startsWith('PO-') ? `PO ${docNo(id)}` : docNo(id))).replace(/\bPO PO /g, 'PO ');
 
 type Props = {
   state: SimState;
@@ -103,7 +112,7 @@ export function Workbench({ state, onChange, onOpenApp }: Props) {
           </form>
           <div className="wb-week">
             <span>Week {state.week}</span>
-            <button type="button" onClick={nextWeek} title="Let a week pass: deliveries arrive, suppliers send invoices">Next week</button>
+            <button type="button" onClick={nextWeek} title="Let a week pass: deliveries arrive, suppliers send invoices, customers sign for orders and pay">Next week</button>
           </div>
         </header>
         <main className="wb-main">

@@ -31,3 +31,18 @@ export function nextItemAfter(module: ModuleDef | undefined, id: string): Sequen
   const i = module.sequence.findIndex((s) => s.id === id);
   return i >= 0 && i < module.sequence.length - 1 ? module.sequence[i + 1] : null;
 }
+
+/**
+ * The module to continue: the first released module with steps left, or the last
+ * released module once all are finished.
+ */
+export function useCurrentModule(all: ModuleDef[]): ModuleDef {
+  const completedLessons = useProgress((s) => s.completedLessons);
+  const activities = useProgress((s) => s.activities);
+  const open = all.filter((m) => m.status === 'available' && m.sequence.length);
+  return (
+    open.find((m) => m.sequence.some((item) => !isItemDone(item, completedLessons, activities))) ??
+    open[open.length - 1] ??
+    all[0]
+  );
+}

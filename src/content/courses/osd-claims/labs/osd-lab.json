@@ -1,0 +1,97 @@
+{
+  "id": "osd-lab",
+  "title": "Settle three customer claims",
+  "scenarioId": "osd-lab",
+  "briefing": "Three customers have sent claims about recent deliveries. Metro and Northside have not paid yet; their invoices are due this week, so they will pay when the week closes. Check each claim against the proof of delivery the customer signed, credit what the evidence supports, and reject what it does not.",
+  "tasks": [
+    {
+      "id": "metro",
+      "text": "Settle Metro Bike Share's shortage claim",
+      "hint": "Customer Claims (CLAIMS). Compare the claim with the proof of delivery, then create a credit memo request for what it supports.",
+      "done": {
+        "kind": "claim",
+        "customerId": "C-METRO",
+        "status": [
+          "approved",
+          "credited"
+        ]
+      }
+    },
+    {
+      "id": "metro-credit",
+      "text": "Issue Metro's credit memo",
+      "hint": "Create Billing Document (BILL-CREATE, SAP: VF01), under Credit memo requests.",
+      "done": {
+        "kind": "billing",
+        "customerId": "C-METRO",
+        "billKind": "credit_memo"
+      }
+    },
+    {
+      "id": "north",
+      "text": "Settle Northside Outfitters' damage claim for what the POD supports",
+      "hint": "Enter the credit quantity the POD backs up, not the quantity claimed.",
+      "done": {
+        "kind": "claim",
+        "customerId": "C-NORTH",
+        "status": [
+          "approved",
+          "credited"
+        ]
+      }
+    },
+    {
+      "id": "north-credit",
+      "text": "Issue Northside's credit memo",
+      "hint": "Create Billing Document (BILL-CREATE, SAP: VF01).",
+      "done": {
+        "kind": "billing",
+        "customerId": "C-NORTH",
+        "billKind": "credit_memo"
+      }
+    },
+    {
+      "id": "campus",
+      "text": "Decide Campus Cycles' claim",
+      "hint": "Look closely at what Campus signed for when the bikes arrived.",
+      "done": {
+        "kind": "claim",
+        "customerId": "C-CAMPUS",
+        "status": [
+          "approved",
+          "rejected",
+          "credited"
+        ]
+      }
+    },
+    {
+      "id": "paid",
+      "text": "Let the week close and see Metro pay its invoice less the credit",
+      "hint": "Use Next week, then check Customer Open Items (AR-ITEMS, SAP: FBL5N).",
+      "done": {
+        "kind": "billing",
+        "customerId": "C-METRO",
+        "billKind": "invoice",
+        "cleared": true
+      }
+    }
+  ],
+  "penalties": [
+    {
+      "audit": "creditsWithoutProof",
+      "points": 10,
+      "text": "Credited a bike the proof of delivery does not support (per bike)"
+    },
+    {
+      "audit": "validClaimsRejected",
+      "points": 30,
+      "text": "Rejected a claim the proof of delivery supports"
+    }
+  ],
+  "passAt": 70,
+  "debrief": {
+    "text": "Each claim was settled on the evidence: Metro's POD showed 3 short, Northside's showed 2 damaged (not 4), and Campus signed for all 10. Credits on open invoices came off the payment; a credit on a paid invoice would have been refunded.",
+    "lessonId": "o2c-claims",
+    "screen": 1
+  }
+}

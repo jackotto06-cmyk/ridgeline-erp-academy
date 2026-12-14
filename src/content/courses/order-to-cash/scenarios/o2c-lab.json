@@ -1,0 +1,30 @@
+{
+  "id": "o2c-lab",
+  "title": "Metro orders 20 bikes",
+  "seed": 21,
+  "startWeek": 11,
+  "cash": 20000,
+  "config": {
+    "demand": [],
+    "weeklyOverhead": 0,
+    "holdingRatePerWeek": 0,
+    "finishedGoodsTarget": 0,
+    "assemblyCapacity": 0,
+    "manualOrderToCash": true,
+    "customerPaymentWeeks": 1
+  },
+  "inventory": {
+    "BIKE-CITY": 32,
+    "FRM-CITY": 10,
+    "WHL-SET": 10,
+    "DRV-KIT": 10
+  },
+  "openSalesOrders": [
+    {
+      "customerId": "C-NORTH",
+      "materialId": "BIKE-CITY",
+      "qty": 12,
+      "requestedInWeeks": 1
+    }
+  ]
+}

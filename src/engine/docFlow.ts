@@ -5,9 +5,26 @@
 import type { SimState } from './types';
 import { getVendor } from './state';
 
-export type FlowStepKind = 'requisition' | 'po' | 'shipment' | 'receipt' | 'invoice' | 'payment';
+export type FlowStepKind =
+  | 'requisition'
+  | 'po'
+  | 'shipment'
+  | 'receipt'
+  | 'invoice'
+  | 'payment'
+  // Order-to-cash (see salesFlow.ts)
+  | 'salesOrder'
+  | 'delivery'
+  | 'goodsIssue'
+  | 'claim'
+  | 'billing'
+  | 'customerPayment';
 
+/** Procure-to-pay steps, in order. */
 export const FLOW_STEPS: readonly FlowStepKind[] = ['requisition', 'po', 'shipment', 'receipt', 'invoice', 'payment'];
+/** Order-to-cash steps, in order. */
+export const SALES_FLOW_STEPS: readonly FlowStepKind[] = ['salesOrder', 'delivery', 'goodsIssue', 'claim', 'billing', 'customerPayment'];
+export const ALL_FLOW_STEPS: readonly FlowStepKind[] = [...FLOW_STEPS, ...SALES_FLOW_STEPS];
 
 /**
  * - done: finished cleanly

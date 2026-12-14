@@ -1,9 +1,9 @@
 import { Link } from 'react-router-dom';
-import { company, courses, getModule, lessons, activities } from '../../content/loader';
+import { company, courses, lessons, activities, modules } from '../../content/loader';
 import type { Course } from '../../content/schema';
 import { useCourseProgress } from '../../courses/progress';
 import { StatusIcon } from '../components/DocFlow';
-import { itemPath, useModuleProgress } from '../../progress/unlocks';
+import { itemPath, useCurrentModule, useModuleProgress } from '../../progress/unlocks';
 import { useProgress } from '../../progress/progressStore';
 import { ButtonLink, Card, KpiTile, ProgressBar } from '../components/ui';
 import { pct } from '../components/format';
@@ -16,8 +16,8 @@ const LOOP = [
 ];
 
 export function HomeScreen() {
-  const p2p = getModule('procure-to-pay')!;
-  const { doneCount, total, next } = useModuleProgress(p2p);
+  const current = useCurrentModule(modules);
+  const { doneCount, total, next } = useModuleProgress(current);
   const lastRun = useProgress((s) => s.runs[0]);
   const nextTitle = next ? (next.kind === 'lesson' ? lessons.get(next.id)?.title : activities.get(next.id)?.title) : null;
 
@@ -74,9 +74,9 @@ export function HomeScreen() {
 
       <section className="grid gap-4 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
         <Card>
-          <h2 className="text-xl font-medium">Module 2: Procure-to-pay</h2>
+          <h2 className="text-xl font-medium">Module {current.number}: {current.title}</h2>
           <p className="mt-1 text-muted">{doneCount} of {total} steps done</p>
-          <div className="mt-3"><ProgressBar value={doneCount / total} label="Module 2 progress" /></div>
+          <div className="mt-3"><ProgressBar value={doneCount / total} label={`Module ${current.number} progress`} /></div>
         </Card>
         <Card>
           <h2 className="text-xl font-medium">Your last business round</h2>

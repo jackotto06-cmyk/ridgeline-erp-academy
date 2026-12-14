@@ -3,9 +3,41 @@
 // state with an `error`.
 
 import type { Action } from './actions';
-import type { SimEvent, SimState, StepResult } from './types';
-import { clone, getMaterial, getVendor, lineTotal, nextId, round2 } from './state';
+import type { SimEvent, SimState, StepResult, StockType } from './types';
+import { clone, getMaterial, getVendor, lineTotal, nextId, round2, upgradeState } from './state';
 import { matchInvoice, refreshMatches } from './processes/procureToPay';
+import { available, customerName, orderQty, provableQty, recordShipment, undeliveredQty } from './processes/orderToCash';
+
+const STOCK_NAME: Record<StockType, string> = { unrestricted: 'unrestricted', quality: 'quality inspection', blocked: 'blocked' };
+
+/** Movement type for a transfer between stock types (common ERP numbering). */
+export function movementType(from: StockType, to?: StockType): string {
+  if (!to) return from === 'quality' ? '553' : from === 'blocked' ? '555' : '551';
+  const key = `${from}>${to}`;
+  const map: Record<string, string> = {
+    'quality>unrestricted': '321',
+    'unrestricted>quality': '322',
+    'quality>blocked': '350',
+    'blocked>quality': '349',
+    'blocked>unrestricted': '343',
+    'unrestricted>blocked': '344',
+  };
+  return map[key] ?? '311';
+}
+
+/** Units in one stock type. Unrestricted excludes units already picked for deliveries. */
+function stockOf(state: SimState, materialId: string, type: StockType): number {
+  const r = state.inventory[materialId];
+  if (!r) return 0;
+  return type === 'unrestricted' ? r.onHand - r.reserved : type === 'quality' ? r.quality ?? 0 : r.blocked ?? 0;
+}
+
+function addStock(state: SimState, materialId: string, type: StockType, qty: number): void {
+  const r = state.inventory[materialId];
+  if (type === 'unrestricted') r.onHand += qty;
+  else if (type === 'quality') r.quality = (r.quality ?? 0) + qty;
+  else r.blocked = (r.blocked ?? 0) + qty;
+}
 
 class Refused extends Error {}
 
@@ -14,7 +46,7 @@ function refuse(message: string): never {
 }
 
 export function applyAction(state: SimState, action: Action): StepResult {
-  const draft = clone(state);
+  const draft = upgradeState(clone(state));
   const events: SimEvent[] = [];
   const say = (kind: SimEvent['kind'], text: string, ref?: string) =>
     events.push({ week: draft.week, kind, text, ref });
@@ -116,7 +148,7 @@ export function applyAction(state: SimState, action: Action): StepResult {
       case 'postGoodsReceipt': {
         const shp = draft.docs.shipments.find((s) => s.id === action.shipmentId) ?? refuse('Shipment not found.');
         if (shp.received) refuse(`${shp.id} has already been received.`);
-        postReceipt(draft, shp.id, events);
+        postReceipt(draft, shp.id, events, action.stockType);
         break;
       }
 
@@ -187,6 +219,228 @@ export function applyAction(state: SimState, action: Action): StepResult {
         break;
       }
 
+
+      // ---------- Inventory: stock types ----------
+      case 'transferStock': {
+        getMaterial(draft, action.materialId);
+        const qty = Math.floor(action.qty);
+        if (qty <= 0) refuse('Enter a quantity above zero.');
+        if (action.from === action.to) refuse('Choose two different stock types.');
+        const have = stockOf(draft, action.materialId, action.from);
+        if (have < qty) refuse(`Only ${have} in ${STOCK_NAME[action.from]} stock. You cannot move ${qty}.`);
+        addStock(draft, action.materialId, action.from, -qty);
+        addStock(draft, action.materialId, action.to, qty);
+        const id = nextId(draft, 'mvt');
+        const mt = movementType(action.from, action.to);
+        draft.docs.movements.push({ id, week: draft.week, materialId: action.materialId, qty, movementType: mt, from: action.from, to: action.to });
+        say('info', `${id} (movement ${mt}): moved ${qty} ${getMaterial(draft, action.materialId).name.toLowerCase()}s from ${STOCK_NAME[action.from]} to ${STOCK_NAME[action.to]} stock.`, id);
+        break;
+      }
+
+      case 'scrapStock': {
+        const material = getMaterial(draft, action.materialId);
+        const qty = Math.floor(action.qty);
+        if (qty <= 0) refuse('Enter a quantity above zero.');
+        const have = stockOf(draft, action.materialId, action.from);
+        if (have < qty) refuse(`Only ${have} in ${STOCK_NAME[action.from]} stock. You cannot scrap ${qty}.`);
+        addStock(draft, action.materialId, action.from, -qty);
+        const id = nextId(draft, 'mvt');
+        const mt = movementType(action.from);
+        draft.docs.movements.push({ id, week: draft.week, materialId: action.materialId, qty, movementType: mt, from: action.from });
+        const value = round2(qty * material.standardCost);
+        // A write-off: no cash moves, but the stock's value becomes a cost.
+        draft.finance.ledger.push({ week: draft.week, category: 'scrap', amount: -value, memo: `Scrapped ${qty} ${material.name.toLowerCase()}s`, ref: id });
+        say('warning', `${id} (movement ${mt}): scrapped ${qty} ${material.name.toLowerCase()}s. $${value.toFixed(0)} of stock written off.`, id);
+        break;
+      }
+
+      // ---------- Order-to-cash ----------
+      case 'setOrderPolicy': {
+        if (action.partialShipments !== undefined) draft.config.partialShipments = action.partialShipments;
+        if (action.priorityCustomerId !== undefined) {
+          if (action.priorityCustomerId && !draft.master.customers.some((c) => c.id === action.priorityCustomerId)) refuse('Customer not found.');
+          draft.config.priorityCustomerId = action.priorityCustomerId ?? undefined;
+        }
+        const parts = [
+          draft.config.partialShipments ? 'ship what is available when an order cannot ship in full' : 'ship complete orders only',
+          draft.config.priorityCustomerId ? `${customerName(draft, draft.config.priorityCustomerId)} first` : 'oldest orders first',
+        ];
+        say('info', `Order policy: ${parts.join(', ')}.`);
+        break;
+      }
+
+      case 'createSalesOrder': {
+        const customer = draft.master.customers.find((c) => c.id === action.customerId) ?? refuse('Customer not found.');
+        const lines = action.lines.filter((l) => l.qty > 0);
+        if (!lines.length) refuse('A sales order needs at least one line with a quantity above zero.');
+        for (const l of lines) {
+          const m = getMaterial(draft, l.materialId);
+          if (m.type !== 'finished') refuse(`${m.name} is a component. Customers can only order finished goods.`);
+        }
+        const requestedWeek = action.requestedWeek ?? draft.week + draft.config.customerLeadWeeks;
+        if (requestedWeek < draft.week) refuse('The requested delivery week is in the past.');
+        const id = nextId(draft, 'so');
+        const soLines = lines.map((l) => ({ materialId: l.materialId, qty: Math.floor(l.qty), unitPrice: getMaterial(draft, l.materialId).salesPrice ?? 0 }));
+        const confirmed = Math.min(...soLines.map((l) => Math.max(0, Math.min(l.qty, available(draft, l.materialId)))));
+        draft.docs.salesOrders.push({ id, customerId: customer.id, week: draft.week, requestedWeek, lines: soLines, status: 'open', confirmedQty: confirmed });
+        const total = soLines.reduce((s, l) => s + l.qty, 0);
+        say(
+          confirmed >= total ? 'good' : 'warning',
+          confirmed >= total
+            ? `Sales order ${id} saved for ${customer.name}: ${total} units confirmed for week ${requestedWeek}.`
+            : `Sales order ${id} saved for ${customer.name}, but only ${confirmed} of ${total} units are available. The rest needs new stock before week ${requestedWeek}.`,
+          id,
+        );
+        break;
+      }
+
+      case 'createDelivery': {
+        const so = draft.docs.salesOrders.find((o) => o.id === action.salesOrderId) ?? refuse('Sales order not found.');
+        if (so.status !== 'open') refuse(`${so.id} is ${so.status === 'shipped' ? 'already fully shipped' : 'cancelled'}.`);
+        if (so.lines.length !== 1) refuse('Deliveries handle one item per order in this system.');
+        const line = so.lines[0];
+        const remaining = undeliveredQty(draft, so);
+        if (!remaining) refuse(`Every unit of ${so.id} is already on a delivery.`);
+        const qty = Math.floor(action.qty ?? remaining);
+        if (qty <= 0) refuse('Enter a delivery quantity above zero.');
+        if (qty > remaining) refuse(`Only ${remaining} units of ${so.id} still need a delivery.`);
+        const free = available(draft, line.materialId);
+        if (free < qty) refuse(`Only ${free} ${getMaterial(draft, line.materialId).name.toLowerCase()}s are available to pick. Deliver fewer, or wait for stock.`);
+        draft.inventory[line.materialId].reserved += qty;
+        const id = nextId(draft, 'dlv');
+        draft.docs.deliveries.push({ id, soId: so.id, customerId: so.customerId, week: draft.week, lines: [{ materialId: line.materialId, qty }], goodsIssued: false });
+        say(
+          qty < remaining ? 'warning' : 'info',
+          qty < remaining
+            ? `Delivery ${id} created for ${qty} of the ${orderQty(so)} units on ${so.id} (a partial delivery). Stock is picked and waiting for goods issue.`
+            : `Delivery ${id} created for ${so.id}. ${qty} units are picked and waiting for goods issue.`,
+          id,
+        );
+        break;
+      }
+
+      case 'postGoodsIssue': {
+        const dlv = draft.docs.deliveries.find((d) => d.id === action.deliveryId) ?? refuse('Delivery not found.');
+        if (dlv.goodsIssued) refuse(`Goods issue for ${dlv.id} is already posted.`);
+        const so = draft.docs.salesOrders.find((o) => o.id === dlv.soId) ?? refuse('Sales order not found.');
+        let qty = 0;
+        for (const l of dlv.lines) {
+          const rec = draft.inventory[l.materialId];
+          rec.onHand -= l.qty;
+          rec.reserved = Math.max(0, rec.reserved - l.qty);
+          qty += l.qty;
+        }
+        dlv.goodsIssued = true;
+        dlv.giWeek = draft.week;
+        recordShipment(so, draft.week, qty);
+        const late = draft.week > so.requestedWeek;
+        say(
+          late ? 'warning' : 'good',
+          `Goods issue posted for ${dlv.id}: ${qty} units left the warehouse for ${customerName(draft, so.customerId)}${late ? `, ${draft.week - so.requestedWeek} week(s) after the requested week` : ''}.`,
+          dlv.id,
+        );
+        break;
+      }
+
+      case 'createBilling': {
+        const dlv = draft.docs.deliveries.find((d) => d.id === action.deliveryId) ?? refuse('Delivery not found.');
+        if (!dlv.goodsIssued) refuse(`Post goods issue for ${dlv.id} first. You bill what has shipped.`);
+        if (draft.docs.bills.some((b) => b.kind === 'invoice' && b.deliveryId === dlv.id)) refuse(`${dlv.id} is already billed.`);
+        const so = draft.docs.salesOrders.find((o) => o.id === dlv.soId) ?? refuse('Sales order not found.');
+        const lines = dlv.lines.map((l) => ({ materialId: l.materialId, qty: l.qty, unitPrice: so.lines.find((x) => x.materialId === l.materialId)?.unitPrice ?? 0 }));
+        const id = nextId(draft, 'bil');
+        const total = lineTotal(lines);
+        draft.docs.bills.push({
+          id,
+          kind: 'invoice',
+          soId: so.id,
+          deliveryId: dlv.id,
+          customerId: so.customerId,
+          week: draft.week,
+          dueWeek: draft.week + draft.config.customerPaymentWeeks,
+          lines,
+          total,
+          cleared: false,
+        });
+        say('good', `Billing document ${id} created: $${total.toFixed(0)} owed by ${customerName(draft, so.customerId)}, due week ${draft.week + draft.config.customerPaymentWeeks}.`, id);
+        break;
+      }
+
+      case 'approveClaim': {
+        const claim = draft.docs.claims.find((c) => c.id === action.claimId) ?? refuse('Claim not found.');
+        if (claim.status !== 'open') refuse(`${claim.id} is already ${claim.status}.`);
+        const qty = Math.floor(action.qty);
+        if (qty <= 0) refuse('Enter how many units to credit.');
+        if (qty > claim.claimedQty) refuse(`The customer claimed ${claim.claimedQty} units. You cannot credit more than that.`);
+        if (claim.reason === 'over') refuse('An over-delivery is not credited: the customer either returns the extra units or is billed for them.');
+        const proof = provableQty(draft, claim);
+        if (qty > proof) draft.audit.creditsWithoutProof += qty - proof;
+        claim.status = 'approved';
+        claim.approvedQty = qty;
+        say(
+          qty > proof ? 'warning' : 'info',
+          qty > proof
+            ? `Credit memo request created for ${qty} units on ${claim.id}, but the proof of delivery only supports ${proof}.`
+            : `Credit memo request created for ${qty} units on ${claim.id}. Bill it to issue the credit memo.`,
+          claim.id,
+        );
+        break;
+      }
+
+      case 'rejectClaim': {
+        const claim = draft.docs.claims.find((c) => c.id === action.claimId) ?? refuse('Claim not found.');
+        if (claim.status !== 'open') refuse(`${claim.id} is already ${claim.status}.`);
+        claim.status = 'rejected';
+        const proof = provableQty(draft, claim);
+        if (proof > 0 && claim.reason !== 'over') draft.audit.validClaimsRejected += 1;
+        say(proof > 0 && claim.reason !== 'over' ? 'bad' : 'info', proof > 0 && claim.reason !== 'over'
+          ? `${claim.id} rejected, although the proof of delivery shows ${proof} unit(s) ${claim.reason}. ${customerName(draft, claim.customerId)} will not be happy.`
+          : `${claim.id} rejected. The proof of delivery does not support it.`, claim.id);
+        break;
+      }
+
+      case 'createCreditMemo': {
+        const claim = draft.docs.claims.find((c) => c.id === action.claimId) ?? refuse('Claim not found.');
+        if (claim.status === 'credited') refuse(`${claim.id} already has a credit memo.`);
+        if (claim.status !== 'approved') refuse(`${claim.id} is ${claim.status}. Approve the claim (create the credit memo request) first.`);
+        const so = draft.docs.salesOrders.find((o) => o.id === claim.soId) ?? refuse('Sales order not found.');
+        const unitPrice = so.lines.find((l) => l.materialId === claim.materialId)?.unitPrice ?? 0;
+        const lines = [{ materialId: claim.materialId, qty: claim.approvedQty ?? 0, unitPrice }];
+        const total = lineTotal(lines);
+        const id = nextId(draft, 'bil');
+        const invoice = draft.docs.bills.find((b) => b.kind === 'invoice' && b.soId === so.id);
+        // If the customer has already paid, the credit is refunded now; otherwise it is netted from their payment.
+        const refundNow = !invoice || invoice.cleared;
+        draft.docs.bills.push({
+          id,
+          kind: 'credit_memo',
+          soId: so.id,
+          deliveryId: claim.deliveryId,
+          claimId: claim.id,
+          customerId: claim.customerId,
+          week: draft.week,
+          dueWeek: draft.week,
+          lines,
+          total,
+          cleared: refundNow,
+          clearedWeek: refundNow ? draft.week : undefined,
+        });
+        claim.status = 'credited';
+        claim.creditMemoId = id;
+        if (refundNow) {
+          draft.finance.cash -= total;
+          draft.finance.ledger.push({ week: draft.week, category: 'refund', amount: -total, memo: `Credit memo ${id} refunded`, ref: id });
+        }
+        say(
+          'info',
+          refundNow
+            ? `Credit memo ${id} issued for $${total.toFixed(0)}. ${customerName(draft, claim.customerId)} had already paid, so the money was refunded.`
+            : `Credit memo ${id} issued for $${total.toFixed(0)}. It comes off what ${customerName(draft, claim.customerId)} pays on ${invoice!.id}.`,
+          id,
+        );
+        break;
+      }
+
       default: {
         const never: never = action;
         refuse(`Unknown action ${(never as { type: string }).type}`);
@@ -204,7 +458,7 @@ export function applyAction(state: SimState, action: Action): StepResult {
 }
 
 /** Post a goods receipt for a shipment on the dock. Mutates the draft. */
-export function postReceipt(draft: SimState, shipmentId: string, events: SimEvent[]): void {
+export function postReceipt(draft: SimState, shipmentId: string, events: SimEvent[], stockType: StockType = 'unrestricted'): void {
   const shp = draft.docs.shipments.find((s) => s.id === shipmentId);
   if (!shp || shp.received) return;
   const id = nextId(draft, 'gr');
@@ -218,9 +472,10 @@ export function postReceipt(draft: SimState, shipmentId: string, events: SimEven
       qtyReceived: l.qtyShipped - l.qtyDamaged,
       qtyDamaged: l.qtyDamaged,
     })),
+    ...(stockType !== 'unrestricted' ? { stockType } : {}),
   });
   for (const l of shp.lines) {
-    draft.inventory[l.materialId].onHand += l.qtyShipped - l.qtyDamaged;
+    addStock(draft, l.materialId, stockType, l.qtyShipped - l.qtyDamaged);
   }
   shp.received = true;
   const po = draft.docs.pos.find((p) => p.id === shp.poId);
@@ -230,8 +485,10 @@ export function postReceipt(draft: SimState, shipmentId: string, events: SimEven
     week: draft.week,
     kind: damaged ? 'warning' : 'good',
     text: damaged
-      ? `${id} posted for ${shp.poId}: ${damaged} damaged unit(s) set aside (OS&D). Only good units went into stock.`
-      : `${id} posted for ${shp.poId}. Everything arrived in good condition.`,
+      ? `${id} posted for ${shp.poId}: ${damaged} damaged unit(s) set aside (OS&D). Only good units went into ${STOCK_NAME[stockType]} stock.`
+      : stockType === 'unrestricted'
+        ? `${id} posted for ${shp.poId}. Everything arrived in good condition.`
+        : `${id} posted for ${shp.poId} into ${STOCK_NAME[stockType]} stock. It cannot be used until it is released.`,
     ref: id,
   });
   refreshMatches(draft);

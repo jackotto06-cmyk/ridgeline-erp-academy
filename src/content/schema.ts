@@ -2,7 +2,7 @@
 // startup and the content test validates it in CI, so a typo fails loudly.
 
 import { z } from 'zod';
-import { ACTION_TYPES, FLOW_STEPS, type ActionType, type FlowStepKind } from '../engine';
+import { ACTION_TYPES, ALL_FLOW_STEPS, type ActionType, type FlowStepKind } from '../engine';
 
 const id = z.string().regex(/^[a-z0-9-]+$/, 'ids use lowercase letters, digits and dashes');
 
@@ -12,7 +12,7 @@ export const calloutSchema = z.object({
   text: z.string().min(1),
 });
 
-const flowStepKind = z.enum(FLOW_STEPS as [FlowStepKind, ...FlowStepKind[]]);
+const flowStepKind = z.enum(ALL_FLOW_STEPS as [FlowStepKind, ...FlowStepKind[]]);
 
 /** A document-flow diagram drawn inside a lesson screen. `highlight` draws the eye to the steps that matter. */
 export const docFlowDiagramSchema = z.object({
@@ -56,6 +56,7 @@ export const lessonSchema = z.object({
 
 // ---------- Engine actions (mirror of engine/actions.ts) ----------
 const qtyLine = z.object({ materialId: z.string(), qty: z.number().int().positive() });
+const stockType = z.enum(['unrestricted', 'quality', 'blocked']);
 
 export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('createRequisition'), lines: z.array(qtyLine).min(1), note: z.string().optional() }),
@@ -64,10 +65,20 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('createPurchaseOrder'), vendorId: z.string(), lines: z.array(qtyLine).min(1), prId: z.string().optional() }),
   z.object({ type: z.literal('expeditePurchaseOrder'), poId: z.string() }),
   z.object({ type: z.literal('cancelPurchaseOrder'), poId: z.string() }),
-  z.object({ type: z.literal('postGoodsReceipt'), shipmentId: z.string() }),
+  z.object({ type: z.literal('postGoodsReceipt'), shipmentId: z.string(), stockType: stockType.optional() }),
   z.object({ type: z.literal('postInvoice'), invoiceId: z.string(), amount: z.number() }),
   z.object({ type: z.literal('payInvoice'), invoiceId: z.string() }),
   z.object({ type: z.literal('disputeInvoice'), invoiceId: z.string() }),
+  z.object({ type: z.literal('transferStock'), materialId: z.string(), qty: z.number().int().positive(), from: stockType, to: stockType }),
+  z.object({ type: z.literal('scrapStock'), materialId: z.string(), qty: z.number().int().positive(), from: stockType }),
+  z.object({ type: z.literal('setOrderPolicy'), partialShipments: z.boolean().optional(), priorityCustomerId: z.string().nullable().optional() }),
+  z.object({ type: z.literal('createSalesOrder'), customerId: z.string(), lines: z.array(qtyLine).min(1), requestedWeek: z.number().int().optional() }),
+  z.object({ type: z.literal('createDelivery'), salesOrderId: z.string(), qty: z.number().int().positive().optional() }),
+  z.object({ type: z.literal('postGoodsIssue'), deliveryId: z.string() }),
+  z.object({ type: z.literal('createBilling'), deliveryId: z.string() }),
+  z.object({ type: z.literal('approveClaim'), claimId: z.string(), qty: z.number().int().positive() }),
+  z.object({ type: z.literal('rejectClaim'), claimId: z.string() }),
+  z.object({ type: z.literal('createCreditMemo'), claimId: z.string() }),
 ]);
 
 // ---------- Scenarios ----------
@@ -98,6 +109,10 @@ export const scenarioSchema = z.object({
       cancelAfterWeeksLate: z.number().int().positive(),
       autoReceive: z.boolean(),
       manualInvoiceEntry: z.boolean(),
+      manualOrderToCash: z.boolean(),
+      partialShipments: z.boolean(),
+      priorityCustomerId: z.string(),
+      customerPaymentWeeks: z.number().int().positive(),
       demand: z.array(demandStream),
     })
     .partial()
@@ -135,6 +150,21 @@ export const scenarioSchema = z.object({
         materialId: z.string(),
         qty: z.number().int().positive(),
         requestedInWeeks: z.number().int(),
+      }),
+    )
+    .optional(),
+  qualityStock: z.record(z.string(), z.number().int().nonnegative()).optional(),
+  blockedStock: z.record(z.string(), z.number().int().nonnegative()).optional(),
+  pastDeliveries: z
+    .array(
+      z.object({
+        customerId: z.string(),
+        materialId: z.string(),
+        qty: z.number().int().positive(),
+        shippedWeeksAgo: z.number().int().positive(),
+        pod: z.object({ received: z.number().int().nonnegative(), damaged: z.number().int().nonnegative() }).optional(),
+        paid: z.boolean().optional(),
+        claim: z.object({ reason: z.enum(['short', 'damaged', 'over']), qty: z.number().int().positive(), text: z.string().optional() }).optional(),
       }),
     )
     .optional(),
@@ -304,7 +334,7 @@ export const labCheckSchema = z.discriminatedUnion('kind', [
     minQty: z.number().int().positive().optional(),
     withRequisition: z.boolean().optional(),
   }),
-  z.object({ kind: z.literal('receipt'), materialId: z.string().optional() }),
+  z.object({ kind: z.literal('receipt'), materialId: z.string().optional(), stockType: stockType.optional() }),
   z.object({
     kind: z.literal('invoice'),
     vendorId: z.string().optional(),
@@ -314,6 +344,47 @@ export const labCheckSchema = z.discriminatedUnion('kind', [
     paid: z.boolean().optional(),
   }),
   z.object({ kind: z.literal('opened'), app: z.string() }),
+  z.object({
+    kind: z.literal('salesOrder'),
+    customerId: z.string().optional(),
+    materialId: z.string().optional(),
+    minQty: z.number().int().positive().optional(),
+  }),
+  z.object({
+    kind: z.literal('delivery'),
+    customerId: z.string().optional(),
+    goodsIssued: z.boolean().optional(),
+    /** At least this many units on deliveries that match. */
+    minQty: z.number().int().positive().optional(),
+  }),
+  z.object({
+    kind: z.literal('billing'),
+    customerId: z.string().optional(),
+    billKind: z.enum(['invoice', 'credit_memo']).default('invoice'),
+    cleared: z.boolean().optional(),
+  }),
+  z.object({
+    kind: z.literal('claim'),
+    customerId: z.string().optional(),
+    status: z.array(z.enum(['open', 'approved', 'rejected', 'credited'])).optional(),
+    approvedQty: z.number().int().nonnegative().optional(),
+  }),
+  z.object({
+    kind: z.literal('stock'),
+    materialId: z.string(),
+    stockType,
+    min: z.number().int().nonnegative().optional(),
+    max: z.number().int().nonnegative().optional(),
+  }),
+  z.object({
+    kind: z.literal('movement'),
+    materialId: z.string().optional(),
+    from: stockType.optional(),
+    /** Where the units went; "scrap" for a write-off. */
+    to: z.enum(['unrestricted', 'quality', 'blocked', 'scrap']).optional(),
+    /** Total units across every matching movement. */
+    minQty: z.number().int().positive().optional(),
+  }),
 ]);
 
 export const labSchema = z.object({
@@ -330,7 +401,7 @@ export const labSchema = z.object({
   penalties: z
     .array(
       z.object({
-        audit: z.enum(['posWithoutRequisition', 'invoicesPaidUnmatched', 'invoicesPastDue']),
+        audit: z.enum(['posWithoutRequisition', 'invoicesPaidUnmatched', 'invoicesPastDue', 'creditsWithoutProof', 'validClaimsRejected']),
         points: z.number().int().positive(),
         text: z.string().min(1),
       }),

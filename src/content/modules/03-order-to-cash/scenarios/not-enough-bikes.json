@@ -1,0 +1,53 @@
+{
+  "id": "not-enough-bikes",
+  "title": "14 bikes for 22 ordered",
+  "seed": 808,
+  "startWeek": 8,
+  "cash": 30000,
+  "inventory": {
+    "BIKE-CITY": 14,
+    "FRM-CITY": 0,
+    "WHL-SET": 40,
+    "DRV-KIT": 40
+  },
+  "config": {
+    "finishedGoodsTarget": 0,
+    "autoReceive": true,
+    "demand": [],
+    "customerPaymentWeeks": 2
+  },
+  "vendorOverrides": {
+    "V-SUMMIT": {
+      "qualityRate": 1,
+      "invoiceErrorRate": 0
+    }
+  },
+  "openPurchaseOrders": [
+    {
+      "id": "PO-4480",
+      "vendorId": "V-SUMMIT",
+      "lines": [
+        {
+          "materialId": "FRM-CITY",
+          "qty": 30
+        }
+      ],
+      "dueInWeeks": 1,
+      "lockedArrival": true
+    }
+  ],
+  "openSalesOrders": [
+    {
+      "customerId": "C-METRO",
+      "materialId": "BIKE-CITY",
+      "qty": 12,
+      "requestedInWeeks": 0
+    },
+    {
+      "customerId": "C-CAMPUS",
+      "materialId": "BIKE-CITY",
+      "qty": 10,
+      "requestedInWeeks": 0
+    }
+  ]
+}

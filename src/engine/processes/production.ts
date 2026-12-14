@@ -3,6 +3,7 @@
 
 import type { SimEvent, SimState } from '../types';
 import { getMaterial } from '../state';
+import { shippedQty } from './orderToCash';
 
 /** How many units of a finished good the components on hand allow. */
 export function buildableFromParts(state: SimState, parentId: string): number {
@@ -15,11 +16,13 @@ export function buildableFromParts(state: SimState, parentId: string): number {
 
 /** Units needed for open orders plus the finished-goods target, minus what is on hand. */
 export function buildNeed(state: SimState, parentId: string): number {
+  // Units still to ship: partial shipments already left.
   const openQty = state.docs.salesOrders
     .filter((o) => o.status === 'open')
-    .flatMap((o) => o.lines)
-    .filter((l) => l.materialId === parentId)
-    .reduce((s, l) => s + l.qty, 0);
+    .reduce((s, o) => {
+      const units = o.lines.filter((l) => l.materialId === parentId).reduce((a, l) => a + l.qty, 0);
+      return s + (o.lines.length === 1 ? Math.max(0, units - shippedQty(o)) : units);
+    }, 0);
   const onHand = state.inventory[parentId]?.onHand ?? 0;
   return Math.max(0, openQty + state.config.finishedGoodsTarget - onHand);
 }

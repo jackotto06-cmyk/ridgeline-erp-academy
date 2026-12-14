@@ -1,0 +1,36 @@
+{
+  "id": "damaged-delivery",
+  "title": "Northside says 5 bikes were damaged",
+  "seed": 909,
+  "startWeek": 15,
+  "cash": 25000,
+  "inventory": {
+    "BIKE-CITY": 10,
+    "FRM-CITY": 20,
+    "WHL-SET": 20,
+    "DRV-KIT": 20
+  },
+  "config": {
+    "finishedGoodsTarget": 0,
+    "demand": [],
+    "customerPaymentWeeks": 2
+  },
+  "pastDeliveries": [
+    {
+      "customerId": "C-NORTH",
+      "materialId": "BIKE-CITY",
+      "qty": 20,
+      "shippedWeeksAgo": 1,
+      "pod": {
+        "received": 20,
+        "damaged": 3
+      },
+      "paid": false,
+      "claim": {
+        "reason": "damaged",
+        "qty": 5,
+        "text": "Five of the bikes came off the truck with bent front wheels. Please credit us."
+      }
+    }
+  ]
+}

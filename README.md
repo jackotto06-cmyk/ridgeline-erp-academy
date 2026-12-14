@@ -7,12 +7,13 @@ Players join **Ridgeline Bikes**, a fictional bicycle maker, and learn each ERP 
 2. **Activity**: apply it inside the simulated company.
 3. **Consequence**: the simulation runs forward and shows what the decisions caused.
 
-Milestone 1 ships Module 2, **Procure-to-pay**, end to end: 4 lessons, 4 activities and a six-week run-the-business round.
-Modules 1 and 3 to 6 appear on the module map as coming soon.
+Module 2, **Procure-to-pay**, runs end to end: 4 lessons, 4 activities and a six-week run-the-business round.
+Module 3, **Order-to-cash**, follows it: 4 lessons and 3 activities on sales orders, deliveries, billing, OTIF and OS&D claims.
+Modules 1 and 4 to 6 appear on the module map as coming soon.
 
 Next to the modules are **topic courses**: short, standalone paths through one topic (about 15 to 25 minutes) that run in any order.
 The hands-on ones open the **Workbench**, Ridgeline's own ERP system with a launchpad, transaction codes, value help, a status bar and document flow.
-Its screens show the matching SAP transaction (ME21N, MIGO, MIRO...) as a reference, and the command field accepts those codes too.
+Its screens show the matching SAP transaction (ME21N, MIGO, MIRO, VA01, VL01N, VF01...) as a reference, and the command field accepts those codes too.
 Ridgeline is not affiliated with SAP SE; SAP and S/4HANA are trademarks of SAP SE.
 
 ## Run it
@@ -31,16 +32,17 @@ Progress is saved in the browser's localStorage. There is no backend.
 ```
 src/
   engine/      Pure TypeScript simulation. No React. Fully unit-tested.
-    types.ts       Master data, documents (PR, PO, shipment, GR, invoice, SO), SimState, KPIs
+    types.ts       Master data, documents (PR, PO, shipment, GR, invoice, SO, delivery, bill, claim, stock movement), SimState, KPIs
     state.ts       createInitialState(master, scenario) and helpers
     actions.ts     Every player decision
     reducer.ts     applyAction(state, action) -> { state, events, error? }
     tick.ts        advanceWeek(state) -> { state, events }
     kpis.ts        Weekly KPIs and run summaries (OTIF, fill rate, turns, cost, cash)
     docFlow.ts     buildDocFlows(state): requisition -> PO -> shipment -> GR -> invoice -> payment, with a status per step
+    salesFlow.ts   buildSalesFlows(state): sales order -> delivery -> goods issue -> POD/claim -> billing -> customer payment
     debrief.ts     explainRun(state): cause chains from each bad outcome back to the decision behind it
     replay.ts      replayToWeek(initial, actionLog, week): rebuild a run so the player can retry from week N
-    processes/     procureToPay (3-way match, terms), orderToCash, production
+    processes/     procureToPay (3-way match, terms), orderToCash (availability, partial and priority shipping, POD, claims), production
   content/     Data, not code
     schema.ts      Zod schemas for modules, lessons, activities, scenarios
     loader.ts      Loads and validates every JSON file, cross-checks ids
@@ -68,8 +70,9 @@ Customer demand and supplier behavior use separate random streams, so a purchasi
 - **A topic course**: add `src/content/courses/<id>/course.json` with `steps` of type `lesson`, `activity`, `check` (multiple-choice quick check) or `lab`.
   A course with `"status": "coming-soon"` and no steps shows on the Courses page as a preview.
 - **A Workbench lab**: add `courses/<id>/labs/<lab>.json` with a `scenarioId`, a `briefing` and `tasks`. Each task's `done` is checked against the simulation
-  (`requisition`, `po`, `receipt`, `invoice`) or the apps opened (`opened`), so any valid path counts. `penalties` take points off for bad habits.
-  Lab scenarios usually set `"manualInvoiceEntry": true` so supplier invoices wait in accounts payable until the student posts them.
+  (`requisition`, `po`, `receipt`, `invoice`, `salesOrder`, `delivery`, `billing`, `claim`, `stock`, `movement`) or the apps opened (`opened`), so any valid path counts. `penalties` take points off for bad habits.
+  Lab scenarios usually set `"manualInvoiceEntry": true` so supplier invoices wait in accounts payable until the student posts them,
+  and `"manualOrderToCash": true` so customer orders wait for the student to deliver, post goods issue and bill them.
 - **A scenario**: a starting state (inventory, open POs and orders, demand, vendor overrides) under `scenarios/`.
 
 `npm test` validates every file against the schemas and checks that all ids resolve, that exception-hunt answer keys

@@ -2,13 +2,73 @@
   "id": "order-to-cash",
   "title": "Sales order to cash in the system",
   "track": "order-to-cash",
-  "order": 60,
-  "status": "coming-soon",
+  "order": 10,
   "minutes": 25,
-  "summary": "Sales order, availability check, delivery, goods issue and billing in the Workbench.",
+  "summary": "Take a customer order through the Workbench: sales order, availability check, delivery, goods issue, billing and payment.",
+  "outcomes": [
+    "Enter a sales order and read the availability check",
+    "Create the outbound delivery and post goods issue",
+    "Bill what shipped and see the customer's payment clear it",
+    "Trace the order in the document flow"
+  ],
   "sapEquivalents": [
     "VA01",
     "VL01N",
-    "VF01"
+    "VL02N",
+    "VF01",
+    "FBL5N"
+  ],
+  "steps": [
+    {
+      "type": "lesson",
+      "lessonId": "o2c-sales-order"
+    },
+    {
+      "type": "lesson",
+      "lessonId": "o2c-deliver-and-bill"
+    },
+    {
+      "type": "check",
+      "id": "o2c-basics",
+      "questions": [
+        {
+          "q": "Which step takes the bikes out of stock?",
+          "options": [
+            "Saving the sales order",
+            "Creating the outbound delivery",
+            "Posting goods issue",
+            "Creating the invoice"
+          ],
+          "answer": 2,
+          "why": "The delivery only picks and reserves the bikes. Goods issue is the posting that takes them out of stock as the truck leaves."
+        },
+        {
+          "q": "You have 30 bikes on hand, and 12 are already picked for another customer's delivery. How many can the availability check promise a new order?",
+          "options": [
+            "30",
+            "18",
+            "12",
+            "None until the other delivery ships"
+          ],
+          "answer": 1,
+          "why": "Picked stock is reserved. Available to promise is 30 on hand minus 12 reserved: 18."
+        },
+        {
+          "q": "When should you create the customer invoice?",
+          "options": [
+            "When the sales order is saved",
+            "After goods issue, for what actually shipped",
+            "After the customer pays",
+            "Only if the customer asks for one"
+          ],
+          "answer": 1,
+          "why": "Bill what shipped. The billing document is created from the delivery once goods issue is posted."
+        }
+      ]
+    },
+    {
+      "type": "lab",
+      "labId": "o2c-lab"
+    }
   ]
 }

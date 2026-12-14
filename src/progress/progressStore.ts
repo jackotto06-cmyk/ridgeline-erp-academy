@@ -3,7 +3,7 @@
 
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import type { RunSummary, SimState, WeeklyKpis } from '../engine';
+import { upgradeState, type RunSummary, type SimState, type WeeklyKpis } from '../engine';
 
 export type ActivityRecord = {
   best: number;
@@ -78,7 +78,9 @@ const EMPTY: ProgressData = {
 };
 // v2: added `predictions` (and optional `prediction` on runs).
 // v3: added topic courses: `checks`, `labs` and `labRuns`.
-export const PROGRESS_VERSION = 3;
+// v4: order-to-cash. Saved simulations gain deliveries, billing documents, claims,
+//     stock movements and stock types; old runs get zeroed audit tallies.
+export const PROGRESS_VERSION = 4;
 
 export const useProgress = create<ProgressData & ProgressActions>()(
   persist(
@@ -155,6 +157,8 @@ export const useProgress = create<ProgressData & ProgressActions>()(
   ),
 );
 
+const ZERO_O2C_AUDIT = { creditsWithoutProof: 0, validClaimsRejected: 0 };
+
 /** Upgrade a save from any earlier version. Exported for tests. */
 export function migrateProgress(persisted: unknown): ProgressData {
   const old = (persisted ?? {}) as Partial<ProgressData>;
@@ -164,6 +168,8 @@ export function migrateProgress(persisted: unknown): ProgressData {
     predictions: old.predictions ?? {},
     checks: old.checks ?? {},
     labs: old.labs ?? {},
-    labRuns: old.labRuns ?? {},
+    labRuns: Object.fromEntries(Object.entries(old.labRuns ?? {}).map(([k, run]) => [k, { ...run, state: upgradeState(run.state) }])),
+    activeRuns: Object.fromEntries(Object.entries(old.activeRuns ?? {}).map(([k, st]) => [k, upgradeState(st)])),
+    runs: (old.runs ?? []).map((r) => ({ ...r, audit: { ...ZERO_O2C_AUDIT, ...(r.audit as Partial<SimState['audit']>) } as SimState['audit'] })),
   };
 }
