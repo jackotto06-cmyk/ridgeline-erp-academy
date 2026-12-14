@@ -30,3 +30,18 @@ describe('Workbench screens', () => {
     });
   }
 });
+
+describe('Planning and master data screens', () => {
+  it('render with a material picked, after an MRP run', () => {
+    const lab = [...labs.values()][0];
+    let state = createLabState(lab, getScenario(lab.scenarioId) as ScenarioSpec, masterData);
+    state = applyAction(state, { type: 'createSalesOrder', customerId: 'C-METRO', lines: [{ materialId: 'BIKE-CITY', qty: 40 }], requestedWeek: state.week + 3 }).state!;
+    state = applyAction(state, { type: 'runMrp' }).state!;
+    expect(state.docs.plannedOrders.length).toBeGreaterThan(0);
+    for (const [id, param] of [['mrp-run', ''], ['mrp-list', 'FRM-CITY'], ['mrp-list', 'BIKE-CITY'], ['bom', 'BIKE-CITY'], ['mat-change', 'WHL-SET'], ['bp', 'V-APEX']] as const) {
+      const api: WbApi = { state, run: (a) => applyAction(state, a) as ReturnType<WbApi['run']>, say: () => {}, open: () => {}, param: param || undefined };
+      const html = renderToString(createElement(WbContext.Provider, { value: api }, createElement(SCREENS[id])));
+      expect(html, id).toContain(param ? param : 'Planned order');
+    }
+  });
+});
