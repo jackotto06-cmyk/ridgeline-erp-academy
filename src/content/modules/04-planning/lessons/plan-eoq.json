@@ -1,0 +1,34 @@
+{
+  "id": "plan-eoq",
+  "title": "EOQ: how much to order at a time",
+  "summary": "Balance the cost of placing orders against the cost of holding stock to pick an order size.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "Two costs pulling apart",
+      "body": "Every purchase order costs money before a single part arrives: someone creates it, the supplier confirms it, receiving books it in, accounts payable matches the invoice. Ridgeline counts **$50 per order**.\n\nOrder in big lots and you place few orders, but stock piles up and **holding cost** rises. Order in small lots and stock stays low, but **ordering cost** rises.\n\nThe **economic order quantity (EOQ)** is the lot size where the two together are lowest."
+    },
+    {
+      "title": "The formula",
+      "body": "**EOQ = √(2 × D × S ÷ H)**\n\n- **D**: demand per year. Wheel sets: 10 a week × 52 = **520**.\n- **S**: cost per order: **$50**.\n- **H**: holding cost per unit per year: $80 × 0.5% a week × 52 = **$20.80**.\n\nEOQ = √(2 × 520 × 50 ÷ 20.80) = √2,500 = **50 wheel sets**.\n\nAt 50 per order you place about 10 orders a year ($520 of ordering) and hold 25 on average ($520 of holding). At the EOQ the two costs are equal.",
+      "callout": {
+        "kind": "tip",
+        "text": "Average stock from lot sizing is half the lot, because each delivery is used down from the full lot to zero. Safety stock comes on top."
+      }
+    },
+    {
+      "title": "A flat bottom",
+      "body": "Total cost changes slowly near the EOQ. For wheel sets, lots of 40 or 60 cost only $20 to $30 a year more than 50. That gives you room to round to what suppliers sell: boxes of 25, a pallet of 48.\n\nFar from the EOQ, cost climbs quickly. Lots of 10 mean 52 orders a year: $2,600 of ordering to save a few hundred of holding. Lots of 200 save ordering but hold about $2,000 a year of stock.\n\nIn the system, a fixed lot size is the **FX** lot-sizing procedure. **EX** (lot for lot) orders exactly the shortage instead.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "EOQ assumes steady demand and fixed prices. With quantity discounts, short shelf life or a product about to change, use it as a starting point only."
+      }
+    }
+  ],
+  "keyTerms": [
+    { "term": "Ordering cost", "definition": "The fixed cost of placing and processing one purchase order." },
+    { "term": "Holding cost", "definition": "The cost of keeping stock: capital, space, insurance and loss. Ridgeline uses 0.5% of value a week." },
+    { "term": "EOQ", "definition": "Economic order quantity: the square root of 2 × annual demand × order cost ÷ yearly holding cost per unit." },
+    { "term": "Lot sizing", "definition": "The rule MRP uses for order quantities, such as a fixed lot (FX) or lot for lot (EX)." }
+  ]
+}

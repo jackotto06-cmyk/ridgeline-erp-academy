@@ -1,0 +1,43 @@
+{
+  "id": "plan-mrp",
+  "title": "MRP: from bike orders to parts",
+  "summary": "How material requirements planning turns customer orders and a forecast into planned orders for every part, on time.",
+  "minutes": 6,
+  "screens": [
+    {
+      "title": "Two kinds of demand",
+      "body": "Customers order **bikes**. Nobody outside Ridgeline orders a frame. That splits demand in two:\n\n- **Independent demand** comes from outside: sales orders and the sales forecast for finished bikes.\n- **Dependent demand** follows from it: every bike you plan to build needs one frame, one wheel set and one drivetrain kit.\n\nYou forecast independent demand. You never forecast dependent demand: you **calculate** it. That calculation is MRP (material requirements planning).",
+      "callout": {
+        "kind": "real-world",
+        "text": "MRP runs overnight in most manufacturing companies. Planners start the day with its proposals and exception messages, not with a blank spreadsheet."
+      }
+    },
+    {
+      "title": "Netting and exploding",
+      "body": "MRP works top down, week by week.\n\n1. **Gross requirement**: for each week, take the larger of the orders and the forecast. Week 7 has 30 bikes ordered; week 8 has a forecast of 10.\n2. **Net it**: subtract stock and incoming receipts. With 8 bikes built, week 7 needs 22 more.\n3. **Explode the BOM**: the bill of materials says each bike takes 1 frame, 1 wheel set and 1 drivetrain. So 22 bikes in week 7 create a dependent requirement of 22 of each part.\n4. **Net the parts**: 10 frames in stock plus 6 on order cover 16 of the 22, so MRP plans **6 frames** for week 7.\n\nParts that are already covered, like 40 wheel sets, get no planned order at all."
+    },
+    {
+      "title": "Lead time and planned orders",
+      "body": "A shortage in week 7 is no use if you find it in week 7. MRP **offsets by lead time**: the start date of each proposal is the need date minus the supplier's delivery time. For frames from a 3-week supplier, a week 7 need must be ordered in week 4.\n\nThe proposals are **planned orders**. Each one says what, how many, and when to start. They are not orders yet: the next MRP run deletes and recreates them. To keep one, **convert** it into a purchase requisition, which then goes through release and becomes a PO.\n\nWhen the start date has already passed, MRP still proposes the order but flags it with an **exception message**: *start date in the past*. That is your cue to act today, maybe with a faster supplier.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "Exception messages are the point of MRP. Planners work the exceptions; the hundreds of routine planned orders can wait for their convert date."
+      }
+    },
+    {
+      "title": "Reading the stock/requirements list",
+      "body": "The **stock/requirements list** shows one material's future, line by line: stock today, then every requirement (sales orders, forecast, dependent requirements) as a negative and every receipt (POs, requisitions, planned orders) as a positive, with the **available quantity** running down the right.\n\nRead it top to bottom. Where available quantity drops below zero or below safety stock, something is short. A healthy list never goes red.\n\nEach material also has an **MRP type**: *PD* plans by net requirements as above, *VB* reorders whenever stock falls to a reorder point, and *ND* is not planned at all.",
+      "callout": {
+        "kind": "tip",
+        "text": "In the Workbench: MRP-RUN runs the plan (SAP: MD01N), MRP-LIST shows the stock/requirements list (SAP: MD04) and BOM-DISPLAY shows the bill of materials (SAP: CS03)."
+      }
+    }
+  ],
+  "keyTerms": [
+    { "term": "Independent demand", "definition": "Demand from outside the company, such as customer orders and the forecast for finished goods." },
+    { "term": "Dependent demand", "definition": "Demand for components, calculated from the plan for the products they go into." },
+    { "term": "BOM explosion", "definition": "Multiplying planned finished goods by the bill of materials to get component requirements." },
+    { "term": "Planned order", "definition": "An MRP proposal to buy or build. It becomes real only when converted to a requisition or production order." },
+    { "term": "Exception message", "definition": "A warning MRP adds to a proposal, such as a start date that has already passed." }
+  ]
+}

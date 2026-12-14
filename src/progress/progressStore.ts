@@ -80,7 +80,9 @@ const EMPTY: ProgressData = {
 // v3: added topic courses: `checks`, `labs` and `labRuns`.
 // v4: order-to-cash. Saved simulations gain deliveries, billing documents, claims,
 //     stock movements and stock types; old runs get zeroed audit tallies.
-export const PROGRESS_VERSION = 4;
+// v5: planning and master data. Saved simulations gain planned orders and MRP runs
+//     (upgradeState adds them); nothing else changes shape.
+export const PROGRESS_VERSION = 5;
 
 export const useProgress = create<ProgressData & ProgressActions>()(
   persist(

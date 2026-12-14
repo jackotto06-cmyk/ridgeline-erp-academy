@@ -1,0 +1,42 @@
+{
+  "id": "plan-safety-stock",
+  "title": "Safety stock and reorder points",
+  "summary": "Why you keep a buffer, how to set a reorder point, and what each extra unit of safety costs.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "Why a buffer",
+      "body": "If demand were exactly 10 bikes a week and every supplier always arrived on time, you could let parts run down to zero just as the next delivery lands.\n\nReal weeks are not like that. One week customers order 16 bikes, the next week Summit's truck is a week late. **Safety stock** is the extra stock you hold for those weeks. It sits on the shelf most of the time, and that is its job.",
+      "callout": {
+        "kind": "real-world",
+        "text": "Most companies set safety stock per material. Cheap, critical parts get a generous buffer; expensive, slow-moving ones get a thin one."
+      }
+    },
+    {
+      "title": "The reorder point",
+      "body": "With **reorder point planning** the system watches each part's stock position: stock on hand plus what is already on order. When it falls to the reorder point, the system orders.\n\n**Reorder point = use during the lead time + safety stock**\n\nFrames are used about 10 a week and Summit takes 2 weeks, so 20 frames will be used while an order is on its way. Add a safety stock of 8 and the reorder point is **28**.\n\nSet it at 20 and you only break even when everything goes to plan. Set it at 5 and you run out every cycle.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "Count stock on order in the position. If you only look at stock on hand, the system orders again every week while the first order is still on the truck."
+      }
+    },
+    {
+      "title": "How much safety stock",
+      "body": "Safety stock covers two kinds of surprise:\n\n- **Demand swings**: how far one week's demand can run above average during the lead time.\n- **Supply delays**: how often the supplier is late, and by how much.\n\nA practical starting point is the extra use you would see in your worst normal lead time. If frames sometimes sell 14 a week instead of 10 and Summit is occasionally a week late, a buffer of 8 to 10 frames covers most cycles.\n\nLonger lead times need more buffer, because more can go wrong while you wait.",
+      "callout": {
+        "kind": "tip",
+        "text": "Statistical formulas set safety stock from the standard deviation of demand and a target service level. The idea is the same: more uncertainty, more buffer."
+      }
+    },
+    {
+      "title": "What a buffer costs",
+      "body": "Every unit of safety stock is cash on a shelf. At Ridgeline, holding inventory costs **0.5% of its value a week**, about 26% a year. Ten extra frames at $120 cost about $6 a week, every week.\n\nSo the goal is not zero stockouts at any price. It is a buffer big enough that customers get their bikes, and no bigger. The order quantity matters too: each reorder brings in a fixed lot, and a huge lot raises the average stock as much as a big safety stock does."
+    }
+  ],
+  "keyTerms": [
+    { "term": "Safety stock", "definition": "Stock held to cover demand above average and late deliveries." },
+    { "term": "Reorder point", "definition": "Stock position at which a new order is placed: use during lead time plus safety stock." },
+    { "term": "Stock position", "definition": "Stock on hand plus stock already on order and not yet received." },
+    { "term": "MRP type VB", "definition": "Reorder point planning: the system orders when the stock position reaches the reorder point." }
+  ]
+}

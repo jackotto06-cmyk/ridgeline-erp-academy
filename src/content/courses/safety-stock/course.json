@@ -3,8 +3,64 @@
   "title": "Safety stock and reorder points",
   "track": "planning",
   "order": 70,
-  "status": "coming-soon",
-  "minutes": 15,
-  "summary": "How much buffer to hold, and when to reorder, with a run-the-business round.",
-  "sapEquivalents": []
+  "minutes": 20,
+  "summary": "Set a buffer and a reorder point for each part, then let the system reorder for eight weeks.",
+  "sapEquivalents": [
+    "MM02 (MRP 1)",
+    "MD04"
+  ],
+  "outcomes": [
+    "Explain why safety stock exists and what it costs",
+    "Calculate a reorder point from use, lead time and safety stock",
+    "Tune reorder points and order quantities so automatic reorders keep OTIF high"
+  ],
+  "steps": [
+    {
+      "type": "lesson",
+      "lessonId": "plan-safety-stock"
+    },
+    {
+      "type": "check",
+      "id": "safety-basics",
+      "questions": [
+        {
+          "q": "Drivetrain kits are used about 10 a week, Apex takes 1 week, and you want a safety stock of 6. What reorder point do you set?",
+          "options": [
+            "6",
+            "10",
+            "16",
+            "20"
+          ],
+          "answer": 2,
+          "why": "Use during the lead time is 10 \u00d7 1 = 10. Add the 6 of safety stock: 16."
+        },
+        {
+          "q": "Why does the stock position include stock already on order?",
+          "options": [
+            "So the value of inventory is right",
+            "So the system does not order again while the last order is still on its way",
+            "Because suppliers invoice on order",
+            "It does not; only stock on hand counts"
+          ],
+          "answer": 1,
+          "why": "If only stock on hand counted, every week below the reorder point would trigger another order until the first one arrived."
+        },
+        {
+          "q": "Summit starts delivering a week late more often. What should happen to the frame reorder point?",
+          "options": [
+            "Lower it, to hold less stock",
+            "Leave it: lead time does not affect it",
+            "Raise it, because more can go wrong while you wait",
+            "Switch frames to lot for lot"
+          ],
+          "answer": 2,
+          "why": "Less reliable supply means more risk during the lead time, so the buffer and the reorder point go up."
+        }
+      ]
+    },
+    {
+      "type": "activity",
+      "activityId": "plan-safety-stock-round"
+    }
+  ]
 }

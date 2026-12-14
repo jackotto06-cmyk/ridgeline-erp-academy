@@ -77,8 +77,12 @@ export function moduleOf(itemId: string): ModuleDef | undefined {
 }
 
 /** Materials that exist only in one scenario. */
-function labMaterials(scenarioId: string): Set<string> {
-  return new Set((scenarios.get(scenarioId)?.extraMaterials ?? []).map((m) => m.id));
+/** Materials a lab adds: the scenario's extra materials, and any the student is asked to create. */
+function labMaterials(lab: Lab): Set<string> {
+  return new Set([
+    ...(scenarios.get(lab.scenarioId)?.extraMaterials ?? []).map((m) => m.id),
+    ...lab.tasks.flatMap((t) => (t.done.kind === 'material' ? [t.done.materialId] : [])),
+  ]);
 }
 
 /** Check that every id a file points at exists. Returns a list of problems. */
@@ -147,7 +151,7 @@ export function crossCheck(): string[] {
     for (const t of lab.tasks) {
       const d = t.done;
       // A material check may name a material the student creates in the lab.
-      if (d.kind !== 'material' && 'materialId' in d && d.materialId && !materialIds.has(d.materialId) && !labMaterials(lab.scenarioId).has(d.materialId)) problems.push(`Lab ${lab.id} task ${t.id}: unknown material ${d.materialId}`);
+      if (d.kind !== 'material' && 'materialId' in d && d.materialId && !materialIds.has(d.materialId) && !labMaterials(lab).has(d.materialId)) problems.push(`Lab ${lab.id} task ${t.id}: unknown material ${d.materialId}`);
       if ('vendorId' in d && d.vendorId && !vendorIds.has(d.vendorId)) problems.push(`Lab ${lab.id} task ${t.id}: unknown vendor ${d.vendorId}`);
     }
   }

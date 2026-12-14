@@ -7,7 +7,11 @@ import {
   explainRun,
   lineTotal,
   onOrder,
+  leadTimeOf,
+  planningOf,
   replayToWeek,
+  sourceVendor,
+  stockPosition,
   summarizeRun,
   type Action,
   type FlowStep,
@@ -28,7 +32,7 @@ import { startScenario } from '../sim/simulate';
 import { ResultBanner, type ActivityProps } from '../screens/ActivityScreen';
 import { Doc } from '../components/DocText';
 
-type Tab = 'overview' | 'pipeline' | 'requisitions' | 'orders' | 'receiving' | 'invoices' | 'log';
+type Tab = 'overview' | 'planning' | 'pipeline' | 'requisitions' | 'orders' | 'receiving' | 'invoices' | 'log';
 
 const nameOf = (id: string) => masterData.materials.find((m) => m.id === id)?.name ?? id;
 const vendorName = (s: SimState, id: string) => s.master.vendors.find((v) => v.id === id)?.name ?? id;
@@ -180,15 +184,27 @@ function Game({ activity, state, onChange, onEndWeek, onRestart, weekResult, onD
   const openPrs = state.docs.prs.filter((p) => p.status === 'open' || p.status === 'approved').length;
   const flows = buildDocFlows(state);
   const stuck = flows.filter((f) => !f.finished && f.steps.some((st) => st.status === 'late' || st.status === 'blocked')).length;
-  const tabs: { id: Tab; label: string; count?: number }[] = [
-    { id: 'overview', label: 'Stock and orders' },
-    { id: 'pipeline', label: 'Pipeline', count: stuck },
-    { id: 'requisitions', label: 'Requisitions', count: openPrs },
-    { id: 'orders', label: 'Purchase orders' },
-    { id: 'receiving', label: 'Receiving dock', count: dock },
-    { id: 'invoices', label: 'Invoices', count: inbox },
-    { id: 'log', label: 'Event log' },
-  ];
+  const allowed = (t: Action['type']) => !activity.allowedActions || activity.allowedActions.includes(t);
+  // A planning round lets the system buy: the buyer's tabs give way to the planning settings.
+  const planningRound = allowed('setPlanningParams') && !allowed('createRequisition');
+  const tabs: { id: Tab; label: string; count?: number }[] = planningRound
+    ? [
+        { id: 'overview', label: 'Stock and orders' },
+        { id: 'planning', label: 'Planning settings' },
+        { id: 'pipeline', label: 'Pipeline', count: stuck },
+        { id: 'orders', label: 'Purchase orders' },
+        { id: 'log', label: 'Event log' },
+      ]
+    : [
+        { id: 'overview', label: 'Stock and orders' },
+        ...(allowed('setPlanningParams') ? [{ id: 'planning' as Tab, label: 'Planning settings' }] : []),
+        { id: 'pipeline', label: 'Pipeline', count: stuck },
+        { id: 'requisitions', label: 'Requisitions', count: openPrs },
+        { id: 'orders', label: 'Purchase orders' },
+        { id: 'receiving', label: 'Receiving dock', count: dock },
+        { id: 'invoices', label: 'Invoices', count: inbox },
+        { id: 'log', label: 'Event log' },
+      ];
 
   return (
     <div className="space-y-5">
@@ -253,6 +269,7 @@ function Game({ activity, state, onChange, onEndWeek, onRestart, weekResult, onD
       </div>
 
       {tab === 'overview' && <Overview state={state} />}
+      {tab === 'planning' && <Planning state={state} act={act} />}
       {tab === 'pipeline' && <Pipeline state={state} onOpen={setTab} />}
       {tab === 'requisitions' && <Requisitions state={state} act={act} />}
       {tab === 'orders' && <PurchaseOrders state={state} act={act} />}
@@ -392,6 +409,110 @@ function Pipeline({ state, onOpen }: { state: SimState; onOpen: (tab: Tab) => vo
           </div>
         </details>
       )}
+    </div>
+  );
+}
+
+function PlanningRow({ state, materialId, act }: { state: SimState; materialId: string; act: (a: Action) => void }) {
+  const m = state.master.materials.find((x) => x.id === materialId)!;
+  const p = planningOf(m);
+  const [rop, setRop] = useState(String(p.reorderPoint));
+  const [lot, setLot] = useState(String(p.fixedLotSize || ''));
+  const [safety, setSafety] = useState(String(p.safetyStock));
+  const vendor = sourceVendor(state, m.id);
+  const position = stockPosition(state, m.id);
+  const changed = Number(rop) !== p.reorderPoint || Number(lot) !== p.fixedLotSize || Number(safety) !== p.safetyStock;
+  const input = 'min-h-11 w-24 rounded-lg border border-line bg-surface px-3 text-right text-base tabular-nums';
+  return (
+    <tr className="border-b border-line align-middle">
+      <td className="py-2">
+        <div className="font-medium">{m.name}</div>
+        <div className="text-sm text-muted">{vendor ? `${vendor.name}, ${leadTimeOf(state, m.id)} wk` : 'No supplier'}</div>
+      </td>
+      <td className="py-2 text-right tabular-nums">
+        <span className={position <= p.reorderPoint ? 'font-medium text-amber' : ''}>{position}</span>
+      </td>
+      <td className="py-2 text-right">
+        <input aria-label={`Safety stock for ${m.name}`} type="number" min={0} step={1} value={safety} onChange={(e) => setSafety(e.target.value)} className={input} />
+      </td>
+      <td className="py-2 text-right">
+        <input aria-label={`Reorder point for ${m.name}`} type="number" min={0} step={1} value={rop} onChange={(e) => setRop(e.target.value)} className={input} />
+      </td>
+      <td className="py-2 text-right">
+        <input aria-label={`Order quantity for ${m.name}`} type="number" min={1} step={1} value={lot} onChange={(e) => setLot(e.target.value)} className={input} />
+      </td>
+      <td className="py-2 pl-3 text-right">
+        <Button
+          variant={changed ? 'primary' : 'secondary'}
+          disabled={!changed}
+          onClick={() =>
+            act({
+              type: 'setPlanningParams',
+              materialId: m.id,
+              mrpType: 'VB',
+              safetyStock: Math.max(0, Math.floor(Number(safety) || 0)),
+              reorderPoint: Math.max(0, Math.floor(Number(rop) || 0)),
+              lotSizing: 'FX',
+              fixedLotSize: Math.max(1, Math.floor(Number(lot) || 1)),
+            })
+          }
+        >
+          Save
+        </Button>
+      </td>
+    </tr>
+  );
+}
+
+function Planning({ state, act }: { state: SimState; act: (a: Action) => void }) {
+  const weeklyUse = state.config.demand.reduce((s, d) => s + d.meanPerWeek, 0);
+  const auto = state.docs.pos.filter((p) => p.auto);
+  const orderingCost = -state.finance.ledger.filter((e) => e.category === 'ordering').reduce((s, e) => s + e.amount, 0);
+  return (
+    <div className="space-y-5">
+      <Card>
+        <h2 className="mb-1 text-lg font-medium">Reorder point planning</h2>
+        <p className="mb-3 text-base text-muted">
+          At the end of each week the system checks every part. When its stock position (on hand plus on order) is at or below the
+          reorder point, it orders the order quantity from the supplier shown. Each part is used about {weeklyUse} a week. Every purchase
+          order costs {money(state.config.orderCostPerPo ?? 0)} to place.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[620px] text-base">
+            <thead>
+              <tr className="border-b border-line text-left text-sm text-muted">
+                <th className="py-2 font-medium">Part and supplier</th>
+                <th className="py-2 text-right font-medium">Stock position</th>
+                <th className="py-2 text-right font-medium">Safety stock</th>
+                <th className="py-2 text-right font-medium">Reorder point</th>
+                <th className="py-2 text-right font-medium">Order quantity</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {PARTS.map((m) => <PlanningRow key={m.id} state={state} materialId={m.id} act={act} />)}
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-sm text-muted">Safety stock is your buffer. Put it into the reorder point: use during the lead time plus safety stock.</p>
+      </Card>
+      <Card>
+        <h2 className="mb-1 text-lg font-medium">Orders the system placed</h2>
+        <p className="mb-3 text-base text-muted">{auto.length} so far, {money(orderingCost)} in ordering cost.</p>
+        {auto.length ? (
+          <ul className="divide-y divide-line">
+            {[...auto].reverse().slice(0, 12).map((po) => (
+              <li key={po.id} className="flex flex-wrap items-center gap-3 py-2 text-base">
+                <span className="font-medium"><Doc>{po.id}</Doc></span>
+                <span className="min-w-0 flex-1">{po.lines.map((l) => `${l.qty} × ${nameOf(l.materialId)}`).join(', ')} from {vendorName(state, po.vendorId)}</span>
+                <span className="text-sm text-muted">Week {po.week}, due week {po.expectedWeek}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-muted">None yet. They appear after you end a week.</p>
+        )}
+      </Card>
     </div>
   );
 }
@@ -717,6 +838,6 @@ function FinalResults({ activity, state, prediction, pending, onPredict, onRetry
 
 export function formatKpi(kpi: string, v: number): string {
   if (kpi === 'otif' || kpi === 'fillRate') return pct(v);
-  if (['totalCost', 'lowestCash', 'endingCash', 'avgInventoryValue'].includes(kpi)) return money(v);
+  if (['totalCost', 'lowestCash', 'endingCash', 'avgInventoryValue', 'orderingCost'].includes(kpi)) return money(v);
   return String(v);
 }
