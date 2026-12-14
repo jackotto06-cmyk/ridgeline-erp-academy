@@ -1,4 +1,8 @@
-import { company, getModule, lessons, activities } from '../../content/loader';
+import { Link } from 'react-router-dom';
+import { company, courses, getModule, lessons, activities } from '../../content/loader';
+import type { Course } from '../../content/schema';
+import { useCourseProgress } from '../../courses/progress';
+import { StatusIcon } from '../components/DocFlow';
 import { itemPath, useModuleProgress } from '../../progress/unlocks';
 import { useProgress } from '../../progress/progressStore';
 import { ButtonLink, Card, KpiTile, ProgressBar } from '../components/ui';
@@ -97,8 +101,40 @@ export function HomeScreen() {
           </p>
         </div>
         <ButtonLink to="/courses" variant="secondary">Browse courses</ButtonLink>
+        <div className="w-full">
+          <h3 className="mb-2 text-sm font-medium text-muted">Course badges</h3>
+          <ul className="flex flex-wrap gap-2">
+            {courses
+              .filter((c) => c.status === 'available')
+              .map((c) => (
+                <li key={c.id}>
+                  <CourseBadge course={c} />
+                </li>
+              ))}
+          </ul>
+        </div>
       </section>
     </div>
+  );
+}
+
+/** A course badge: lit once every step of the course is done, outlined until then. */
+function CourseBadge({ course }: { course: Course }) {
+  const { complete, doneCount, total } = useCourseProgress(course);
+  return (
+    <Link
+      to={`/course/${course.id}`}
+      title={complete ? `${course.title}: earned` : `${course.title}: ${doneCount} of ${total} steps done`}
+      className={
+        complete
+          ? 'flex items-center gap-1.5 rounded-full border border-lime/40 bg-lime/15 px-3 py-1 text-sm text-lime'
+          : 'flex items-center gap-1.5 rounded-full border border-dashed border-line px-3 py-1 text-sm text-muted hover:border-pine-500/60'
+      }
+    >
+      {complete && <StatusIcon status="done" className="h-4 w-4" />}
+      <span>{course.title}</span>
+      {!complete && <span className="font-mono text-xs">{doneCount}/{total}</span>}
+    </Link>
   );
 }
 
