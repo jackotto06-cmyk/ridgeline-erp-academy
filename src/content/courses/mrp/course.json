@@ -3,12 +3,81 @@
   "title": "MRP run and BOM explosion",
   "track": "planning",
   "order": 80,
-  "status": "coming-soon",
-  "minutes": 20,
+  "minutes": 25,
   "summary": "Run MRP for a bike, read the stock/requirements list and convert planned orders.",
   "sapEquivalents": [
     "MD01N",
     "MD04",
     "CS03"
+  ],
+  "outcomes": [
+    "Tell independent demand from dependent demand",
+    "Follow MRP from a bike order through the BOM to planned orders for parts",
+    "Read a stock/requirements list and act on an exception message",
+    "Convert planned orders into requisitions and purchase orders"
+  ],
+  "steps": [
+    {
+      "type": "lesson",
+      "lessonId": "plan-mrp"
+    },
+    {
+      "type": "activity",
+      "activityId": "plan-mrp-steps"
+    },
+    {
+      "type": "check",
+      "id": "mrp-basics",
+      "questions": [
+        {
+          "q": "Which of these does MRP calculate rather than forecast?",
+          "options": [
+            "Customer orders for bikes",
+            "The bike forecast for next month",
+            "Frames needed for the bikes you plan to build",
+            "Spare wheel sets sold to shops"
+          ],
+          "answer": 2,
+          "why": "Frames for planned bikes are dependent demand: they follow from the bike plan through the bill of materials."
+        },
+        {
+          "q": "20 bikes are needed in week 9. You have 4 bikes, 10 frames and 6 frames on order for week 8. How many frames does MRP plan?",
+          "options": [
+            "0",
+            "4",
+            "10",
+            "20"
+          ],
+          "answer": 0,
+          "why": "Net bikes: 20 \u2212 4 = 16. Frames: 10 in stock + 6 arriving = 16, which covers the 16. No planned order."
+        },
+        {
+          "q": "A planned order shows 'start date in the past'. What does it mean?",
+          "options": [
+            "The order already arrived",
+            "With this supplier's lead time it should have been ordered already, so act now",
+            "MRP made an error and the order can be ignored",
+            "The material has no MRP view"
+          ],
+          "answer": 1,
+          "why": "The need date minus the lead time is before today. Order now, and look for a faster supplier or a partial plan."
+        },
+        {
+          "q": "You convert a planned order, then run MRP again. What happens to the converted order?",
+          "options": [
+            "MRP deletes it and proposes a new one",
+            "It stays: it is now a requisition, a firm receipt MRP plans around",
+            "It becomes a purchase order automatically",
+            "It is doubled"
+          ],
+          "answer": 1,
+          "why": "MRP only replaces open planned orders. The requisition you created is kept and counted as a receipt."
+        }
+      ]
+    },
+    {
+      "type": "lab",
+      "labId": "mrp-lab"
+    }
   ]
 }

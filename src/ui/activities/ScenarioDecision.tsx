@@ -16,6 +16,8 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
     for (const o of activity.options) map.set(o.id, simulateDecision(activity.scenarioId, o.actions, activity.simulateWeeks));
     return map;
   }, [activity]);
+  // An order-sizing decision is judged on ordering and holding cost, not on extra spend.
+  const sizing = [...outcomes.values()].some((o) => o.state.finance.ledger.some((e) => e.category === 'ordering'));
 
   const chosen = activity.options.find((o) => o.id === choice);
   const outcome = choice ? outcomes.get(choice)! : null;
@@ -81,7 +83,8 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
                 ? {
                     label: bestOther.label,
                     otif: pct(bestOutcome.summary.otif),
-                    cost: money(bestOutcome.decisionCost),
+                    cost: money(sizing ? bestOutcome.stockingCost : bestOutcome.decisionCost),
+                    costLabel: sizing ? 'ordering and holding cost' : undefined,
                     lost: bestOutcome.summary.lostOrders,
                     points: bestOther.points,
                   }
@@ -105,7 +108,7 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
                       <th className="py-2 font-medium">Option</th>
                       <th className="py-2 text-right font-medium">OTIF</th>
                       <th className="py-2 text-right font-medium">Fill rate</th>
-                      <th className="py-2 text-right font-medium">Extra cost</th>
+                      <th className="py-2 text-right font-medium">{sizing ? 'Ordering + holding' : 'Extra cost'}</th>
                       <th className="py-2 text-right font-medium">Lost orders</th>
                     </tr>
                   </thead>
@@ -117,7 +120,7 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
                           <td className="py-2 pr-2">{o.label}</td>
                           <td className={`py-2 text-right tabular-nums ${(r.summary.otif ?? 1) < 0.9 ? 'text-[#ff8a75]' : ''}`}>{pct(r.summary.otif)}</td>
                           <td className="py-2 text-right tabular-nums">{pct(r.summary.fillRate)}</td>
-                          <td className="py-2 text-right tabular-nums">{money(r.decisionCost)}</td>
+                          <td className="py-2 text-right tabular-nums">{money(sizing ? r.stockingCost : r.decisionCost)}</td>
                           <td className="py-2 text-right tabular-nums">{r.summary.lostOrders}</td>
                         </tr>
                       );
@@ -125,7 +128,9 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
                   </tbody>
                 </table>
               </div>
-              <p className="mt-3 text-sm text-muted">Fill rate = share of ordered units that shipped by the week they were wanted. Extra cost = rush fees, credits given to customers, plus any change in what you committed to spend on parts.</p>
+              <p className="mt-3 text-sm text-muted">Fill rate = share of ordered units that shipped by the week they were wanted. {sizing
+                  ? 'Ordering + holding = the fee for every purchase order placed plus the cost of holding stock, over the simulated weeks.'
+                  : 'Extra cost = rush fees, credits given to customers, plus any change in what you committed to spend on parts.'}</p>
             </Card>
           </div>
 

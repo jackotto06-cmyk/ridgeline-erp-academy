@@ -9,6 +9,7 @@ import { assemble } from './processes/production';
 import { billedThisWeek, cancelStaleOrders, customerWeek, manualCogs, shipDueOrders } from './processes/orderToCash';
 import { matchInvoice, receivedGoodQty, refreshMatches, termsInWeeks } from './processes/procureToPay';
 import { postReceipt } from './reducer';
+import { autoReorder } from './processes/planning';
 import { weeklyKpis } from './kpis';
 
 export function advanceWeek(state: SimState): StepResult {
@@ -26,6 +27,7 @@ export function advanceWeek(state: SimState): StepResult {
   // Credit memos give back revenue in both modes.
   tally.revenue = round2(tally.revenue - billedThisWeek(s, 'credit_memo'));
   const lostOrders = cancelStaleOrders(s, events);
+  if (s.config.autoPayInvoices) autoPay(s, events);
   chargeLateFees(s, events);
   chargeWeeklyCosts(s);
   const kpis = weeklyKpis(s, { ...tally, lostOrders, shortParts });
@@ -38,6 +40,7 @@ export function advanceWeek(state: SimState): StepResult {
   customerWeek(s, events);
   generateDemand(s, demand, events);
   refreshMatches(s);
+  if (s.config.autoReorder) autoReorder(s, events);
 
   s.rng = { supply: supply.seed, demand: demand.seed };
   s.events.push(...events);
@@ -54,6 +57,20 @@ export function advanceWeeks(state: SimState, weeks: number): StepResult {
     all.push(...r.events);
   }
   return { state: current, events: all };
+}
+
+/** Accounts payable pays every matched invoice that is due. Variances still wait for a person. */
+function autoPay(s: SimState, events: SimEvent[]): void {
+  for (const inv of s.docs.invoices) {
+    if (inv.paid || inv.posted === false || inv.matchStatus !== 'matched' || inv.dueWeek > s.week) continue;
+    s.finance.cash -= inv.total;
+    s.finance.ledger.push({ week: s.week, category: 'purchase', amount: -inv.total, memo: `Paid ${inv.id}`, ref: inv.id });
+    inv.paid = true;
+    inv.paidWeek = s.week;
+    const po = s.docs.pos.find((p) => p.id === inv.poId);
+    if (po?.status === 'received' && s.docs.invoices.filter((i) => i.poId === po.id).every((i) => i.paid)) po.status = 'closed';
+    events.push({ week: s.week, kind: 'info', text: `Accounts payable paid ${inv.id} on its due date.`, ref: inv.id });
+  }
 }
 
 function chargeLateFees(s: SimState, events: SimEvent[]): void {

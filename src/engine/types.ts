@@ -7,6 +7,20 @@ import type { Action } from './actions';
 // ---------- Master data ----------
 export type MaterialType = 'raw' | 'finished';
 
+/**
+ * How MRP plans a material (the common ERP codes): PD plans from requirements,
+ * VB orders when stock falls to the reorder point, ND is not planned at all.
+ */
+export type MrpType = 'PD' | 'VB' | 'ND';
+/** Lot sizing: EX orders exactly the shortfall (lot for lot), FX orders in multiples of a fixed lot size. */
+export type LotSizing = 'EX' | 'FX';
+/**
+ * The parts of a material record each department maintains. A missing key means the view
+ * is maintained, so the company's own materials (and older saves) need no views listed.
+ */
+export type MaterialView = 'purchasing' | 'mrp' | 'accounting' | 'sales';
+export const MATERIAL_VIEWS: readonly MaterialView[] = ['purchasing', 'mrp', 'accounting', 'sales'];
+
 export type Material = {
   id: string;
   name: string;
@@ -16,8 +30,18 @@ export type Material = {
   standardCost: number;
   /** Price charged to customers (finished goods only). */
   salesPrice?: number;
-  reorderPoint?: number; // used from Module 4
-  safetyStock?: number; // used from Module 4
+  /** MRP view (Module 4). */
+  reorderPoint?: number;
+  safetyStock?: number;
+  mrpType?: MrpType;
+  lotSizing?: LotSizing;
+  fixedLotSize?: number;
+  minLotSize?: number;
+  /** Vendor that automatic reorders and MRP lead times use. Missing means the cheapest vendor. */
+  preferredVendorId?: string;
+  views?: Partial<Record<MaterialView, boolean>>;
+  /** Week the material was created in the Workbench (missing for the company's own materials). */
+  createdWeek?: number;
 };
 
 export type PaymentTerms = 'NET15' | 'NET30' | '2/10NET30';
@@ -35,6 +59,8 @@ export type Vendor = {
   paymentTerms: PaymentTerms;
   /** materialId -> unit price. A vendor only sells what is listed here. */
   prices: Record<string, number>;
+  /** Week the supplier was created in the Workbench (missing for the company's own vendors). */
+  createdWeek?: number;
 };
 
 export type Customer = {
@@ -62,6 +88,39 @@ export type PurchaseRequisition = {
   lines: DocLine[];
   note?: string;
   status: 'open' | 'approved' | 'rejected' | 'converted';
+  /** Week the material is needed (requisitions MRP created from a planned order). */
+  needWeek?: number;
+  plannedOrderId?: string;
+};
+
+/**
+ * MRP's proposal: buy (purchase) or build (production) this quantity so it is available in
+ * `week`. Open planned orders are replaced every time MRP runs; converting one makes it firm.
+ */
+export type PlannedOrder = {
+  id: string;
+  materialId: string;
+  kind: 'purchase' | 'production';
+  qty: number;
+  /** Week the material must be available. */
+  week: number;
+  /** Week the order must start: availability week minus lead time. */
+  startWeek: number;
+  status: 'open' | 'converted';
+  /** Requisition created when a purchase planned order was converted. */
+  prId?: string;
+  /** Why MRP proposed it, in words. */
+  reason: string;
+  /** MRP exception message, such as a start date in the past. */
+  exception?: string;
+};
+
+export type MrpRun = {
+  week: number;
+  /** A material id, or 'all' for a total planning run. */
+  scope: string;
+  plannedOrders: number;
+  messages: string[];
 };
 
 export type PurchaseOrder = {
@@ -78,6 +137,8 @@ export type PurchaseOrder = {
   /** Set once the vendor's on-time roll has been made, so a PO is late at most once. */
   delayRolled?: boolean;
   expedited?: boolean;
+  /** Created by the system when stock fell to the reorder point. */
+  auto?: boolean;
   lines: DocLine[];
   status: 'open' | 'shipped' | 'received' | 'closed' | 'cancelled';
 };
@@ -235,7 +296,8 @@ export type LedgerCategory =
   | 'late_fee'
   | 'overpayment'
   | 'scrap'
-  | 'refund';
+  | 'refund'
+  | 'ordering';
 
 export type LedgerEntry = {
   week: number;
@@ -292,6 +354,16 @@ export type SimConfig = {
   /** Weeks between billing and the customer paying (manual order-to-cash). */
   customerPaymentWeeks: number;
   demand: DemandStream[];
+  /** Planned independent requirements (a sales forecast) per finished good and week. MRP uses them. */
+  forecast?: { materialId: string; week: number; qty: number }[];
+  /** Weeks MRP looks ahead. */
+  mrpHorizonWeeks?: number;
+  /** Each week the system orders any part whose stock position is at or below its reorder point. */
+  autoReorder?: boolean;
+  /** Accounts payable pays matched invoices on their due week (planning rounds). */
+  autoPayInvoices?: boolean;
+  /** Cost of placing one purchase order: paperwork, receiving and freight. */
+  orderCostPerPo?: number;
 };
 
 /**
@@ -323,7 +395,7 @@ export type WeeklyKpis = {
   /** Annualized: (cost of goods sold this week x 52) / inventory value. */
   inventoryTurns: number;
   revenue: number;
-  /** Cost this week: cost of goods sold + expedite, holding, overhead, late fees, overpayments - discounts. */
+  /** Cost this week: cost of goods sold + expedite, holding, ordering, overhead, late fees, overpayments - discounts. */
   totalCost: number;
   cash: number;
   lostOrders: number;
@@ -342,6 +414,8 @@ export type Counters = {
   bil: number;
   clm: number;
   mvt: number;
+  pln: number;
+  bp: number;
 };
 
 /** Separate random streams so a supply decision never changes customer demand. */
@@ -365,7 +439,11 @@ export type SimState = {
     bills: CustomerBill[];
     claims: CustomerClaim[];
     movements: StockMovement[];
+    /** MRP planned orders. Saves from before Module 4 lack them; upgradeState adds them. */
+    plannedOrders: PlannedOrder[];
   };
+  /** Every MRP run, newest last. */
+  mrpRuns: MrpRun[];
   finance: { cash: number; ledger: LedgerEntry[] };
   counters: Counters;
   events: SimEvent[];

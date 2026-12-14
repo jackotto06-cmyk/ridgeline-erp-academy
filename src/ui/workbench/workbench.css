@@ -332,6 +332,32 @@
 .wb-scroll {
   overflow-x: auto;
 }
+.wb td.short {
+  color: var(--wb-err);
+  font-weight: 600;
+}
+.wb-cell-input.left {
+  width: 120px;
+  text-align: left;
+  text-transform: uppercase;
+}
+.wb-views label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 18px 4px 0;
+  font-weight: 500;
+}
+.wb-views label.off {
+  opacity: 0.5;
+}
+.wb-list {
+  margin: 0;
+  padding-left: 18px;
+}
+.wb-list li + li {
+  margin-top: 4px;
+}
 .wb-cell-input {
   width: 96px;
   height: 28px;

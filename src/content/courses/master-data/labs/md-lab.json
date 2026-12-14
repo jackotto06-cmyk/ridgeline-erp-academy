@@ -1,0 +1,52 @@
+{
+  "id": "md-lab",
+  "title": "Set up two new parts",
+  "scenarioId": "md-lab",
+  "startWeeks": 0,
+  "briefing": "Ridgeline is adding lights and a bell to the city bike. Someone already created the light set (LGT-SET), and Apex has a price for it, but purchasing says the system will not let them order it. Find out why and fix the record. Then set up the bell from scratch: the material, a supplier that sells it, and the first order.",
+  "tasks": [
+    {
+      "id": "light-view",
+      "text": "Fix the light set record so purchasing can order it",
+      "hint": "Try PO-CREATE for 20 LGT-SET from Apex and read the message. Then Change Material (MAT-CHANGE, SAP: MM02) and tick the view it names.",
+      "done": { "kind": "material", "materialId": "LGT-SET", "views": ["purchasing"] }
+    },
+    {
+      "id": "light-po",
+      "text": "Order 20 light sets from Apex Components",
+      "hint": "Create Purchase Order (PO-CREATE, SAP: ME21N). Supplier V-APEX.",
+      "done": { "kind": "po", "vendorId": "V-APEX", "materialId": "LGT-SET", "minQty": 20 }
+    },
+    {
+      "id": "bell",
+      "text": "Create material BELL with the purchasing, MRP and accounting views",
+      "hint": "Create Material (MAT-CREATE, SAP: MM01). Accounting needs a standard price: bells cost about $4.",
+      "done": { "kind": "material", "materialId": "BELL", "views": ["purchasing", "mrp", "accounting"], "minStandardCost": 1 }
+    },
+    {
+      "id": "bell-rop",
+      "text": "Plan bells by reorder point, reordering at 30",
+      "hint": "In the MRP view set MRP type VB and Reorder point 30. You can do it when creating the material or in MAT-CHANGE.",
+      "done": { "kind": "material", "materialId": "BELL", "mrpType": "VB", "minReorderPoint": 30 }
+    },
+    {
+      "id": "vendor",
+      "text": "Create a supplier that sells bells",
+      "hint": "Maintain Business Partner (BP, SAP: BP), Create supplier. Add a price list line for BELL.",
+      "done": { "kind": "vendor", "created": true, "sellsMaterialId": "BELL" }
+    },
+    {
+      "id": "bell-po",
+      "text": "Order 50 bells from your new supplier",
+      "hint": "PO-CREATE with the supplier number BP gave you (it starts with V-1).",
+      "done": { "kind": "po", "materialId": "BELL", "minQty": 50 }
+    }
+  ],
+  "penalties": [],
+  "passAt": 70,
+  "debrief": {
+    "text": "The light set record had no purchasing view, so the system refused every purchase order even though Apex had a price. One missing view stopped a whole process. The bell needed three things before anyone could buy it: a material record with the right views, a supplier record with a price for it, and then the order. In a real company each view belongs to a different team, which is why new parts often stall.",
+    "lessonId": "md-master-data",
+    "screen": 2
+  }
+}

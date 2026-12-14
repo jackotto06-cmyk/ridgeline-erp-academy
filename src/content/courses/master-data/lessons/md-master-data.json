@@ -1,0 +1,46 @@
+{
+  "id": "md-master-data",
+  "title": "Material and vendor master data",
+  "summary": "The records every transaction copies from, who owns each part, and what breaks when a field is wrong.",
+  "minutes": 6,
+  "screens": [
+    {
+      "title": "Records the transactions copy",
+      "body": "A purchase order does not ask you for a price, a lead time or payment terms. It **copies** them from master data:\n\n- The **material master** says what a part is, how it is valued, how it is planned and whether it can be bought or sold.\n- The **business partner** (supplier) says who you buy from, how long they take, what they charge and when you pay them.\n\nTransactions happen once. Master data is read thousands of times, so a wrong field is wrong on every order that uses it.",
+      "callout": {
+        "kind": "real-world",
+        "text": "Master data teams are often small and central. Getting a new part set up can take days because several departments each have to fill in their part of the record."
+      }
+    },
+    {
+      "title": "Views: one record, many owners",
+      "body": "A material record is split into **views**, each kept by the team that uses it:\n\n- **Purchasing**: needed before anyone can create a PO for it.\n- **MRP**: MRP type, safety stock, reorder point, lot size. Without it the part is not planned.\n- **Accounting**: the standard price that values stock and goods receipts. Without it, a receipt cannot be posted.\n- **Sales**: sales price, for products you sell. Raw materials have none.\n\nA view is added when its team is ready. Until then, the transactions that need it are blocked.",
+      "callout": {
+        "kind": "tip",
+        "text": "In the Workbench: MAT-CREATE (SAP: MM01) creates a material and MAT-CHANGE (SAP: MM02) adds views or changes planning data."
+      }
+    },
+    {
+      "title": "What breaks when a field is wrong",
+      "body": "- **Missing view**: the PO, goods receipt or sales order is refused. Work stops until someone fixes the record.\n- **Wrong standard price**: stock is valued wrongly, and price variances look bigger or smaller than they are.\n- **Wrong lead time**: MRP starts orders too late, and every one of them arrives after it is needed.\n- **Missing price on the supplier**: the system has nothing to put on the PO, so it cannot be ordered from that supplier.\n- **Duplicate supplier**: two records for one company make duplicate payments easy, which is why the system refuses a second supplier with the same name.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "A request to change a supplier's bank account is the classic invoice fraud. Real companies verify it by phone with a known contact before anyone touches the record."
+      }
+    },
+    {
+      "title": "Setting up a supplier",
+      "body": "A supplier is a **business partner** with the supplier role. The record holds the name, the **planned delivery time** MRP uses, and **payment terms** such as NET30 or 2/10NET30.\n\nWhat it sells, and at what price, lives in **purchasing info records**: one line per material. No info record, no PO: the system cannot guess a price.\n\nSo a new part needs both sides: a material with the right views, and a supplier with a price for it.",
+      "callout": {
+        "kind": "tip",
+        "text": "In the Workbench: BP creates or changes a supplier (SAP: BP; older systems used XK01 and ME11)."
+      }
+    }
+  ],
+  "keyTerms": [
+    { "term": "Master data", "definition": "Records that change rarely and are copied into transactions: materials, suppliers, customers, bills of materials." },
+    { "term": "View", "definition": "The part of a material record kept by one team, such as purchasing, MRP, accounting or sales." },
+    { "term": "Business partner", "definition": "One record for a company you deal with, with roles such as supplier or customer." },
+    { "term": "Purchasing info record", "definition": "A supplier's price and terms for one material." }
+  ]
+}

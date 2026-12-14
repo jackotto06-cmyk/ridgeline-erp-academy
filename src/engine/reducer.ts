@@ -2,9 +2,11 @@
 // Pure: the input state is never changed. A refused action returns the original
 // state with an `error`.
 
-import type { Action } from './actions';
-import type { SimEvent, SimState, StepResult, StockType } from './types';
-import { clone, getMaterial, getVendor, lineTotal, nextId, round2, upgradeState } from './state';
+import type { Action, PlanningParams } from './actions';
+import type { Material, MaterialView, PaymentTerms, SimEvent, SimState, StepResult, StockType } from './types';
+import { MATERIAL_VIEWS } from './types';
+import { clone, getMaterial, getVendor, hasView, lineTotal, nextId, round2, upgradeState } from './state';
+import { chargeOrderCost, runMrp } from './processes/planning';
 import { matchInvoice, refreshMatches } from './processes/procureToPay';
 import { available, customerName, orderQty, provableQty, recordShipment, undeliveredQty } from './processes/orderToCash';
 
@@ -37,6 +39,69 @@ function addStock(state: SimState, materialId: string, type: StockType, qty: num
   if (type === 'unrestricted') r.onHand += qty;
   else if (type === 'quality') r.quality = (r.quality ?? 0) + qty;
   else r.blocked = (r.blocked ?? 0) + qty;
+}
+
+const VIEW_NAME: Record<MaterialView, string> = { purchasing: 'purchasing', mrp: 'MRP', accounting: 'accounting', sales: 'sales' };
+const TERMS: PaymentTerms[] = ['NET15', 'NET30', '2/10NET30'];
+
+/** Refuse a transaction on a material whose record is missing a view it needs. */
+function needView(m: Material, view: MaterialView, what: string): void {
+  if (!hasView(m, view)) {
+    refuse(`Material ${m.id} is not fully maintained: the ${VIEW_NAME[view]} view is missing, so ${what}. Add the view with MAT-CHANGE (SAP: MM02).`);
+  }
+}
+
+/** Copy MRP view fields onto a material, checking each one. null clears a field. */
+function applyPlanning(draft: SimState, m: Material, p: PlanningParams): void {
+  const num = (label: string, v: number | null | undefined, key: 'safetyStock' | 'reorderPoint' | 'fixedLotSize' | 'minLotSize') => {
+    if (v === undefined) return;
+    if (v === null) {
+      delete m[key];
+      return;
+    }
+    if (!Number.isFinite(v) || v < 0) refuse(`${label} cannot be negative.`);
+    m[key] = Math.floor(v);
+  };
+  if (p.mrpType !== undefined) {
+    if (!['PD', 'VB', 'ND'].includes(p.mrpType)) refuse('MRP type must be PD, VB or ND.');
+    m.mrpType = p.mrpType;
+  }
+  if (p.lotSizing !== undefined) {
+    if (!['EX', 'FX'].includes(p.lotSizing)) refuse('Lot size must be EX or FX.');
+    m.lotSizing = p.lotSizing;
+  }
+  num('Safety stock', p.safetyStock, 'safetyStock');
+  num('Reorder point', p.reorderPoint, 'reorderPoint');
+  num('Fixed lot size', p.fixedLotSize, 'fixedLotSize');
+  num('Minimum lot size', p.minLotSize, 'minLotSize');
+  if (p.preferredVendorId !== undefined) {
+    if (p.preferredVendorId === null) delete m.preferredVendorId;
+    else {
+      const v = draft.master.vendors.find((x) => x.id === p.preferredVendorId) ?? refuse(`Vendor ${p.preferredVendorId} does not exist.`);
+      if (v.prices[m.id] === undefined) refuse(`${v.name} does not sell ${m.name.toLowerCase()}s, so it cannot be the preferred vendor.`);
+      m.preferredVendorId = v.id;
+    }
+  }
+  if (m.lotSizing === 'FX' && !(m.fixedLotSize && m.fixedLotSize > 0)) refuse('Lot size FX needs a fixed lot size above zero.');
+  if (m.mrpType === 'VB' && m.reorderPoint === undefined) refuse('MRP type VB (reorder point planning) needs a reorder point.');
+}
+
+/** Check the views a material record has are filled in. */
+function checkViews(m: Material): void {
+  if (hasView(m, 'accounting') && !(m.standardCost > 0)) refuse('The accounting view needs a standard price above zero.');
+  if (m.type === 'finished' && hasView(m, 'sales') && !((m.salesPrice ?? 0) > 0)) refuse('The sales view needs a sales price above zero.');
+  if (m.type === 'raw' && m.views?.sales) refuse('Raw materials are not sold, so they have no sales view.');
+}
+
+function checkPrices(draft: SimState, prices: Record<string, number>): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [id, price] of Object.entries(prices)) {
+    const m = draft.master.materials.find((x) => x.id === id) ?? refuse(`Material ${id} does not exist.`);
+    if (m.type !== 'raw') refuse(`${m.name} is a finished good. Suppliers sell components.`);
+    if (!(price > 0)) refuse(`Enter a price above zero for ${m.id}.`);
+    out[id] = round2(price);
+  }
+  return out;
 }
 
 class Refused extends Error {}
@@ -86,8 +151,11 @@ export function applyAction(state: SimState, action: Action): StepResult {
         const lines = action.lines.filter((l) => l.qty > 0);
         if (!lines.length) refuse('A purchase order needs at least one line.');
         for (const l of lines) {
+          const m = getMaterial(draft, l.materialId);
+          needView(m, 'purchasing', 'it cannot be ordered');
+          needView(m, 'accounting', 'the system cannot value it in stock');
           if (vendor.prices[l.materialId] === undefined) {
-            refuse(`${vendor.name} does not sell ${getMaterial(draft, l.materialId).name.toLowerCase()}s.`);
+            refuse(`${vendor.name} does not sell ${m.name.toLowerCase()}s. There is no purchasing price for it in the supplier's record.`);
           }
         }
         if (action.prId) {
@@ -113,6 +181,7 @@ export function applyAction(state: SimState, action: Action): StepResult {
           })),
           status: 'open',
         });
+        chargeOrderCost(draft, id);
         say(
           action.prId ? 'info' : 'warning',
           action.prId
@@ -148,6 +217,7 @@ export function applyAction(state: SimState, action: Action): StepResult {
       case 'postGoodsReceipt': {
         const shp = draft.docs.shipments.find((s) => s.id === action.shipmentId) ?? refuse('Shipment not found.');
         if (shp.received) refuse(`${shp.id} has already been received.`);
+        for (const l of shp.lines) needView(getMaterial(draft, l.materialId), 'accounting', 'the goods receipt cannot be valued');
         postReceipt(draft, shp.id, events, action.stockType);
         break;
       }
@@ -276,6 +346,7 @@ export function applyAction(state: SimState, action: Action): StepResult {
         for (const l of lines) {
           const m = getMaterial(draft, l.materialId);
           if (m.type !== 'finished') refuse(`${m.name} is a component. Customers can only order finished goods.`);
+          needView(m, 'sales', 'it cannot be sold');
         }
         const requestedWeek = action.requestedWeek ?? draft.week + draft.config.customerLeadWeeks;
         if (requestedWeek < draft.week) refuse('The requested delivery week is in the past.');
@@ -438,6 +509,145 @@ export function applyAction(state: SimState, action: Action): StepResult {
             : `Credit memo ${id} issued for $${total.toFixed(0)}. It comes off what ${customerName(draft, claim.customerId)} pays on ${invoice!.id}.`,
           id,
         );
+        break;
+      }
+
+      // ---------- Planning ----------
+      case 'runMrp': {
+        if (action.materialId) getMaterial(draft, action.materialId);
+        runMrp(draft, action.materialId ?? 'all', events);
+        break;
+      }
+
+      case 'convertPlannedOrder': {
+        const plo = draft.docs.plannedOrders.find((p) => p.id === action.plannedOrderId) ?? refuse('Planned order not found. MRP may have replaced it: run MRP again and use the new number.');
+        if (plo.status !== 'open') refuse(`${plo.id} is already converted.`);
+        if (plo.kind === 'production') {
+          refuse(`${plo.id} is for in-house production. It becomes a production order in Module 5; until then the shop assembles from parts in stock.`);
+        }
+        const m = getMaterial(draft, plo.materialId);
+        needView(m, 'purchasing', 'it cannot be ordered');
+        const id = nextId(draft, 'pr');
+        draft.docs.prs.push({
+          id,
+          week: draft.week,
+          needWeek: plo.week,
+          plannedOrderId: plo.id,
+          note: `From planned order ${plo.id}: needed in week ${plo.week}`,
+          status: 'open',
+          lines: [{ materialId: m.id, qty: plo.qty, unitPrice: m.standardCost }],
+        });
+        plo.status = 'converted';
+        plo.prId = id;
+        say('info', `Planned order ${plo.id} converted to requisition ${id} for ${plo.qty} ${m.name.toLowerCase()}s, needed in week ${plo.week}.`, id);
+        break;
+      }
+
+      case 'setPlanningParams': {
+        const m = getMaterial(draft, action.materialId);
+        applyPlanning(draft, m, action);
+        const p = [
+          m.mrpType && `MRP type ${m.mrpType}`,
+          m.safetyStock !== undefined && `safety stock ${m.safetyStock}`,
+          m.reorderPoint !== undefined && `reorder point ${m.reorderPoint}`,
+          m.lotSizing === 'FX' ? `fixed lot ${m.fixedLotSize}` : m.lotSizing === 'EX' ? 'lot for lot' : undefined,
+        ].filter(Boolean);
+        say('info', `Planning for ${m.name.toLowerCase()}s saved${p.length ? `: ${p.join(', ')}` : ''}.`);
+        break;
+      }
+
+      // ---------- Master data ----------
+      case 'createMaterial': {
+        const id = action.id.trim().toUpperCase();
+        if (!/^[A-Z0-9][A-Z0-9-]{1,17}$/.test(id)) refuse('A material number uses 2 to 18 letters, digits and dashes.');
+        if (draft.master.materials.some((m) => m.id === id)) refuse(`Material ${id} already exists. Change it with MAT-CHANGE (SAP: MM02).`);
+        const name = action.name.trim();
+        if (!name) refuse('Enter a description for the material.');
+        if (action.materialType !== 'raw' && action.materialType !== 'finished') refuse('Choose a material type.');
+        const views = Object.fromEntries(MATERIAL_VIEWS.map((v) => [v, !!action.views[v]])) as Record<MaterialView, boolean>;
+        if (action.materialType === 'raw') views.sales = false;
+        const m: Material = {
+          id,
+          name,
+          type: action.materialType,
+          uom: 'ea',
+          standardCost: round2(action.standardCost ?? 0),
+          ...(action.salesPrice !== undefined ? { salesPrice: round2(action.salesPrice) } : {}),
+          views,
+          createdWeek: draft.week,
+        };
+        if (views.mrp) applyPlanning(draft, m, action);
+        checkViews(m);
+        draft.master.materials.push(m);
+        draft.inventory[id] = { onHand: 0, reserved: 0, quality: 0, blocked: 0 };
+        const missing = MATERIAL_VIEWS.filter((v) => !views[v] && !(v === 'sales' && m.type === 'raw')).map((v) => VIEW_NAME[v]);
+        say(
+          missing.length ? 'warning' : 'good',
+          `Material ${id} created${missing.length ? `, without the ${missing.join(', ')} view${missing.length === 1 ? '' : 's'}` : ''}.`,
+        );
+        break;
+      }
+
+      case 'changeMaterial': {
+        const m = getMaterial(draft, action.materialId);
+        if (action.name !== undefined) {
+          if (!action.name.trim()) refuse('The description cannot be empty.');
+          m.name = action.name.trim();
+        }
+        if (action.views) {
+          m.views = { ...(m.views ?? {}) };
+          for (const v of MATERIAL_VIEWS) {
+            if (action.views[v] === undefined) continue;
+            if (action.views[v] === false && hasView(m, v)) refuse(`A view cannot be removed once it is maintained. Ask master data to flag the material for deletion instead.`);
+            m.views[v] = action.views[v];
+          }
+        }
+        if (action.standardCost !== undefined) m.standardCost = round2(action.standardCost);
+        if (action.salesPrice !== undefined) m.salesPrice = round2(action.salesPrice);
+        applyPlanning(draft, m, action);
+        checkViews(m);
+        say('good', `Material ${m.id} changed.`);
+        break;
+      }
+
+      case 'createVendor': {
+        const name = action.name.trim();
+        if (!name) refuse('Enter the supplier name.');
+        if (draft.master.vendors.some((v) => v.name.toLowerCase() === name.toLowerCase())) refuse(`${name} already exists as a supplier. Duplicate supplier records lead to duplicate payments.`);
+        const lead = Math.floor(action.leadTimeWeeks);
+        if (!(lead >= 1 && lead <= 12)) refuse('Planned delivery time must be 1 to 12 weeks.');
+        if (!TERMS.includes(action.paymentTerms)) refuse('Choose payment terms: NET15, NET30 or 2/10NET30.');
+        const prices = checkPrices(draft, action.prices);
+        const id = nextId(draft, 'bp');
+        draft.master.vendors.push({
+          id,
+          name,
+          leadTimeWeeks: lead,
+          onTimeRate: 0.95,
+          qualityRate: 1,
+          invoiceErrorRate: 0,
+          paymentTerms: action.paymentTerms,
+          prices,
+          createdWeek: draft.week,
+        });
+        const n = Object.keys(prices).length;
+        say(n ? 'good' : 'warning', n ? `Supplier ${id} created for ${name}.` : `Supplier ${id} created for ${name}, but with no material prices it cannot be ordered from.`, id);
+        break;
+      }
+
+      case 'changeVendor': {
+        const v = getVendor(draft, action.vendorId);
+        if (action.leadTimeWeeks !== undefined) {
+          const lead = Math.floor(action.leadTimeWeeks);
+          if (!(lead >= 1 && lead <= 12)) refuse('Planned delivery time must be 1 to 12 weeks.');
+          v.leadTimeWeeks = lead;
+        }
+        if (action.paymentTerms !== undefined) {
+          if (!TERMS.includes(action.paymentTerms)) refuse('Choose payment terms: NET15, NET30 or 2/10NET30.');
+          v.paymentTerms = action.paymentTerms;
+        }
+        if (action.prices) v.prices = { ...v.prices, ...checkPrices(draft, action.prices) };
+        say('good', `Supplier ${v.id} (${v.name}) changed.`, v.id);
         break;
       }
 

@@ -1,0 +1,60 @@
+{
+  "id": "mrp-lab",
+  "title": "Plan parts for Metro's 30 bikes",
+  "scenarioId": "mrp-lab",
+  "startWeeks": 0,
+  "briefing": "It is week 5. Metro Bike Share has ordered 30 city bikes for week 7, and sales forecasts 10 more for week 8. Ridgeline has 8 bikes built, and the parts shelf is thin. Let MRP work out what to buy and when, then turn its proposals into requisitions and purchase orders that arrive in time.",
+  "tasks": [
+    {
+      "id": "bom",
+      "text": "Look at what a city bike is made of",
+      "hint": "Display Bill of Materials (BOM-DISPLAY, SAP: CS03) for BIKE-CITY.",
+      "done": { "kind": "opened", "app": "bom" }
+    },
+    {
+      "id": "run",
+      "text": "Run MRP for the whole plant",
+      "hint": "Run MRP (MRP-RUN, SAP: MD01N). Leave Material blank and press Execute.",
+      "done": { "kind": "mrpRun" }
+    },
+    {
+      "id": "list",
+      "text": "Read the stock/requirements list for frames",
+      "hint": "Stock/Requirements List (MRP-LIST, SAP: MD04) for FRM-CITY. Find where available stock goes short.",
+      "done": { "kind": "opened", "app": "mrp-list" }
+    },
+    {
+      "id": "frames",
+      "text": "Convert a frame planned order into a purchase requisition",
+      "hint": "In MRP-LIST for FRM-CITY, press Convert to req. on the planned order for week 7.",
+      "done": { "kind": "plannedOrder", "materialId": "FRM-CITY", "status": ["converted"] }
+    },
+    {
+      "id": "drives",
+      "text": "Convert a drivetrain planned order into a purchase requisition",
+      "hint": "MRP-LIST for DRV-KIT. Note the exception: the cheapest supplier needs 3 weeks.",
+      "done": { "kind": "plannedOrder", "materialId": "DRV-KIT", "status": ["converted"] }
+    },
+    {
+      "id": "po-frames",
+      "text": "Release the frame requisition and order it from a supplier that can deliver by week 7",
+      "hint": "Release it in PR-RELEASE (ME54N), then PO-CREATE (ME21N) with the requisition. Summit delivers in 2 weeks; Coastal needs 3.",
+      "done": { "kind": "po", "vendorId": "V-SUMMIT", "materialId": "FRM-CITY", "withRequisition": true }
+    },
+    {
+      "id": "po-drives",
+      "text": "Order the drivetrain kits the same way, from a supplier that can deliver by week 7",
+      "hint": "Apex Components delivers in 1 week. Reference the released requisition on the PO.",
+      "done": { "kind": "po", "vendorId": "V-APEX", "materialId": "DRV-KIT", "withRequisition": true }
+    }
+  ],
+  "penalties": [
+    { "audit": "posWithoutRequisition", "points": 10, "text": "A purchase order was created without a requisition." }
+  ],
+  "passAt": 70,
+  "debrief": {
+    "text": "MRP started from the 30 bikes ordered and the 10 forecast, took off the 8 bikes in stock, and exploded the other 32 through the bill of materials into frames, wheel sets and drivetrains. Wheels were covered. Frames and drivetrains were short, and MRP flagged that the cheapest supplier's lead time made week 7 impossible. Choosing faster suppliers for the urgent orders is the planner's call; MRP only proposes.",
+    "lessonId": "plan-mrp",
+    "screen": 2
+  }
+}

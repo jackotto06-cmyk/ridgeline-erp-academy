@@ -192,7 +192,7 @@ export function RunDebrief({ state, results, chains, tips, points, prediction, p
   );
 }
 
-export type Alternative = { label: string; otif: string; cost: string; lost: number; points: number };
+export type Alternative = { label: string; otif: string; cost: string; costLabel?: string; lost: number; points: number };
 
 /** Lighter debrief for a single decision: why it turned out this way, and what the best other option did. */
 export function DecisionDebrief({ state, chains, best, tip }: {
@@ -216,7 +216,7 @@ export function DecisionDebrief({ state, chains, best, tip }: {
           {best && (
             <div className="rounded-lg border border-line bg-paper p-3 text-base">
               <div className="text-sm font-medium text-muted">If you had chosen “{best.label}”</div>
-              <p>OTIF {best.otif}, extra cost {best.cost}, {best.lost} lost order{best.lost === 1 ? '' : 's'}, worth {best.points} points.</p>
+              <p>OTIF {best.otif}, {best.costLabel ?? 'extra cost'} {best.cost}, {best.lost} lost order{best.lost === 1 ? '' : 's'}, worth {best.points} points.</p>
             </div>
           )}
           {tip && <LessonTip tip={tip} />}

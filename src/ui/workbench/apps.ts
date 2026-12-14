@@ -18,7 +18,13 @@ export type AppId =
   | 'dlv-gi'
   | 'claims'
   | 'bill-create'
-  | 'ar';
+  | 'ar'
+  | 'mrp-run'
+  | 'mrp-list'
+  | 'bom'
+  | 'mat-create'
+  | 'mat-change'
+  | 'bp';
 
 export type WbApp = {
   id: AppId;
@@ -198,6 +204,59 @@ export const APPS: WbApp[] = [
     group: 'Billing',
     count: (s) => s.docs.bills.filter((b) => b.kind === 'invoice' && !b.cleared).length,
   },
+  {
+    id: 'mrp-run',
+    code: 'MRP-RUN',
+    sap: 'MD01N',
+    title: 'Run MRP',
+    subtitle: 'Planned orders open',
+    group: 'Planning',
+    count: (s) => s.docs.plannedOrders.filter((p) => p.status === 'open').length,
+  },
+  {
+    id: 'mrp-list',
+    code: 'MRP-LIST',
+    sap: 'MD04',
+    title: 'Stock/Requirements List',
+    subtitle: 'Exception messages',
+    group: 'Planning',
+    count: (s) => s.docs.plannedOrders.filter((p) => p.status === 'open' && p.exception).length,
+    alert: true,
+  },
+  {
+    id: 'bom',
+    code: 'BOM-DISPLAY',
+    sap: 'CS03',
+    title: 'Display Bill of Materials',
+    subtitle: 'What a bike is made of',
+    group: 'Planning',
+  },
+  {
+    id: 'mat-create',
+    code: 'MAT-CREATE',
+    sap: 'MM01',
+    title: 'Create Material',
+    subtitle: 'New material record',
+    group: 'Master data',
+  },
+  {
+    id: 'mat-change',
+    code: 'MAT-CHANGE',
+    sap: 'MM02',
+    title: 'Change Material',
+    subtitle: 'Views and planning data',
+    group: 'Master data',
+    count: (s) => s.master.materials.length,
+  },
+  {
+    id: 'bp',
+    code: 'BP',
+    sap: 'BP',
+    title: 'Maintain Business Partner',
+    subtitle: 'Suppliers',
+    group: 'Master data',
+    count: (s) => s.master.vendors.length,
+  },
 ];
 
 export function findApp(input: string): WbApp | undefined {
@@ -215,4 +274,15 @@ const SAP_ALIASES: Record<string, WbApp | undefined> = {
   VLPOD: APPS.find((a) => a.id === 'claims'),
   MB1B: APPS.find((a) => a.id === 'stock-move'),
   MIGO_TR: APPS.find((a) => a.id === 'stock-move'),
+  MD01: APPS.find((a) => a.id === 'mrp-run'),
+  MD02: APPS.find((a) => a.id === 'mrp-run'),
+  MD03: APPS.find((a) => a.id === 'mrp-run'),
+  MD05: APPS.find((a) => a.id === 'mrp-list'),
+  MD06: APPS.find((a) => a.id === 'mrp-list'),
+  CS02: APPS.find((a) => a.id === 'bom'),
+  MM03: APPS.find((a) => a.id === 'mat-change'),
+  XK01: APPS.find((a) => a.id === 'bp'),
+  XK02: APPS.find((a) => a.id === 'bp'),
+  MK01: APPS.find((a) => a.id === 'bp'),
+  ME11: APPS.find((a) => a.id === 'bp'),
 };

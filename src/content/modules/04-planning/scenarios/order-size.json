@@ -1,0 +1,28 @@
+{
+  "id": "order-size",
+  "title": "How many wheel sets per order",
+  "seed": 77,
+  "startWeek": 1,
+  "cash": 30000,
+  "inventory": { "BIKE-CITY": 10, "FRM-CITY": 40, "WHL-SET": 20, "DRV-KIT": 40 },
+  "config": {
+    "finishedGoodsTarget": 0,
+    "weeklyOverhead": 0,
+    "autoReceive": true,
+    "autoReorder": true,
+    "autoPayInvoices": true,
+    "orderCostPerPo": 50,
+    "demand": [
+      { "materialId": "BIKE-CITY", "customerIds": ["C-METRO"], "meanPerWeek": 10, "variability": 0, "orderSize": 10 }
+    ]
+  },
+  "vendorOverrides": {
+    "V-SUMMIT": { "onTimeRate": 1, "qualityRate": 1, "invoiceErrorRate": 0 },
+    "V-APEX": { "onTimeRate": 1, "qualityRate": 1, "invoiceErrorRate": 0 }
+  },
+  "materialOverrides": {
+    "FRM-CITY": { "mrpType": "VB", "reorderPoint": 30, "lotSizing": "FX", "fixedLotSize": 40, "preferredVendorId": "V-SUMMIT" },
+    "WHL-SET": { "mrpType": "VB", "reorderPoint": 15, "lotSizing": "FX", "fixedLotSize": 20, "preferredVendorId": "V-APEX" },
+    "DRV-KIT": { "mrpType": "VB", "reorderPoint": 20, "lotSizing": "FX", "fixedLotSize": 40, "preferredVendorId": "V-APEX" }
+  }
+}
