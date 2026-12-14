@@ -2,7 +2,7 @@
 // Tasks are checked against the simulation state, not against clicks, so any
 // valid path through the Workbench counts.
 
-import { advanceWeeks, createInitialState, type ScenarioSpec, type SimState } from '../engine';
+import { advanceWeeks, createInitialState, hasView, type ScenarioSpec, type SimState } from '../engine';
 import type { Lab, LabCheck } from '../content/schema';
 
 export function createLabState(lab: Lab, scenario: ScenarioSpec, master: SimState['master']): SimState {
@@ -81,6 +81,34 @@ export function isCheckMet(state: SimState, opened: readonly string[], check: La
       const qty = !rec ? 0 : check.stockType === 'unrestricted' ? rec.onHand : check.stockType === 'quality' ? rec.quality ?? 0 : rec.blocked ?? 0;
       return qty >= (check.min ?? 0) && qty <= (check.max ?? Infinity);
     }
+    case 'material': {
+      const m = state.master.materials.find((x) => x.id === check.materialId);
+      return (
+        !!m &&
+        (!check.views || check.views.every((v) => hasView(m, v))) &&
+        (!check.materialType || m.type === check.materialType) &&
+        (!check.mrpType || (m.mrpType ?? 'PD') === check.mrpType) &&
+        (check.minSafetyStock === undefined || (m.safetyStock ?? 0) >= check.minSafetyStock) &&
+        (check.minReorderPoint === undefined || (m.reorderPoint ?? 0) >= check.minReorderPoint) &&
+        (check.minStandardCost === undefined || m.standardCost >= check.minStandardCost)
+      );
+    }
+    case 'vendor':
+      return state.master.vendors.some(
+        (v) =>
+          (!check.created || v.createdWeek !== undefined) &&
+          (!check.sellsMaterialId || v.prices[check.sellsMaterialId] !== undefined) &&
+          (!check.paymentTerms || v.paymentTerms === check.paymentTerms),
+      );
+    case 'mrpRun':
+      return (state.mrpRuns ?? []).some((r) => !check.materialId || r.scope === 'all' || r.scope === check.materialId);
+    case 'plannedOrder':
+      return (state.docs.plannedOrders ?? []).some(
+        (p) =>
+          (!check.materialId || p.materialId === check.materialId) &&
+          (!check.status || check.status.includes(p.status)) &&
+          (!check.planKind || p.kind === check.planKind),
+      );
     case 'movement': {
       const matching = (docs.movements ?? []).filter(
         (m) =>

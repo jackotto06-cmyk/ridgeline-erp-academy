@@ -32,7 +32,7 @@ export const SCREENS: Record<AppId, () => React.JSX.Element> = {
 
 /** Engine messages use short ids (PO-4501); show them as document numbers. */
 export const withDocNos = (text: string) =>
-  text.replace(/\b(?:PR|PO|SHP|GR|INV|SO|DLV|BIL|CLM|MVT)-\d+\b/g, (id) => (id.startsWith('PO-') ? `PO ${docNo(id)}` : docNo(id))).replace(/\bPO PO /g, 'PO ');
+  text.replace(/\b(?:PR|PO|SHP|GR|INV|SO|DLV|BIL|CLM|MVT|PLO)-\d+\b/g, (id) => (id.startsWith('PO-') ? `PO ${docNo(id)}` : docNo(id))).replace(/\bPO PO /g, 'PO ');
 
 type Props = {
   state: SimState;

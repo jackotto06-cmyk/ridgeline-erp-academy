@@ -76,6 +76,11 @@ export function moduleOf(itemId: string): ModuleDef | undefined {
   return modules.find((m) => m.sequence.some((s) => s.id === itemId));
 }
 
+/** Materials that exist only in one scenario. */
+function labMaterials(scenarioId: string): Set<string> {
+  return new Set((scenarios.get(scenarioId)?.extraMaterials ?? []).map((m) => m.id));
+}
+
 /** Check that every id a file points at exists. Returns a list of problems. */
 export function crossCheck(): string[] {
   const problems: string[] = [];
@@ -141,12 +146,20 @@ export function crossCheck(): string[] {
     if (lab.debrief) checkLessonLink(`Lab ${lab.id} debrief`, lab.debrief.lessonId, lab.debrief.screen);
     for (const t of lab.tasks) {
       const d = t.done;
-      if ('materialId' in d && d.materialId && !materialIds.has(d.materialId)) problems.push(`Lab ${lab.id} task ${t.id}: unknown material ${d.materialId}`);
+      // A material check may name a material the student creates in the lab.
+      if (d.kind !== 'material' && 'materialId' in d && d.materialId && !materialIds.has(d.materialId) && !labMaterials(lab.scenarioId).has(d.materialId)) problems.push(`Lab ${lab.id} task ${t.id}: unknown material ${d.materialId}`);
       if ('vendorId' in d && d.vendorId && !vendorIds.has(d.vendorId)) problems.push(`Lab ${lab.id} task ${t.id}: unknown vendor ${d.vendorId}`);
     }
   }
   for (const s of scenarios.values()) {
-    for (const id of Object.keys(s.inventory)) if (!materialIds.has(id)) problems.push(`Scenario ${s.id}: unknown material ${id}`);
+    const known = new Set([...materialIds, ...(s.extraMaterials ?? []).map((m) => m.id)]);
+    for (const id of Object.keys(s.materialOverrides ?? {})) if (!materialIds.has(id)) problems.push(`Scenario ${s.id}: overrides unknown material ${id}`);
+    for (const [v, o] of Object.entries(s.vendorOverrides ?? {})) {
+      if (!vendorIds.has(v)) problems.push(`Scenario ${s.id}: overrides unknown vendor ${v}`);
+      for (const id of Object.keys(o.prices ?? {})) if (!known.has(id)) problems.push(`Scenario ${s.id}: vendor ${v} prices unknown material ${id}`);
+    }
+    for (const f of s.config?.forecast ?? []) if (!known.has(f.materialId)) problems.push(`Scenario ${s.id}: forecast for unknown material ${f.materialId}`);
+    for (const id of Object.keys(s.inventory)) if (!known.has(id)) problems.push(`Scenario ${s.id}: unknown material ${id}`);
     for (const po of s.openPurchaseOrders ?? []) if (!vendorIds.has(po.vendorId)) problems.push(`Scenario ${s.id}: unknown vendor ${po.vendorId}`);
     for (const so of s.openSalesOrders ?? []) if (!customerIds.has(so.customerId)) problems.push(`Scenario ${s.id}: unknown customer ${so.customerId}`);
     for (const d of s.config?.demand ?? []) {

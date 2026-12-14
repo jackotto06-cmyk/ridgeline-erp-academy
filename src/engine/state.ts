@@ -3,6 +3,7 @@ import type {
   Counters,
   MasterData,
   Material,
+  MaterialView,
   SimConfig,
   SimState,
   Vendor,
@@ -33,6 +34,10 @@ export type ScenarioSpec = {
   config?: Partial<SimConfig>;
   inventory: Record<string, number>;
   vendorOverrides?: Record<string, Partial<Omit<Vendor, 'id'>>>;
+  /** Changes to the company's materials for this scenario (planning settings, missing views). */
+  materialOverrides?: Record<string, Partial<Omit<Material, 'id'>>>;
+  /** Materials that exist only in this scenario. */
+  extraMaterials?: Material[];
   openPurchaseOrders?: {
     id?: string;
     vendorId: string;
@@ -70,14 +75,18 @@ export type ScenarioSpec = {
   }[];
 };
 
-const EMPTY_COUNTERS: Counters = { pr: 1000, po: 4500, shp: 700, gr: 5000, inv: 8800, so: 2000, dlv: 3000, bil: 6000, clm: 400, mvt: 7000 };
+const EMPTY_COUNTERS: Counters = { pr: 1000, po: 4500, shp: 700, gr: 5000, inv: 8800, so: 2000, dlv: 3000, bil: 6000, clm: 400, mvt: 7000, pln: 1000, bp: 100000 };
 
 export function createInitialState(master: MasterData, scenario: ScenarioSpec): SimState {
   const week = scenario.startWeek ?? 1;
   const vendors = master.vendors.map((v) => ({ ...v, ...(scenario.vendorOverrides?.[v.id] ?? {}) }));
+  const materials = [
+    ...master.materials.map((m) => ({ ...m, ...(scenario.materialOverrides?.[m.id] ?? {}) })),
+    ...(scenario.extraMaterials ?? []),
+  ];
 
   const inventory: SimState['inventory'] = {};
-  for (const m of master.materials) {
+  for (const m of materials) {
     inventory[m.id] = {
       onHand: scenario.inventory[m.id] ?? 0,
       reserved: 0,
@@ -89,10 +98,11 @@ export function createInitialState(master: MasterData, scenario: ScenarioSpec): 
   const state: SimState = {
     week,
     rng: { demand: scenario.seed, supply: scenario.seed * 31 + 7 },
-    master: { ...master, vendors },
+    master: { ...master, vendors, materials },
     config: { ...DEFAULT_CONFIG, ...(scenario.config ?? {}) },
     inventory,
-    docs: { prs: [], pos: [], shipments: [], receipts: [], invoices: [], salesOrders: [], deliveries: [], bills: [], claims: [], movements: [] },
+    docs: { prs: [], pos: [], shipments: [], receipts: [], invoices: [], salesOrders: [], deliveries: [], bills: [], claims: [], movements: [], plannedOrders: [] },
+    mrpRuns: [],
     finance: { cash: scenario.cash, ledger: [] },
     counters: { ...EMPTY_COUNTERS },
     events: [],
@@ -195,7 +205,8 @@ export function createInitialState(master: MasterData, scenario: ScenarioSpec): 
 
 /**
  * Bring a state saved by an older version up to date: Module 3 added order-to-cash
- * documents, stock types and two audit tallies. Safe to call on any state; returns the same object.
+ * documents, stock types and two audit tallies; Module 4 added planned orders and MRP runs.
+ * Safe to call on any state; returns the same object.
  */
 export function upgradeState(state: SimState): SimState {
   const d = state.docs as Partial<SimState['docs']> & SimState['docs'];
@@ -203,11 +214,15 @@ export function upgradeState(state: SimState): SimState {
   d.bills ??= [];
   d.claims ??= [];
   d.movements ??= [];
+  d.plannedOrders ??= [];
+  (state as Partial<SimState> & SimState).mrpRuns ??= [];
   const c = state.counters as Partial<Counters> & Counters;
   c.dlv ??= EMPTY_COUNTERS.dlv;
   c.bil ??= EMPTY_COUNTERS.bil;
   c.clm ??= EMPTY_COUNTERS.clm;
   c.mvt ??= EMPTY_COUNTERS.mvt;
+  c.pln ??= EMPTY_COUNTERS.pln;
+  c.bp ??= EMPTY_COUNTERS.bp;
   state.audit.creditsWithoutProof ??= 0;
   state.audit.validClaimsRejected ??= 0;
   state.config.customerPaymentWeeks ??= DEFAULT_CONFIG.customerPaymentWeeks;
@@ -229,6 +244,8 @@ const PREFIX: Record<keyof Counters, string> = {
   bil: 'BIL',
   clm: 'CLM',
   mvt: 'MVT',
+  pln: 'PLO',
+  bp: 'V',
 };
 
 /** Mutates the counters of a draft state and returns the next document id. */
@@ -241,6 +258,11 @@ export function getMaterial(state: SimState, id: string): Material {
   const m = state.master.materials.find((x) => x.id === id);
   if (!m) throw new Error(`Unknown material ${id}`);
   return m;
+}
+
+/** Whether a department has maintained its view of the material. Missing views count as maintained. */
+export function hasView(material: Material, view: MaterialView): boolean {
+  return material.views?.[view] !== false;
 }
 
 export function getVendor(state: SimState, id: string): Vendor {

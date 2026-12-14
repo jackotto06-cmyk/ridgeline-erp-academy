@@ -3,7 +3,7 @@ export * from './types';
 export * from './actions';
 export { applyAction } from './reducer';
 export { advanceWeek, advanceWeeks } from './tick';
-export { createInitialState, DEFAULT_CONFIG, getMaterial, getVendor, inventoryValue, onOrder, lineTotal, upgradeState, totalStock } from './state';
+export { createInitialState, DEFAULT_CONFIG, getMaterial, getVendor, hasView, inventoryValue, onOrder, lineTotal, upgradeState, totalStock } from './state';
 export type { ScenarioSpec } from './state';
 export { weeklyKpis, summarizeRun } from './kpis';
 export type { RunSummary } from './kpis';
@@ -31,3 +31,17 @@ export { buildDocFlow, buildDocFlows, startWeek, FLOW_STEPS, SALES_FLOW_STEPS, A
 export type { DocFlow, FlowStep, FlowStepKind, FlowStatus } from './docFlow';
 export { explainRun } from './debrief';
 export type { CauseChain, ChainLink, DebriefKpi, FixKind, ExplainOptions } from './debrief';
+export {
+  planningOf,
+  procurementKind,
+  sourceVendor,
+  leadTimeOf,
+  lotSize,
+  reorderQty,
+  stockPosition,
+  stockRequirements,
+  holdingCostPerYear,
+  eoq,
+  DEFAULT_MRP_HORIZON,
+} from './processes/planning';
+export type { PlanningView, ReqRow, ReqRowKind } from './processes/planning';

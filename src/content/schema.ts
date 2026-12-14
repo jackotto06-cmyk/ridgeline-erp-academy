@@ -57,6 +57,20 @@ export const lessonSchema = z.object({
 // ---------- Engine actions (mirror of engine/actions.ts) ----------
 const qtyLine = z.object({ materialId: z.string(), qty: z.number().int().positive() });
 const stockType = z.enum(['unrestricted', 'quality', 'blocked']);
+const mrpType = z.enum(['PD', 'VB', 'ND']);
+const lotSizing = z.enum(['EX', 'FX']);
+const paymentTerms = z.enum(['NET15', 'NET30', '2/10NET30']);
+const materialView = z.enum(['purchasing', 'mrp', 'accounting', 'sales']);
+const views = z.partialRecord(materialView, z.boolean());
+const planningFields = {
+  mrpType: mrpType.optional(),
+  safetyStock: z.number().int().nonnegative().nullable().optional(),
+  reorderPoint: z.number().int().nonnegative().nullable().optional(),
+  lotSizing: lotSizing.optional(),
+  fixedLotSize: z.number().int().nonnegative().nullable().optional(),
+  minLotSize: z.number().int().nonnegative().nullable().optional(),
+  preferredVendorId: z.string().nullable().optional(),
+};
 
 export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('createRequisition'), lines: z.array(qtyLine).min(1), note: z.string().optional() }),
@@ -79,6 +93,36 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('approveClaim'), claimId: z.string(), qty: z.number().int().positive() }),
   z.object({ type: z.literal('rejectClaim'), claimId: z.string() }),
   z.object({ type: z.literal('createCreditMemo'), claimId: z.string() }),
+  z.object({ type: z.literal('runMrp'), materialId: z.string().optional() }),
+  z.object({ type: z.literal('convertPlannedOrder'), plannedOrderId: z.string() }),
+  z.object({ type: z.literal('setPlanningParams'), materialId: z.string(), ...planningFields }),
+  z.object({
+    type: z.literal('createMaterial'),
+    id: z.string(),
+    name: z.string(),
+    materialType: z.enum(['raw', 'finished']),
+    views,
+    standardCost: z.number().optional(),
+    salesPrice: z.number().optional(),
+    ...planningFields,
+  }),
+  z.object({
+    type: z.literal('changeMaterial'),
+    materialId: z.string(),
+    name: z.string().optional(),
+    views: views.optional(),
+    standardCost: z.number().optional(),
+    salesPrice: z.number().optional(),
+    ...planningFields,
+  }),
+  z.object({ type: z.literal('createVendor'), name: z.string(), leadTimeWeeks: z.number().int(), paymentTerms, prices: z.record(z.string(), z.number()) }),
+  z.object({
+    type: z.literal('changeVendor'),
+    vendorId: z.string(),
+    leadTimeWeeks: z.number().int().optional(),
+    paymentTerms: paymentTerms.optional(),
+    prices: z.record(z.string(), z.number()).optional(),
+  }),
 ]);
 
 // ---------- Scenarios ----------
@@ -114,6 +158,11 @@ export const scenarioSchema = z.object({
       priorityCustomerId: z.string(),
       customerPaymentWeeks: z.number().int().positive(),
       demand: z.array(demandStream),
+      forecast: z.array(z.object({ materialId: z.string(), week: z.number().int(), qty: z.number().int().nonnegative() })),
+      mrpHorizonWeeks: z.number().int().positive(),
+      autoReorder: z.boolean(),
+      autoPayInvoices: z.boolean(),
+      orderCostPerPo: z.number().nonnegative(),
     })
     .partial()
     .optional(),
@@ -127,8 +176,41 @@ export const scenarioSchema = z.object({
           onTimeRate: z.number().min(0).max(1),
           qualityRate: z.number().min(0).max(1),
           invoiceErrorRate: z.number().min(0).max(1),
+          prices: z.record(z.string(), z.number().positive()),
         })
         .partial(),
+    )
+    .optional(),
+  materialOverrides: z
+    .record(
+      z.string(),
+      z
+        .object({
+          name: z.string(),
+          standardCost: z.number().positive(),
+          views,
+          mrpType,
+          safetyStock: z.number().int().nonnegative(),
+          reorderPoint: z.number().int().nonnegative(),
+          lotSizing,
+          fixedLotSize: z.number().int().positive(),
+          minLotSize: z.number().int().nonnegative(),
+          preferredVendorId: z.string(),
+        })
+        .partial(),
+    )
+    .optional(),
+  extraMaterials: z
+    .array(
+      z.object({
+        id: z.string().regex(/^[A-Z0-9][A-Z0-9-]{1,17}$/),
+        name: z.string().min(1),
+        type: z.enum(['raw', 'finished']),
+        uom: z.literal('ea').default('ea'),
+        standardCost: z.number().nonnegative(),
+        salesPrice: z.number().positive().optional(),
+        views: views.optional(),
+      }),
     )
     .optional(),
   openPurchaseOrders: z
@@ -241,6 +323,7 @@ export const exceptionHuntSchema = z.object({
 });
 
 const kpiId = z.enum([
+  'orderingCost',
   'otif',
   'fillRate',
   'totalCost',
@@ -375,6 +458,31 @@ export const labCheckSchema = z.discriminatedUnion('kind', [
     stockType,
     min: z.number().int().nonnegative().optional(),
     max: z.number().int().nonnegative().optional(),
+  }),
+  z.object({
+    kind: z.literal('material'),
+    materialId: z.string(),
+    /** Views the record must have. */
+    views: z.array(materialView).optional(),
+    materialType: z.enum(['raw', 'finished']).optional(),
+    mrpType: mrpType.optional(),
+    minSafetyStock: z.number().int().nonnegative().optional(),
+    minReorderPoint: z.number().int().nonnegative().optional(),
+    minStandardCost: z.number().nonnegative().optional(),
+  }),
+  z.object({
+    kind: z.literal('vendor'),
+    /** Only suppliers created during the lab count. */
+    created: z.boolean().optional(),
+    sellsMaterialId: z.string().optional(),
+    paymentTerms: paymentTerms.optional(),
+  }),
+  z.object({ kind: z.literal('mrpRun'), materialId: z.string().optional() }),
+  z.object({
+    kind: z.literal('plannedOrder'),
+    materialId: z.string().optional(),
+    status: z.array(z.enum(['open', 'converted'])).optional(),
+    planKind: z.enum(['purchase', 'production']).optional(),
   }),
   z.object({
     kind: z.literal('movement'),
