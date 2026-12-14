@@ -1,6 +1,6 @@
 // Every decision the player can make inside a week.
 
-import type { StockType } from './types';
+import type { LotSizing, MaterialType, MaterialView, MrpType, PaymentTerms, StockType } from './types';
 
 export type QtyLine = { materialId: string; qty: number };
 
@@ -28,7 +28,45 @@ export type Action =
   /** Accept a customer claim for some or all of the units: creates a credit memo request. */
   | { type: 'approveClaim'; claimId: string; qty: number }
   | { type: 'rejectClaim'; claimId: string }
-  | { type: 'createCreditMemo'; claimId: string };
+  | { type: 'createCreditMemo'; claimId: string }
+  // ----- Planning (Module 4) -----
+  /** Run MRP for one material, or for every material when materialId is missing. */
+  | { type: 'runMrp'; materialId?: string }
+  /** Turn a purchase planned order into a purchase requisition. */
+  | { type: 'convertPlannedOrder'; plannedOrderId: string }
+  /** Change the MRP view of a material: how it is planned and how much is ordered. */
+  | ({ type: 'setPlanningParams'; materialId: string } & PlanningParams)
+  // ----- Master data -----
+  | {
+      type: 'createMaterial';
+      id: string;
+      name: string;
+      materialType: MaterialType;
+      views: Partial<Record<MaterialView, boolean>>;
+      standardCost?: number;
+      salesPrice?: number;
+    } & PlanningParams
+  | {
+      type: 'changeMaterial';
+      materialId: string;
+      name?: string;
+      views?: Partial<Record<MaterialView, boolean>>;
+      standardCost?: number;
+      salesPrice?: number;
+    } & PlanningParams
+  | { type: 'createVendor'; name: string; leadTimeWeeks: number; paymentTerms: PaymentTerms; prices: Record<string, number> }
+  | { type: 'changeVendor'; vendorId: string; leadTimeWeeks?: number; paymentTerms?: PaymentTerms; prices?: Record<string, number> };
+
+/** MRP view fields. null clears a value. */
+export type PlanningParams = {
+  mrpType?: MrpType;
+  safetyStock?: number | null;
+  reorderPoint?: number | null;
+  lotSizing?: LotSizing;
+  fixedLotSize?: number | null;
+  minLotSize?: number | null;
+  preferredVendorId?: string | null;
+};
 
 export type ActionType = Action['type'];
 
@@ -53,4 +91,11 @@ export const ACTION_TYPES: readonly ActionType[] = [
   'approveClaim',
   'rejectClaim',
   'createCreditMemo',
+  'runMrp',
+  'convertPlannedOrder',
+  'setPlanningParams',
+  'createMaterial',
+  'changeMaterial',
+  'createVendor',
+  'changeVendor',
 ];

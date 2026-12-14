@@ -2,7 +2,39 @@
   "id": "planning",
   "number": 4,
   "title": "Planning",
-  "summary": "Decide what to buy and when before anyone asks: forecasting, MRP, safety stock and reorder points.",
-  "status": "coming-soon",
-  "topics": ["Forecasting", "MRP", "Safety stock", "Reorder points"]
+  "summary": "Decide what to buy and when before anyone asks: MRP and the bill of materials, safety stock, reorder points and order sizes.",
+  "status": "available",
+  "topics": [
+    "MRP",
+    "BOM explosion",
+    "Safety stock",
+    "Reorder points",
+    "EOQ"
+  ],
+  "sequence": [
+    {
+      "kind": "lesson",
+      "id": "plan-mrp"
+    },
+    {
+      "kind": "activity",
+      "id": "plan-mrp-steps"
+    },
+    {
+      "kind": "lesson",
+      "id": "plan-safety-stock"
+    },
+    {
+      "kind": "lesson",
+      "id": "plan-eoq"
+    },
+    {
+      "kind": "activity",
+      "id": "plan-order-size"
+    },
+    {
+      "kind": "activity",
+      "id": "plan-safety-stock-round"
+    }
+  ]
 }

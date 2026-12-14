@@ -12,6 +12,7 @@ const COST_CATEGORIES: LedgerCategory[] = [
   'late_fee',
   'overpayment',
   'scrap',
+  'ordering',
 ];
 
 /** KPIs for the week that just finished. Call after shipping, before the week advances. */

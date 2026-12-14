@@ -7,6 +7,7 @@ import { PoCreate, PoList, PrCreate, PrRelease } from './purchasing';
 import { GrPost, Stock, StockMove } from './inventory';
 import { ArList, BillCreate, Claims, DlvCreate, DlvGi, SoCreate, SoList } from './sales';
 import { DocFlowApp, InvBlocked, InvPost, PayRun } from './payables';
+import { Bp, BomDisplay, MatChange, MatCreate, MrpList, MrpRunApp } from './planning';
 import './workbench.css';
 
 export const SCREENS: Record<AppId, () => React.JSX.Element> = {
@@ -28,11 +29,17 @@ export const SCREENS: Record<AppId, () => React.JSX.Element> = {
   claims: Claims,
   'bill-create': BillCreate,
   ar: ArList,
+  'mrp-run': MrpRunApp,
+  'mrp-list': MrpList,
+  bom: BomDisplay,
+  'mat-create': MatCreate,
+  'mat-change': MatChange,
+  bp: Bp,
 };
 
 /** Engine messages use short ids (PO-4501); show them as document numbers. */
 export const withDocNos = (text: string) =>
-  text.replace(/\b(?:PR|PO|SHP|GR|INV|SO|DLV|BIL|CLM|MVT)-\d+\b/g, (id) => (id.startsWith('PO-') ? `PO ${docNo(id)}` : docNo(id))).replace(/\bPO PO /g, 'PO ');
+  text.replace(/\b(?:PR|PO|SHP|GR|INV|SO|DLV|BIL|CLM|MVT|PLO)-\d+\b/g, (id) => (id.startsWith('PO-') ? `PO ${docNo(id)}` : docNo(id))).replace(/\bPO PO /g, 'PO ');
 
 type Props = {
   state: SimState;

@@ -3,11 +3,65 @@
   "title": "Material and vendor master data",
   "track": "master-data",
   "order": 90,
-  "status": "coming-soon",
-  "minutes": 15,
+  "minutes": 20,
   "summary": "Create a material and a vendor, and see what breaks when a field is wrong.",
   "sapEquivalents": [
     "MM01",
+    "MM02",
     "BP"
+  ],
+  "outcomes": [
+    "Explain what material and supplier master data hold, and who owns each view",
+    "Fix a material that cannot be ordered because a view is missing",
+    "Create a material, a supplier with a price, and the first purchase order"
+  ],
+  "steps": [
+    {
+      "type": "lesson",
+      "lessonId": "md-master-data"
+    },
+    {
+      "type": "check",
+      "id": "md-basics",
+      "questions": [
+        {
+          "q": "Purchasing cannot create a PO for a new part, though the supplier quoted a price. What is the most likely cause?",
+          "options": [
+            "The supplier is on hold",
+            "The material has no purchasing view",
+            "The PO needs a sales price",
+            "MRP has not run yet"
+          ],
+          "answer": 1,
+          "why": "Without the purchasing view, the record is not set up for buying, and the system refuses the PO."
+        },
+        {
+          "q": "A supplier's lead time in the system says 1 week, but they really take 3. What goes wrong?",
+          "options": [
+            "Invoices are blocked",
+            "MRP starts orders too late, so they arrive after they are needed",
+            "Stock is valued wrongly",
+            "Nothing, buyers know the real lead time"
+          ],
+          "answer": 1,
+          "why": "MRP offsets planned orders by the lead time in the master data. A short lead time means every order starts two weeks too late."
+        },
+        {
+          "q": "Why does the system refuse a second supplier with the same name?",
+          "options": [
+            "Names must be unique for printing",
+            "Duplicate supplier records make duplicate payments easy",
+            "Each supplier can only sell one material",
+            "It slows down MRP"
+          ],
+          "answer": 1,
+          "why": "Two records for one company let the same invoice be paid twice, once on each record."
+        }
+      ]
+    },
+    {
+      "type": "lab",
+      "labId": "md-lab"
+    }
   ]
 }

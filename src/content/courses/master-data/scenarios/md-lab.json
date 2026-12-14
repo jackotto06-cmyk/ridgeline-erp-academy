@@ -1,0 +1,15 @@
+{
+  "id": "md-lab",
+  "title": "Light sets and bells",
+  "seed": 61,
+  "startWeek": 3,
+  "cash": 30000,
+  "config": { "demand": [], "weeklyOverhead": 0, "finishedGoodsTarget": 0 },
+  "inventory": { "BIKE-CITY": 10, "FRM-CITY": 20, "WHL-SET": 20, "DRV-KIT": 20, "LGT-SET": 0 },
+  "extraMaterials": [
+    { "id": "LGT-SET", "name": "Light set", "type": "raw", "uom": "ea", "standardCost": 18, "views": { "purchasing": false, "mrp": true, "accounting": true } }
+  ],
+  "vendorOverrides": {
+    "V-APEX": { "prices": { "WHL-SET": 80, "DRV-KIT": 60, "LGT-SET": 18 } }
+  }
+}

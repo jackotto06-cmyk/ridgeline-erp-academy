@@ -1,0 +1,40 @@
+{
+  "id": "plan-order-size",
+  "type": "scenario-decision",
+  "title": "How many wheel sets per order",
+  "intro": "Wheel sets are reordered automatically from Apex. You pick the fixed order quantity, then the simulation runs twelve weeks so you can compare ordering and holding cost.",
+  "lessonIds": ["plan-eoq"],
+  "difficulty": 2,
+  "scoring": { "maxPoints": 100, "passAt": 70 },
+  "scenarioId": "order-size",
+  "situation": "Ridgeline builds **10 city bikes a week**, every week, so it uses 10 wheel sets a week. Apex delivers in a week and charges **$80** a set. Each purchase order costs **$50** to place and process, and holding a wheel set costs 0.5% of its value a week, **$20.80 a year**.\n\nThe reorder point stays at 15. Only the order quantity changes.",
+  "prompt": "What fixed order quantity should wheel sets have?",
+  "simulateWeeks": 12,
+  "options": [
+    {
+      "id": "lot-10",
+      "label": "10 a time, one week's use",
+      "description": "Keep stock as low as possible: an order every week.",
+      "actions": [{ "type": "setPlanningParams", "materialId": "WHL-SET", "lotSizing": "FX", "fixedLotSize": 10 }],
+      "points": 40,
+      "feedback": "Stock stayed low, but Apex got a purchase order almost every week: 10 orders in 12 weeks, $500 of ordering for wheel sets alone. Ordering and holding together came to $1,297, the highest of the three. The small lot saved a little holding cost and paid for it many times over in order handling."
+    },
+    {
+      "id": "lot-50",
+      "label": "50 a time, the EOQ",
+      "description": "√(2 × 520 × $50 ÷ $20.80) = 50.",
+      "actions": [{ "type": "setPlanningParams", "materialId": "WHL-SET", "lotSizing": "FX", "fixedLotSize": 50 }],
+      "points": 100,
+      "feedback": "Best call. Two wheel set orders in 12 weeks instead of ten, and only about 20 more sets on the shelf on average than ordering weekly. Ordering and holding came to $973, the lowest of the three, and every bike still shipped on time. This is the EOQ: the lot where the two costs balance."
+    },
+    {
+      "id": "lot-150",
+      "label": "150 a time, a quarter's worth",
+      "description": "One big order and no more paperwork for months.",
+      "actions": [{ "type": "setPlanningParams", "materialId": "WHL-SET", "lotSizing": "FX", "fixedLotSize": 150 }],
+      "points": 50,
+      "feedback": "One order saved paperwork, but 150 sets at $80 is $12,000 of stock. Compared with lots of 50, holding cost rose by $260 to save a single $50 order. Ordering and holding came to $1,183, $210 more than the EOQ, and the shelf still held 70 sets at the end."
+    }
+  ],
+  "debrief": { "text": "The EOQ is where ordering and holding cost meet. Go far below it and order handling dominates; go far above it and stock does.", "lessonId": "plan-eoq", "screen": 1 }
+}

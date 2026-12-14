@@ -1,0 +1,21 @@
+{
+  "id": "plan-mrp-steps",
+  "type": "process-order",
+  "title": "Put an MRP run in order",
+  "intro": "MRP does the same steps for every material, in the same order. Arrange them from the customer's order to the purchase order.",
+  "lessonIds": ["plan-mrp"],
+  "difficulty": 1,
+  "scoring": { "maxPoints": 100, "passAt": 70 },
+  "steps": [
+    { "id": "gross", "label": "Take the orders and forecast for finished bikes", "hint": "Independent demand" },
+    { "id": "net-fg", "label": "Subtract finished bikes in stock", "hint": "Net requirements" },
+    { "id": "explode", "label": "Explode the bill of materials", "hint": "Bikes become frames, wheels, drivetrains" },
+    { "id": "net-parts", "label": "Subtract parts in stock and on order", "hint": "Net the components" },
+    { "id": "lot", "label": "Round each shortage to the lot size", "hint": "Fixed lot or lot for lot" },
+    { "id": "offset", "label": "Set the start date from the lead time", "hint": "Need date minus delivery time" },
+    { "id": "convert", "label": "Convert the planned order to a requisition", "hint": "The planner keeps the proposal" },
+    { "id": "po", "label": "Release the requisition and create the PO", "hint": "Now the supplier knows" }
+  ],
+  "correctOrder": ["gross", "net-fg", "explode", "net-parts", "lot", "offset", "convert", "po"],
+  "explanation": "MRP nets the finished product first, because only bikes you still have to build need parts. It explodes the BOM into dependent requirements, nets those against parts stock and receipts, rounds the shortage to the lot size and backs off the lead time to get a start date. The result is a planned order. Only when the planner converts it does it become a requisition, and only a released requisition becomes a purchase order."
+}

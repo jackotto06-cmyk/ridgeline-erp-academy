@@ -1,0 +1,64 @@
+{
+  "id": "planning-round",
+  "title": "Eight weeks of automatic reorders",
+  "seed": 404,
+  "startWeek": 1,
+  "cash": 30000,
+  "inventory": {
+    "BIKE-CITY": 6,
+    "FRM-CITY": 16,
+    "WHL-SET": 16,
+    "DRV-KIT": 16
+  },
+  "config": {
+    "finishedGoodsTarget": 4,
+    "autoReceive": true,
+    "autoReorder": true,
+    "autoPayInvoices": true,
+    "orderCostPerPo": 50,
+    "demand": [
+      {
+        "materialId": "BIKE-CITY",
+        "customerIds": [
+          "C-METRO",
+          "C-CAMPUS",
+          "C-NORTH"
+        ],
+        "meanPerWeek": 10,
+        "variability": 0.6,
+        "orderSize": 4
+      }
+    ]
+  },
+  "materialOverrides": {
+    "FRM-CITY": {
+      "mrpType": "VB",
+      "reorderPoint": 8,
+      "lotSizing": "FX",
+      "fixedLotSize": 10,
+      "preferredVendorId": "V-SUMMIT"
+    },
+    "WHL-SET": {
+      "mrpType": "VB",
+      "reorderPoint": 5,
+      "lotSizing": "FX",
+      "fixedLotSize": 10,
+      "preferredVendorId": "V-APEX"
+    },
+    "DRV-KIT": {
+      "mrpType": "VB",
+      "reorderPoint": 5,
+      "lotSizing": "FX",
+      "fixedLotSize": 10,
+      "preferredVendorId": "V-APEX"
+    }
+  },
+  "vendorOverrides": {
+    "V-SUMMIT": {
+      "onTimeRate": 0.75
+    },
+    "V-APEX": {
+      "onTimeRate": 0.85
+    }
+  }
+}

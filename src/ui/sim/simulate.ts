@@ -30,6 +30,8 @@ export type OptionOutcome = {
   summary: RunSummary;
   /** Extra money this decision cost: fees, credits given to customers, plus change in committed purchase spend. */
   decisionCost: number;
+  /** Ordering plus holding cost over the simulated weeks, for order-sizing decisions. */
+  stockingCost: number;
 };
 
 export function simulateDecision(scenarioId: string, actions: Action[], weeks: number): OptionOutcome {
@@ -47,7 +49,10 @@ export function simulateDecision(scenarioId: string, actions: Action[], weeks: n
   const decisionCost = fees + credits(s) - credits(start) + committedSpend(s) - committedSpend(start);
   const run = advanceWeeks(s, weeks);
   events.push(...run.events);
-  return { state: run.state, events, summary: summarizeRun(run.state.kpiHistory), decisionCost };
+  const stockingCost = -run.state.finance.ledger
+    .filter((e) => e.week >= s.week && (e.category === 'ordering' || e.category === 'holding'))
+    .reduce((t, e) => t + e.amount, 0);
+  return { state: run.state, events, summary: summarizeRun(run.state.kpiHistory), decisionCost, stockingCost: Math.round(stockingCost * 100) / 100 };
 }
 
 export function groupByWeek(events: SimEvent[]): [number, SimEvent[]][] {

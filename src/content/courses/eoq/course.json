@@ -3,8 +3,63 @@
   "title": "EOQ and order sizing",
   "track": "planning",
   "order": 100,
-  "status": "coming-soon",
-  "minutes": 10,
+  "minutes": 15,
   "summary": "Balance ordering cost against holding cost to pick an order size.",
-  "sapEquivalents": []
+  "sapEquivalents": [
+    "MM02 (lot size)"
+  ],
+  "outcomes": [
+    "Name the two costs order size trades off",
+    "Calculate an EOQ",
+    "See in a simulation why ordering far from the EOQ costs more"
+  ],
+  "steps": [
+    {
+      "type": "lesson",
+      "lessonId": "plan-eoq"
+    },
+    {
+      "type": "check",
+      "id": "eoq-basics",
+      "questions": [
+        {
+          "q": "Annual demand is 800, each order costs $25 and holding one unit costs $4 a year. What is the EOQ?",
+          "options": [
+            "50",
+            "100",
+            "200",
+            "400"
+          ],
+          "answer": 1,
+          "why": "\u221a(2 \u00d7 800 \u00d7 25 \u00f7 4) = \u221a10,000 = 100."
+        },
+        {
+          "q": "The order cost doubles. What happens to the EOQ?",
+          "options": [
+            "It doubles",
+            "It rises by about 41%",
+            "It halves",
+            "It stays the same"
+          ],
+          "answer": 1,
+          "why": "EOQ grows with the square root of the order cost: \u221a2 is about 1.41."
+        },
+        {
+          "q": "At the EOQ, how do yearly ordering cost and holding cost compare?",
+          "options": [
+            "Ordering is double",
+            "They are equal",
+            "Holding is double",
+            "Holding is zero"
+          ],
+          "answer": 1,
+          "why": "The total is lowest where the two costs balance."
+        }
+      ]
+    },
+    {
+      "type": "activity",
+      "activityId": "plan-order-size"
+    }
+  ]
 }

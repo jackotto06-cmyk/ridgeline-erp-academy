@@ -1,0 +1,32 @@
+{
+  "id": "plan-safety-stock-round",
+  "type": "run-the-business",
+  "title": "Set the reorder points",
+  "intro": "For eight weeks the system does the buying: whenever a part's stock position reaches its reorder point, it orders a fixed quantity automatically. Your job is to set those numbers so customers get their bikes without filling the warehouse.",
+  "lessonIds": ["plan-safety-stock", "plan-eoq"],
+  "difficulty": 2,
+  "scoring": { "maxPoints": 100, "passAt": 70 },
+  "scenarioId": "planning-round",
+  "weeks": 8,
+  "allowedActions": ["setPlanningParams"],
+  "briefing": [
+    "Customers order about 10 city bikes a week, but some weeks bring a lot more. Each bike uses one frame, one wheel set and one drivetrain kit.",
+    "Frames come from Summit (2 weeks) and wheels and drivetrains from Apex (1 week). Both have been late now and then.",
+    "Reorders, goods receipts and invoice payments happen automatically. You only change the planning settings, on the Planning settings tab.",
+    "The current reorder points were set years ago and are far too low. Each purchase order costs $50 to place, so ordering 10 at a time gets expensive."
+  ],
+  "kpiTargets": [
+    { "kpi": "otif", "op": ">=", "value": 0.9, "label": "OTIF of 90% or better", "points": 35 },
+    { "kpi": "lostOrders", "op": "<=", "value": 0, "label": "No customer orders lost", "points": 15 },
+    { "kpi": "avgInventoryValue", "op": "<=", "value": 8000, "label": "Average inventory value at or under $8,000", "points": 25 },
+    { "kpi": "orderingCost", "op": "<=", "value": 700, "label": "Ordering cost at or under $700", "points": 25 }
+  ],
+  "debrief": {
+    "tips": [
+      { "kpi": "otif", "text": "Set each reorder point to the use during the lead time plus a buffer: frames 10 × 2 weeks = 20, plus about 8. Without the buffer, one busy week or one late truck empties the shelf.", "lessonId": "plan-safety-stock", "screen": 1 },
+      { "kpi": "lostOrders", "text": "Customers cancel after waiting 2 weeks. Raise the reorder points in week 1, before the first shortage, because a new order takes the full lead time to arrive.", "lessonId": "plan-safety-stock", "screen": 1 },
+      { "kpi": "avgInventoryValue", "text": "Huge reorder points and huge order quantities both raise average stock. Keep the buffer to what covers a bad week, and the order quantity near the EOQ.", "lessonId": "plan-safety-stock", "screen": 3 },
+      { "kpi": "orderingCost", "text": "Every order costs $50. Ordering 10 at a time means a PO for every part every week. An order quantity of 20 to 40 cuts the number of orders without much extra stock.", "lessonId": "plan-eoq", "screen": 2 }
+    ]
+  }
+}
