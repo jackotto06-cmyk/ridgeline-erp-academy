@@ -1,0 +1,57 @@
+{
+  "id": "supplier-lead-times",
+  "title": "Keep supplier lead times current",
+  "track": "master-data",
+  "order": 91,
+  "minutes": 15,
+  "summary": "Find a supplier record whose lead time has gone stale, fix it, and recalculate the reorder point that depends on it.",
+  "sapEquivalents": ["ME2N", "BP", "MM02"],
+  "outcomes": [
+    "Spot a stale lead time by comparing promised and actual delivery",
+    "Correct a supplier's planned delivery time",
+    "Recalculate a reorder point after its lead time changes"
+  ],
+  "steps": [
+    { "type": "lesson", "lessonId": "md-stale-data" },
+    {
+      "type": "check",
+      "id": "lead-time-basics",
+      "questions": [
+        {
+          "q": "A supplier's last six orders all took 3 weeks. The record says 1. What is wrong?",
+          "options": [
+            "The supplier is unreliable",
+            "The record is out of date",
+            "The reorder point is too high",
+            "Nothing, delays are normal"
+          ],
+          "answer": 1,
+          "why": "Six orders in a row at the same lead time is not lateness, it is the supplier's real lead time. The record has gone stale."
+        },
+        {
+          "q": "You fix the lead time from 1 to 3 weeks. Frames are reordered at a manual reorder point of 15. What else should change?",
+          "options": [
+            "Nothing, the lead time was the problem",
+            "The payment terms",
+            "The reorder point, which was calculated from the old lead time",
+            "The standard price"
+          ],
+          "answer": 2,
+          "why": "Reorder point = use during the lead time + safety stock. With three weeks of use at 10 a week, 15 runs out long before the order arrives."
+        },
+        {
+          "q": "Why not just raise the reorder point to 60 and leave the lead time alone?",
+          "options": [
+            "It holds more stock than needed and every PO still shows the wrong date",
+            "The system does not allow reorder points above 50",
+            "It makes invoices fail the 3-way match",
+            "It is the best fix"
+          ],
+          "answer": 0,
+          "why": "A big reorder point hides the problem: more cash on the shelf, POs that still look late, and a record the next planner will trust."
+        }
+      ]
+    },
+    { "type": "lab", "labId": "lead-time-lab" }
+  ]
+}

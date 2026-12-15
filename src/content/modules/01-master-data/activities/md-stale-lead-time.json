@@ -1,0 +1,51 @@
+{
+  "id": "md-stale-lead-time",
+  "type": "scenario-decision",
+  "title": "Summit is slower than the record says",
+  "intro": "Frames reorder automatically from Summit when stock falls to the reorder point. The record and reality have drifted apart. Pick a fix, then the simulation runs twelve weeks.",
+  "lessonIds": ["md-stale-data"],
+  "difficulty": 2,
+  "scoring": { "maxPoints": 100, "passAt": 70 },
+  "scenarioId": "stale-lead-time",
+  "situation": "Ridgeline builds **10 city bikes a week** for Metro Bike Share. Frames reorder automatically from Summit, **30 at a time**, when stock falls to the **reorder point of 15**.\n\nSummit's supplier record says a **planned delivery time of 1 week**, and the reorder point was set from it: a week of use plus 5 spare. But Summit moved its welding to a new plant, and its last orders have all taken **3 weeks**.",
+  "prompt": "What should the master data team change?",
+  "simulateWeeks": 12,
+  "options": [
+    {
+      "id": "leave",
+      "label": "Leave the records",
+      "description": "The planners know Summit is slow and will keep an eye on it.",
+      "actions": [],
+      "points": 0,
+      "feedback": "Every frame order was promised for the next week and arrived two weeks later. The reorder point of 15 covered only half of the three weeks Summit took, so assembly ran out of frames each cycle. Only 7 of 13 customer orders shipped on time and in full: 54% OTIF against Metro's 95% target. Knowing about a problem does not help if the system is still planning from the wrong number."
+    },
+    {
+      "id": "lead-only",
+      "label": "Correct the lead time to 3 weeks",
+      "description": "Fix Summit's planned delivery time and leave the reorder point alone.",
+      "actions": [{ "type": "changeVendor", "vendorId": "V-SUMMIT", "leadTimeWeeks": 3 }],
+      "points": 40,
+      "feedback": "The frame POs now show the right due date, so nobody was surprised when they arrived. But the reorder point still assumed a 1-week lead time, so orders went out just as late as before. OTIF stayed at 54%, the same as changing nothing. The reorder point was calculated from the lead time, and it had to change with it."
+    },
+    {
+      "id": "rop-only",
+      "label": "Raise the reorder point to 60",
+      "description": "Order frames much earlier and leave Summit's record as it is.",
+      "actions": [{ "type": "setPlanningParams", "materialId": "FRM-CITY", "reorderPoint": 60 }],
+      "points": 60,
+      "feedback": "Every order shipped on time: 100% OTIF. But 60 is far more than the 35 the real lead time needs, so frames piled up. Average inventory was $9,633, about $2,100 more than the full fix, and 40 frames sat on the shelf at the end. Summit's record still says 1 week, so every PO still looked late, and the next planner who trusts the record may lower the reorder point again."
+    },
+    {
+      "id": "fix-both",
+      "label": "Correct the lead time and recalculate the reorder point",
+      "description": "Lead time 3 weeks, reorder point 3 weeks of use plus 5 spare: 35.",
+      "actions": [
+        { "type": "changeVendor", "vendorId": "V-SUMMIT", "leadTimeWeeks": 3 },
+        { "type": "setPlanningParams", "materialId": "FRM-CITY", "reorderPoint": 35 }
+      ],
+      "points": 100,
+      "feedback": "Best call. Every customer order shipped on time and in full, POs showed the date Summit really delivers, and average inventory was $7,533, about $2,100 less than raising the reorder point to 60. Fixing the record at its source, then recalculating the field that depends on it, solved the problem without hiding it."
+    }
+  ],
+  "debrief": { "text": "A lead time feeds the reorder point, the PO due date and MRP's start dates. When it goes stale, fix the record and then check every field that was calculated from it.", "lessonId": "md-stale-data", "screen": 1 }
+}

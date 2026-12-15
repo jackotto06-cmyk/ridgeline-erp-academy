@@ -1,0 +1,34 @@
+{
+  "id": "lead-time-lab",
+  "title": "Fix Summit's lead time",
+  "scenarioId": "lead-time-lab",
+  "startWeeks": 9,
+  "briefing": "It is week 10. Frames reorder automatically from Summit when stock falls to 15, and assembly keeps running out of frames. Purchasing says Summit is always late, but Summit says it has quoted 3 weeks since it moved its welding to a new plant. Compare when the frame orders were promised with when they arrived, then fix the records so the next order goes out in time.",
+  "tasks": [
+    {
+      "id": "look",
+      "text": "Compare promised and actual delivery on Summit's frame orders",
+      "hint": "Manage Purchase Orders (PO-LIST, SAP: ME2N). Look at the Ordered, Promised and Delivery weeks.",
+      "done": { "kind": "opened", "app": "po-list" }
+    },
+    {
+      "id": "lead",
+      "text": "Set Summit's planned delivery time to what it really is",
+      "hint": "Maintain Business Partner (BP, SAP: BP), change V-SUMMIT. Count the weeks from Ordered to Delivery.",
+      "done": { "kind": "vendor", "vendorId": "V-SUMMIT", "leadTimeWeeks": 3 }
+    },
+    {
+      "id": "rop",
+      "text": "Recalculate the frame reorder point for the real lead time",
+      "hint": "Change Material (MAT-CHANGE, SAP: MM02), FRM-CITY, MRP view. Use during the lead time (10 a week x 3 weeks) plus the 5 spare the old setting kept.",
+      "done": { "kind": "material", "materialId": "FRM-CITY", "minReorderPoint": 35 }
+    }
+  ],
+  "penalties": [],
+  "passAt": 70,
+  "debrief": {
+    "text": "Summit was never late against what it promised. The supplier record was. Every PO was promised on 1 week and arrived on 3, and the reorder point of 15 had been calculated from the wrong lead time, so it ran out every cycle. Fixing the lead time puts the right date on each PO, and recalculating the reorder point makes the system order in time.",
+    "lessonId": "md-stale-data",
+    "screen": 1
+  }
+}

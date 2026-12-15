@@ -50,6 +50,12 @@ export type Vendor = {
   id: string;
   name: string;
   leadTimeWeeks: number;
+  /**
+   * How long the supplier really takes, when that differs from the planned delivery time in
+   * the record. Scenarios use it for a stale record: POs are promised on `leadTimeWeeks` but
+   * arrive on this. Missing means the record is right.
+   */
+  actualLeadTimeWeeks?: number;
   /** 0-1. Chance a shipment arrives in the week it was promised. */
   onTimeRate: number;
   /** 0-1. Share of units that arrive undamaged. */

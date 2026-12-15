@@ -7,12 +7,12 @@ Players join **Ridgeline Bikes**, a fictional bicycle maker, and learn each ERP 
 2. **Activity**: apply it inside the simulated company.
 3. **Consequence**: the simulation runs forward and shows what the decisions caused.
 
+Module 1, **Master data**, comes first: 4 lessons and 3 activities on materials, suppliers, customers and BOMs, including a record audit and a decision about a supplier lead time that has gone stale.
 Module 2, **Procure-to-pay**, runs end to end: 4 lessons, 4 activities and a six-week run-the-business round.
 Module 3, **Order-to-cash**, follows it: 4 lessons and 3 activities on sales orders, deliveries, billing, OTIF and OS&D claims.
 Module 4, **Planning**, brings MRP: 3 lessons and 3 activities on BOM explosion, safety stock, reorder points and order sizes, including an eight-week round where the system reorders on the settings the student chooses.
 Module 5, **Production**, puts the shop on production orders: 3 lessons and 3 activities on releasing orders, capacity, overtime, scrap and backflushing, ending in a six-week shop floor round.
 Module 6, **Integration**, ties it together: 3 lessons and 3 activities on ripple effects, root cause and end-to-end KPIs, ending in an eight-week capstone where the student runs purchasing, payables and production at once.
-Module 1 appears on the module map as coming soon.
 
 Next to the modules are **topic courses**: short, standalone paths through one topic (about 15 to 25 minutes) that run in any order.
 The hands-on ones open the **Workbench**, Ridgeline's own ERP system with a launchpad, transaction codes, value help, a status bar and document flow.
@@ -65,8 +65,8 @@ Customer demand and supplier behavior use separate random streams, so a purchasi
 ## Adding content
 
 - **A lesson**: add `src/content/modules/<module>/lessons/<id>.json` (2 to 4 screens) and list it in that module's `module.json` `sequence`.
-- **An activity**: add a JSON file under `activities/` with one of four types:
-  `process-order`, `scenario-decision`, `exception-hunt`, `run-the-business`. See the Module 2 files for examples.
+- **An activity**: add a JSON file under `activities/` with one of five types:
+  `process-order`, `scenario-decision`, `exception-hunt`, `run-the-business`, `record-audit`. See the Module 2 files for examples, and Module 1 for `record-audit`.
 - **A diagram in a lesson**: add `"diagram": { "type": "docflow", "steps": [...], "highlight": [...], "caption": "..." }` to a screen.
 - **Debrief tips**: `run-the-business` activities take `"debrief": { "tips": [{ "kpi", "text", "lessonId", "screen" }] }`
   (one per KPI target; `screen` is 0-based). `scenario-decision` activities take one `"debrief": { "text", "lessonId", "screen" }`.

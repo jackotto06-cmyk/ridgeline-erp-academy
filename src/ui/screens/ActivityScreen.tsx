@@ -7,6 +7,7 @@ import { ProcessOrder } from '../activities/ProcessOrder';
 import { ScenarioDecision } from '../activities/ScenarioDecision';
 import { ExceptionHunt } from '../activities/ExceptionHunt';
 import { RunTheBusiness } from '../activities/RunTheBusiness';
+import { RecordAudit } from '../activities/RecordAudit';
 import { NotFoundScreen } from './NotFoundScreen';
 import { Link } from 'react-router-dom';
 
@@ -57,6 +58,7 @@ export function ActivityScreen() {
       {activity.type === 'scenario-decision' && <ScenarioDecision key={activity.id} activity={activity} {...props} />}
       {activity.type === 'exception-hunt' && <ExceptionHunt key={activity.id} activity={activity} {...props} />}
       {activity.type === 'run-the-business' && <RunTheBusiness key={activity.id} activity={activity} {...props} />}
+      {activity.type === 'record-audit' && <RecordAudit key={activity.id} activity={activity} {...props} />}
     </div>
   );
 }

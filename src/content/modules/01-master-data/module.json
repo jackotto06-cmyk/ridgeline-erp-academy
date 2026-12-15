@@ -2,7 +2,16 @@
   "id": "master-data",
   "number": 1,
   "title": "Master data",
-  "summary": "Materials, vendors, customers and bills of materials: the records every transaction depends on, and why one bad record breaks everything downstream.",
-  "status": "coming-soon",
-  "topics": ["Material master", "Vendor master", "Customer master", "Bills of materials", "Data quality"]
+  "summary": "Materials, suppliers, customers and bills of materials: the records every transaction depends on, and why one bad record breaks everything downstream.",
+  "status": "available",
+  "topics": ["Material master", "Supplier master", "Customer master", "Bills of materials", "Data quality"],
+  "sequence": [
+    { "kind": "lesson", "id": "md-intro" },
+    { "kind": "activity", "id": "md-new-record-steps" },
+    { "kind": "lesson", "id": "md-master-data" },
+    { "kind": "lesson", "id": "md-customers-boms" },
+    { "kind": "activity", "id": "md-find-bad-records" },
+    { "kind": "lesson", "id": "md-stale-data" },
+    { "kind": "activity", "id": "md-stale-lead-time" }
+  ]
 }
