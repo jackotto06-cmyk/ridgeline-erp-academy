@@ -1,0 +1,102 @@
+{
+  "id": "md-intro",
+  "title": "Master data and transactions",
+  "summary": "The two kinds of data in an ERP, the four records Ridgeline keeps, and why every order depends on them.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "Two kinds of data",
+      "body": "Everything in an ERP is one of two kinds of data:\n\n- **Transactional data** records something that happened: a purchase order, a goods receipt, an invoice, a sales order. It is created many times a day and never changed after it is posted.\n- **Master data** describes the things those events are about: the parts, the suppliers, the customers, the products. It is set up once and changed rarely.\n\nA purchase order for 40 frames from Summit is a transaction. *Summit*, *the frame* and *Summit's price for frames* are master data.",
+      "callout": {
+        "kind": "real-world",
+        "text": "When an ERP project goes live, cleaning and loading master data is often the longest single task. Old systems hold years of duplicates and out-of-date fields."
+      }
+    },
+    {
+      "title": "The four records Ridgeline keeps",
+      "body": "- **Material master**: one record per part or product. Name, unit of measure, how it is valued, bought, planned and sold. Ridgeline has four: the city bike and three purchased parts.\n- **Supplier** (a business partner): who you buy from, how long they take, their payment terms and their price for each part.\n- **Customer** (also a business partner): who you sell to, where to ship, how and when they pay.\n- **Bill of materials (BOM)**: the recipe for a product. One city bike takes one frame, one wheel set and one drivetrain kit.\n\nEach department owns part of these records. Purchasing keeps supplier prices, planning keeps reorder points, accounting keeps standard costs.",
+      "callout": {
+        "kind": "tip",
+        "text": "Real ERPs keep dozens of other master records too, such as plants, storage locations, routings and pricing conditions. These four are the core of every supply chain process."
+      }
+    },
+    {
+      "title": "Transactions copy master data",
+      "body": "When a buyer creates a purchase order, they type the supplier, the part and the quantity. The system **copies** the rest from master data:\n\n- the **price** from the supplier's price for that part\n- the **delivery date** from the supplier's lead time\n- the **payment terms** from the supplier record\n- the **stock value** from the material's standard cost\n\nThat is the point of master data: nobody retypes it, so nobody mistypes it. It is also the danger. A field that is wrong is copied, without complaint, into every document that uses it.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "Fixing a master record changes future documents only. Orders already created keep the wrong value, so someone has to find and fix them too."
+      }
+    },
+    {
+      "title": "Who looks after it",
+      "body": "Because one record feeds thousands of documents, companies control who can change it. A typical setup:\n\n1. Someone **requests** a new or changed record.\n2. The master data team **checks for duplicates**.\n3. Each department fills in **its own part**.\n4. The record is **reviewed and approved**.\n5. Only then is it **released** for transactions.\n\nThis is called **data governance**. It feels slow, but it is much cheaper than paying a supplier twice or shipping to an old address.",
+      "callout": {
+        "kind": "real-world",
+        "text": "Many companies have a data owner for each record type, often in purchasing for suppliers and in sales operations for customers, and a central team that runs the approval workflow."
+      }
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "Master data",
+      "definition": "Records about things that change rarely, such as materials, suppliers, customers and bills of materials."
+    },
+    {
+      "term": "Transactional data",
+      "definition": "Records of events, such as orders, receipts and invoices, that copy values from master data."
+    },
+    {
+      "term": "Bill of materials (BOM)",
+      "definition": "The list of components and quantities needed to make one unit of a product."
+    },
+    {
+      "term": "Data governance",
+      "definition": "The rules and approvals that control who can create or change master data."
+    }
+  ],
+  "checks": [
+    {
+      "id": "md-intro-kind",
+      "kind": "choice",
+      "prompt": "Which of these is master data?",
+      "options": [
+        "A goods receipt for 40 frames",
+        "Summit's price for a city frame",
+        "An invoice from Apex",
+        "A sales order from Metro"
+      ],
+      "answer": 1,
+      "explain": "A supplier's price for a part changes rarely and is copied into every PO. The other three are **transactions**: records of events.",
+      "screen": 0
+    },
+    {
+      "id": "md-intro-copy",
+      "kind": "choice",
+      "prompt": "A buyer creates a PO for frames from Summit. Where does the delivery date come from?",
+      "options": [
+        "The buyer types it",
+        "Summit's lead time in the supplier record",
+        "The last PO for frames",
+        "The material's standard price"
+      ],
+      "answer": 1,
+      "explain": "The PO **copies** the lead time from the supplier record, so a wrong lead time is wrong on every PO.",
+      "screen": 2
+    },
+    {
+      "id": "md-intro-fix",
+      "kind": "choice",
+      "prompt": "You correct a wrong price in a supplier record. What happens to open POs created with the old price?",
+      "options": [
+        "They update automatically",
+        "They keep the old price until someone fixes them",
+        "They are cancelled",
+        "They are blocked for payment"
+      ],
+      "answer": 1,
+      "explain": "A master data change affects **future** documents only. Open orders keep the value they copied.",
+      "screen": 2
+    }
+  ]
+}

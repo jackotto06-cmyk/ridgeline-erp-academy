@@ -1,0 +1,89 @@
+{
+  "id": "md-customers-boms",
+  "title": "Customers and bills of materials",
+  "summary": "What a customer record holds, how a BOM drives what you buy, and what a wrong quantity does to MRP.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "The customer record",
+      "body": "A customer is a business partner with the customer role. Sales orders copy from it:\n\n- **Sold-to and ship-to**: who places the order and where the goods go. One sold-to can have many ship-to addresses.\n- **Payment terms**: when the customer must pay, such as NET30.\n- **Credit limit**: how much they may owe before new orders are held.\n- **Service targets**: Metro Bike Share expects 95% of orders on time and in full. Ridgeline's other customers expect 90%.\n\nA stale ship-to address sends a full truck to the wrong dock. A missing credit limit lets a customer who never pays keep ordering.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "Duplicate customers split one company's history across two records. Credit checks see only half the debt, and OTIF reports undercount their orders."
+      }
+    },
+    {
+      "title": "The bill of materials",
+      "body": "A **BOM** lists the components that make one unit of a product, with a **quantity per** unit. The city bike's BOM:\n\n- **City frame**: 1 per bike\n- **Wheel set** (front and rear): 1 per bike\n- **Drivetrain kit**: 1 per bike\n\nMRP **explodes** the BOM: an order for 30 bikes becomes a need for 30 frames, 30 wheel sets and 30 drivetrain kits. Production uses the same BOM to take the parts out of stock when the bikes are built.",
+      "callout": {
+        "kind": "tip",
+        "text": "In the Workbench, BOM-DISPLAY (SAP: CS03) shows the city bike's BOM."
+      }
+    },
+    {
+      "title": "When the BOM is wrong",
+      "body": "A BOM error is multiplied by every unit you plan:\n\n- **Quantity too high**: if the BOM says 2 wheel sets per bike, MRP buys twice as many as you use. Cash sits on the shelf as wheel sets nobody needs.\n- **Quantity too low or a missing line**: MRP buys too few, and assembly stops when the parts run out.\n- **Old component**: after an engineering change, MRP keeps buying a part the bike no longer uses.\n\nEngineering usually owns the BOM, but planning and purchasing feel the mistakes first.",
+      "callout": {
+        "kind": "real-world",
+        "text": "Manufacturers track BOM accuracy as a KPI and aim for 98% or better. Many audit a sample of BOMs against the shop floor every month."
+      }
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "Ship-to",
+      "definition": "The address a customer's goods are delivered to. One customer can have several."
+    },
+    {
+      "term": "Credit limit",
+      "definition": "The most a customer may owe before new orders are held for review."
+    },
+    {
+      "term": "Quantity per",
+      "definition": "How many of a component one unit of the parent product needs."
+    },
+    {
+      "term": "BOM explosion",
+      "definition": "Turning demand for a product into demand for each of its components."
+    }
+  ],
+  "checks": [
+    {
+      "id": "md-bom-explode",
+      "kind": "numeric",
+      "prompt": "The BOM says 1 wheel set per bike. Ridgeline plans 30 bikes and has 12 wheel sets in stock, none on order. How many wheel sets must MRP buy?",
+      "answer": 18,
+      "explain": "30 bikes × 1 = 30 wheel sets needed, minus 12 in stock = **18**.",
+      "screen": 1,
+      "suffix": "wheel sets"
+    },
+    {
+      "id": "md-bom-double",
+      "kind": "choice",
+      "prompt": "The wheel set line on the bike BOM is wrongly set to 2. What happens?",
+      "options": [
+        "Assembly stops",
+        "MRP buys twice as many wheel sets as are used",
+        "Nothing, MRP ignores the BOM",
+        "Bikes are built with two sets"
+      ],
+      "answer": 1,
+      "explain": "MRP explodes the BOM as written, so a doubled quantity per doubles what it buys.",
+      "screen": 2
+    },
+    {
+      "id": "md-cust-dupe",
+      "kind": "choice",
+      "prompt": "Why is a duplicate customer record risky?",
+      "options": [
+        "It slows down billing",
+        "Credit checks see only part of what the customer owes",
+        "It changes the sales price",
+        "It blocks deliveries"
+      ],
+      "answer": 1,
+      "explain": "With the debt split across two records, each credit check sees only half, and history and OTIF are split too.",
+      "screen": 0
+    }
+  ]
+}

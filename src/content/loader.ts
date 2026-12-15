@@ -124,6 +124,10 @@ export function crossCheck(): string[] {
       const stepIds = a.steps.map((s) => s.id).sort().join(',');
       if ([...a.correctOrder].sort().join(',') !== stepIds) problems.push(`Activity ${a.id}: correctOrder must list every step once`);
     }
+    if (a.type === 'record-audit') {
+      const reasonIds = new Set(a.reasons.map((r) => r.id));
+      for (const c of a.cases) if (!reasonIds.has(c.answer)) problems.push(`Activity ${a.id} case ${c.id}: answer "${c.answer}" is not one of its reasons`);
+    }
     if (a.type === 'exception-hunt') {
       for (const c of a.cases) {
         for (const l of [...c.po.lines, ...c.invoice.lines]) {

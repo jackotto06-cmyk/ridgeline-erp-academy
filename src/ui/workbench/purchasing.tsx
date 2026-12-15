@@ -233,7 +233,7 @@ export function PoList() {
             <div className="wb-scroll">
               <table>
                 <thead>
-                  <tr><th>Purchase order</th><th>Supplier</th><th>Material</th><th className="n">Quantity</th><th className="n">Net value</th><th>Delivery</th><th>Status</th></tr>
+                  <tr><th>Purchase order</th><th>Supplier</th><th>Material</th><th className="n">Quantity</th><th className="n">Net value</th><th>Ordered</th><th>Promised</th><th>Delivery</th><th>Status</th></tr>
                 </thead>
                 <tbody>
                   {pos.map((po) => (
@@ -243,6 +243,8 @@ export function PoList() {
                       <td>{po.lines.map((l) => l.materialId).join(', ')}</td>
                       <td className="n">{po.lines.reduce((s, l) => s + l.qty, 0)}</td>
                       <td className="n">{money(po.lines.reduce((s, l) => s + l.qty * l.unitPrice, 0))}</td>
+                      <td>Week {po.week}</td>
+                      <td>Week {po.dueWeek}</td>
                       <td>Week {po.expectedWeek}</td>
                       <td><Pill tone={PO_STATUS[po.status].tone}>{PO_STATUS[po.status].label}</Pill></td>
                     </tr>

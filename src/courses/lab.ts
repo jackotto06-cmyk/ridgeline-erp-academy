@@ -96,7 +96,9 @@ export function isCheckMet(state: SimState, opened: readonly string[], check: La
     case 'vendor':
       return state.master.vendors.some(
         (v) =>
+          (!check.vendorId || v.id === check.vendorId) &&
           (!check.created || v.createdWeek !== undefined) &&
+          (check.leadTimeWeeks === undefined || v.leadTimeWeeks === check.leadTimeWeeks) &&
           (!check.sellsMaterialId || v.prices[check.sellsMaterialId] !== undefined) &&
           (!check.paymentTerms || v.paymentTerms === check.paymentTerms),
       );

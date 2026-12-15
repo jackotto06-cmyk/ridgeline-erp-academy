@@ -11,6 +11,7 @@ const ACTIVITY_LABEL: Record<string, string> = {
   'scenario-decision': 'Decision',
   'exception-hunt': 'Exception hunt',
   'run-the-business': 'Business round',
+  'record-audit': 'Record audit',
 };
 
 export function ModuleMapScreen() {

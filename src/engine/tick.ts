@@ -104,6 +104,18 @@ function receiveInbound(s: SimState, rng: Rng, events: SimEvent[]): void {
 
     if (!po.lockedArrival && !po.delayRolled) {
       po.delayRolled = true;
+      // A stale supplier record: the PO was promised on the planned delivery time, but the goods follow the real one.
+      const realArrival = po.week + (vendor.actualLeadTimeWeeks ?? 0);
+      if (realArrival > s.week) {
+        po.expectedWeek = realArrival;
+        events.push({
+          week: s.week,
+          kind: 'bad',
+          text: `${vendor.name} has not shipped ${po.id}, due this week. They take ${vendor.actualLeadTimeWeeks} weeks, but the supplier record says ${vendor.leadTimeWeeks}. Now expected in week ${realArrival}.`,
+          ref: po.id,
+        });
+        continue;
+      }
       if (!rng.chance(vendor.onTimeRate)) {
         const delay = rng.int(1, 2);
         po.expectedWeek = s.week + delay;

@@ -173,6 +173,7 @@ export const scenarioSchema = z.object({
       z
         .object({
           leadTimeWeeks: z.number().int().positive(),
+          actualLeadTimeWeeks: z.number().int().positive(),
           onTimeRate: z.number().min(0).max(1),
           qualityRate: z.number().min(0).max(1),
           invoiceErrorRate: z.number().min(0).max(1),
@@ -322,6 +323,28 @@ export const exceptionHuntSchema = z.object({
     .min(2),
 });
 
+/** Compare master records with what the business knows and say what is wrong with each. */
+export const recordAuditSchema = z.object({
+  ...activityBase,
+  type: z.literal('record-audit'),
+  /** The verdicts the player picks from, such as fine, missing view or duplicate. */
+  reasons: z.array(z.object({ id, label: z.string().min(1), fix: z.string().min(1) })).min(2),
+  cases: z
+    .array(
+      z.object({
+        id,
+        recordType: z.enum(['material', 'supplier', 'customer', 'bom']),
+        title: z.string().min(1),
+        fields: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })).min(1),
+        /** What the business knows that the record does not show. */
+        context: z.string().min(1),
+        answer: id,
+        explanation: z.string().min(1),
+      }),
+    )
+    .min(2),
+});
+
 const kpiId = z.enum([
   'orderingCost',
   'otif',
@@ -363,6 +386,7 @@ export const activitySchema = z.discriminatedUnion('type', [
   scenarioDecisionSchema,
   exceptionHuntSchema,
   runTheBusinessSchema,
+  recordAuditSchema,
 ]);
 
 // ---------- Modules ----------
@@ -382,6 +406,7 @@ export type ProcessOrderActivity = z.infer<typeof processOrderSchema>;
 export type ScenarioDecisionActivity = z.infer<typeof scenarioDecisionSchema>;
 export type ExceptionHuntActivity = z.infer<typeof exceptionHuntSchema>;
 export type RunTheBusinessActivity = z.infer<typeof runTheBusinessSchema>;
+export type RecordAuditActivity = z.infer<typeof recordAuditSchema>;
 export type KpiTarget = z.infer<typeof kpiTargetSchema>;
 export type DocFlowDiagram = z.infer<typeof docFlowDiagramSchema>;
 export type ModuleDef = z.infer<typeof moduleSchema>;
@@ -472,8 +497,11 @@ export const labCheckSchema = z.discriminatedUnion('kind', [
   }),
   z.object({
     kind: z.literal('vendor'),
+    vendorId: z.string().optional(),
     /** Only suppliers created during the lab count. */
     created: z.boolean().optional(),
+    /** The planned delivery time the record must hold. */
+    leadTimeWeeks: z.number().int().positive().optional(),
     sellsMaterialId: z.string().optional(),
     paymentTerms: paymentTerms.optional(),
   }),

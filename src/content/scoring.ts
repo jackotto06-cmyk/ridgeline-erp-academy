@@ -1,7 +1,7 @@
 // Turns simulation results into activity scores.
 
 import { summarizeRun, type SimState } from '../engine';
-import type { KpiTarget, RunTheBusinessActivity } from './schema';
+import type { KpiTarget, RecordAuditActivity, RunTheBusinessActivity } from './schema';
 
 export type TargetResult = KpiTarget & { actual: number; met: boolean };
 
@@ -48,4 +48,10 @@ export function scoreRun(activity: RunTheBusinessActivity, state: SimState): { p
 export function scoreOrder(order: string[], correct: string[], maxPoints: number): number {
   const right = order.filter((id, i) => correct[i] === id).length;
   return Math.round((right / correct.length) * maxPoints);
+}
+
+/** Record-audit score: share of records judged correctly. */
+export function scoreAudit(activity: RecordAuditActivity, answers: Record<string, string>): number {
+  const right = activity.cases.filter((c) => answers[c.id] === c.answer).length;
+  return Math.round((right / activity.cases.length) * activity.scoring.maxPoints);
 }
