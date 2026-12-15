@@ -151,6 +151,11 @@ export function MrpList() {
   const convert = (id: string) => {
     const r = run({ type: 'convertPlannedOrder', plannedOrderId: id });
     if (!r.state) return say(r.error, 'err');
+    const plo = r.state.docs.plannedOrders.find((p) => p.id === id);
+    if (plo?.kind === 'production') {
+      const po = r.state.docs.productionOrders.find((p) => p.plannedOrderId === id)!;
+      return say(`Planned order ${docNo(id)} converted: production order ${docNo(po.id)} created. Release it in PROD-LIST`, 'ok');
+    }
     say(`Planned order ${docNo(id)} converted: purchase requisition ${docNo(r.state.docs.prs.at(-1)!.id)} created`, 'ok');
   };
   const replan = () => {
@@ -211,8 +216,10 @@ export function MrpList() {
                         {r.plannedOrder?.status === 'open' &&
                           (r.plannedOrder.kind === 'purchase' ? (
                             <Btn onClick={() => convert(r.plannedOrder!.id)}>Convert to req.</Btn>
+                          ) : state.config.productionOrders ? (
+                            <Btn onClick={() => convert(r.plannedOrder!.id)}>Convert to prod. order</Btn>
                           ) : (
-                            <span className="wb-hint">Production order in Module 5</span>
+                            <span className="wb-hint">Assembled automatically here</span>
                           ))}
                       </td>
                     </tr>

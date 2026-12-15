@@ -1,4 +1,4 @@
-import type { LedgerCategory, SimState, WeeklyKpis } from './types';
+import type { LedgerCategory, ProductionWeek, SimState, WeeklyKpis } from './types';
 import { inventoryValue, round2 } from './state';
 import { isOnTimeInFull, orderQty, unitsShippedBy } from './processes/orderToCash';
 
@@ -13,12 +13,13 @@ const COST_CATEGORIES: LedgerCategory[] = [
   'overpayment',
   'scrap',
   'ordering',
+  'overtime',
 ];
 
 /** KPIs for the week that just finished. Call after shipping, before the week advances. */
 export function weeklyKpis(
   state: SimState,
-  tally: { revenue: number; cogs: number; lostOrders: number; shortParts?: string[] },
+  tally: { revenue: number; cogs: number; lostOrders: number; shortParts?: string[]; production?: ProductionWeek },
 ): WeeklyKpis {
   const week = state.week;
   const due = state.docs.salesOrders.filter((o) => o.requestedWeek === week);
@@ -49,6 +50,7 @@ export function weeklyKpis(
     cash: round2(state.finance.cash),
     lostOrders: tally.lostOrders,
     shortParts: tally.shortParts ?? [],
+    ...(tally.production ? { production: tally.production } : {}),
   };
 }
 
@@ -63,6 +65,12 @@ export type RunSummary = {
   endingCash: number;
   lowestCash: number;
   lostOrders: number;
+  /** Revenue minus total cost: the bottom line for the run. */
+  profit: number;
+  /** Production orders only: units scrapped, units built on overtime, and share of capacity used. */
+  unitsScrapped: number;
+  overtimeUnits: number;
+  utilization: number | null;
 };
 
 /** Roll a run's weekly KPIs into one scorecard. */
@@ -71,6 +79,7 @@ export function summarizeRun(history: WeeklyKpis[]): RunSummary {
   const sum = (f: (k: WeeklyKpis) => number) => history.reduce((s, k) => s + f(k), 0);
   const due = sum((k) => k.ordersDue);
   const unitsDue = sum((k) => k.unitsDue);
+  const capacity = sum((k) => k.production?.capacity ?? 0);
   return {
     weeks: n,
     otif: due ? sum((k) => k.ordersOnTimeInFull) / due : null,
@@ -82,5 +91,9 @@ export function summarizeRun(history: WeeklyKpis[]): RunSummary {
     endingCash: n ? history[n - 1].cash : 0,
     lowestCash: n ? Math.min(...history.map((k) => k.cash)) : 0,
     lostOrders: sum((k) => k.lostOrders),
+    profit: round2(sum((k) => k.revenue) - sum((k) => k.totalCost)),
+    unitsScrapped: sum((k) => k.production?.scrap ?? 0),
+    overtimeUnits: sum((k) => k.production?.overtime ?? 0),
+    utilization: capacity ? sum((k) => k.production?.started ?? 0) / capacity : null,
   };
 }

@@ -1,0 +1,88 @@
+{
+  "id": "prod-lab",
+  "title": "Schedule the shop for two customers",
+  "scenarioId": "prod-lab",
+  "startWeeks": 0,
+  "briefing": "It is week 5. Northside Outfitters wants 20 city bikes in week 6 and Campus Cycles wants 40 in week 7. There are no finished bikes, but plenty of parts. The assembly line builds 30 bikes a week, with up to 10 more on overtime. Let MRP propose what to build, turn the proposals into production orders, check the load against capacity, and release orders that finish on time.",
+  "tasks": [
+    {
+      "id": "run",
+      "text": "Run MRP for city bikes",
+      "hint": "Run MRP (MRP-RUN, SAP: MD01N) for BIKE-CITY, or for the whole plant.",
+      "done": {
+        "kind": "mrpRun",
+        "materialId": "BIKE-CITY"
+      }
+    },
+    {
+      "id": "list",
+      "text": "Find the in-house planned orders in the stock/requirements list",
+      "hint": "Stock/Requirements List (MRP-LIST, SAP: MD04) for BIKE-CITY. Bikes have a bill of materials, so MRP proposes to build them.",
+      "done": {
+        "kind": "opened",
+        "app": "mrp-list"
+      }
+    },
+    {
+      "id": "convert",
+      "text": "Convert a planned order into a production order",
+      "hint": "In MRP-LIST, press Convert to prod. order on a planned order. It appears in PROD-LIST with status CRTD.",
+      "done": {
+        "kind": "productionOrder",
+        "materialId": "BIKE-CITY",
+        "fromPlannedOrder": true
+      }
+    },
+    {
+      "id": "capacity",
+      "text": "Check the load on the assembly line",
+      "hint": "Capacity Load (CAPACITY, SAP: CM01). The week 7 order needs 40 bikes on a line that builds 30, so 10 spill into week 8.",
+      "done": {
+        "kind": "opened",
+        "app": "capacity"
+      }
+    },
+    {
+      "id": "schedule",
+      "text": "Fix the schedule so every order finishes by its finish week",
+      "hint": "Either plan 10 units of overtime in CAPACITY, or delete the week 7 order in PROD-LIST and create one in PROD-CREATE that starts in week 5 or 6, using spare capacity before the peak.",
+      "done": {
+        "kind": "schedule"
+      }
+    },
+    {
+      "id": "release-north",
+      "text": "Release an order for Northside's 20 bikes, finishing by week 6",
+      "hint": "PROD-LIST (SAP: CO02): press Release. The availability check confirms the parts are in stock.",
+      "done": {
+        "kind": "productionOrder",
+        "status": [
+          "released",
+          "completed"
+        ],
+        "minQty": 20,
+        "dueBy": 6
+      }
+    },
+    {
+      "id": "release-campus",
+      "text": "Release an order for Campus's 40 bikes, finishing by week 7",
+      "hint": "Release the order for 40 bikes in PROD-LIST.",
+      "done": {
+        "kind": "productionOrder",
+        "status": [
+          "released",
+          "completed"
+        ],
+        "minQty": 40,
+        "dueBy": 7
+      }
+    }
+  ],
+  "passAt": 70,
+  "debrief": {
+    "text": "MRP proposed exactly what customers needed, in the week they needed it: 20 bikes in week 6 and 40 in week 7. It planned to infinite capacity, so it did not notice that week 7 asked for more than the line can build. That is the planner's job: either add capacity with overtime, or start the big order early and use the spare capacity of week 5 and 6. Building ahead costs only holding; overtime costs $40 a bike.",
+    "lessonId": "prod-capacity",
+    "screen": 2
+  }
+}

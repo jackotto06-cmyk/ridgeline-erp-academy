@@ -28,6 +28,12 @@ export function kpiValue(kpi: KpiTarget['kpi'], state: SimState): number {
       return state.audit.posWithoutRequisition;
     case 'invoicesPastDue':
       return state.audit.invoicesPastDue;
+    case 'profit':
+      return sum.profit;
+    case 'overtimeCost':
+      return -state.finance.ledger.filter((e) => e.category === 'overtime').reduce((s, e) => s + e.amount, 0);
+    case 'unitsScrapped':
+      return sum.unitsScrapped;
     case 'orderingCost':
       return -state.finance.ledger.filter((e) => e.category === 'ordering').reduce((s, e) => s + e.amount, 0);
   }

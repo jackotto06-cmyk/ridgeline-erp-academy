@@ -121,6 +121,36 @@ export type PlannedOrder = {
   exception?: string;
 };
 
+/**
+ * A production order (work order): build this many finished goods. Created from scratch or from a
+ * production planned order, then released to the shop floor. The shop works on released orders in
+ * due-date order, never before their start week, and confirms good units and scrap each week.
+ * Components are backflushed: taken out of stock when the units are confirmed, scrap included.
+ */
+export type ProductionOrder = {
+  id: string;
+  materialId: string;
+  /** Units to start. Scrap comes out of this, so the good yield can end up lower. */
+  qty: number;
+  /** Week the order was created. */
+  week: number;
+  /** The shop does not start the order before this week (basic start date). */
+  startWeek: number;
+  /** Week the units should be finished (basic finish date). */
+  dueWeek: number;
+  /** created = planned but not on the shop floor; released = the shop may build it; completed = every unit started. */
+  status: 'created' | 'released' | 'completed' | 'cancelled';
+  releasedWeek?: number;
+  /** Good units confirmed so far. */
+  qtyGood: number;
+  /** Units that failed final inspection. */
+  qtyScrap: number;
+  /** One per week the shop worked on the order. */
+  confirmations: { week: number; good: number; scrap: number }[];
+  plannedOrderId?: string;
+  completedWeek?: number;
+};
+
 export type MrpRun = {
   week: number;
   /** A material id, or 'all' for a total planning run. */
@@ -303,7 +333,8 @@ export type LedgerCategory =
   | 'overpayment'
   | 'scrap'
   | 'refund'
-  | 'ordering';
+  | 'ordering'
+  | 'overtime';
 
 export type LedgerEntry = {
   week: number;
@@ -370,6 +401,19 @@ export type SimConfig = {
   autoPayInvoices?: boolean;
   /** Cost of placing one purchase order: paperwork, receiving and freight. */
   orderCostPerPo?: number;
+  /**
+   * Module 5: the shop builds only against released production orders, instead of assembling
+   * whatever open orders need. Off means the old automatic assembly.
+   */
+  productionOrders?: boolean;
+  /** Share of units started that fail final inspection and are scrapped (production orders only). */
+  scrapRate?: number;
+  /** Most extra units a week overtime can add on top of assemblyCapacity. */
+  overtimeCapacity?: number;
+  /** Extra units of overtime planned for each week until changed. */
+  overtimeUnits?: number;
+  /** Cost of each unit built on overtime (wages at time and a half). */
+  overtimeCostPerUnit?: number;
 };
 
 /**
@@ -407,6 +451,21 @@ export type WeeklyKpis = {
   lostOrders: number;
   /** Parts that ran out and stopped assembly this week (missing on saves from before this field). */
   shortParts?: string[];
+  /** The shop floor this week, when it runs on production orders (Module 5). */
+  production?: ProductionWeek;
+};
+
+export type ProductionWeek = {
+  /** Units started: good plus scrap. */
+  started: number;
+  good: number;
+  scrap: number;
+  /** Regular capacity plus the overtime planned for the week. */
+  capacity: number;
+  /** Units built on overtime. */
+  overtime: number;
+  /** Units still to build on released orders due this week or earlier, after the week's work. */
+  behind: number;
 };
 
 export type Counters = {
@@ -422,6 +481,7 @@ export type Counters = {
   mvt: number;
   pln: number;
   bp: number;
+  prd: number;
 };
 
 /** Separate random streams so a supply decision never changes customer demand. */
@@ -447,6 +507,8 @@ export type SimState = {
     movements: StockMovement[];
     /** MRP planned orders. Saves from before Module 4 lack them; upgradeState adds them. */
     plannedOrders: PlannedOrder[];
+    /** Production orders (Module 5). Older saves lack them; upgradeState adds them. */
+    productionOrders: ProductionOrder[];
   };
   /** Every MRP run, newest last. */
   mrpRuns: MrpRun[];

@@ -3,10 +3,11 @@
 // state with an `error`.
 
 import type { Action, PlanningParams } from './actions';
-import type { Material, MaterialView, PaymentTerms, SimEvent, SimState, StepResult, StockType } from './types';
+import type { Material, MaterialView, PaymentTerms, ProductionOrder, SimEvent, SimState, StepResult, StockType } from './types';
 import { MATERIAL_VIEWS } from './types';
 import { clone, getMaterial, getVendor, hasView, lineTotal, nextId, round2, upgradeState } from './state';
 import { chargeOrderCost, runMrp } from './processes/planning';
+import { toStart } from './processes/production';
 import { matchInvoice, refreshMatches } from './processes/procureToPay';
 import { available, customerName, orderQty, provableQty, recordShipment, undeliveredQty } from './processes/orderToCash';
 
@@ -523,7 +524,14 @@ export function applyAction(state: SimState, action: Action): StepResult {
         const plo = draft.docs.plannedOrders.find((p) => p.id === action.plannedOrderId) ?? refuse('Planned order not found. MRP may have replaced it: run MRP again and use the new number.');
         if (plo.status !== 'open') refuse(`${plo.id} is already converted.`);
         if (plo.kind === 'production') {
-          refuse(`${plo.id} is for in-house production. It becomes a production order in Module 5; until then the shop assembles from parts in stock.`);
+          if (!draft.config.productionOrders) {
+            refuse(`${plo.id} is for in-house production. In this scenario the shop assembles from parts in stock, so there are no production orders to convert it into.`);
+          }
+          const po = createProductionOrder(draft, plo.materialId, plo.qty, Math.max(draft.week, plo.startWeek), Math.max(draft.week, plo.week));
+          po.plannedOrderId = plo.id;
+          plo.status = 'converted';
+          say('info', `Planned order ${plo.id} converted to production order ${po.id} for ${po.qty} ${getMaterial(draft, po.materialId).name.toLowerCase()}s, due week ${po.dueWeek}. Release it when the shop should start.`, po.id);
+          break;
         }
         const m = getMaterial(draft, plo.materialId);
         needView(m, 'purchasing', 'it cannot be ordered');
@@ -553,6 +561,60 @@ export function applyAction(state: SimState, action: Action): StepResult {
           m.lotSizing === 'FX' ? `fixed lot ${m.fixedLotSize}` : m.lotSizing === 'EX' ? 'lot for lot' : undefined,
         ].filter(Boolean);
         say('info', `Planning for ${m.name.toLowerCase()}s saved${p.length ? `: ${p.join(', ')}` : ''}.`);
+        break;
+      }
+
+      // ---------- Production ----------
+      case 'createProductionOrder': {
+        if (!draft.config.productionOrders) refuse('In this scenario the shop assembles automatically. Production orders start in Module 5.');
+        const qty = Math.floor(action.qty);
+        if (!(qty > 0)) refuse('Enter a quantity above zero.');
+        const start = action.startWeek ?? draft.week;
+        const due = action.dueWeek ?? start;
+        if (start < draft.week) refuse(`The start week cannot be in the past. This is week ${draft.week}.`);
+        if (due < start) refuse('The finish week cannot be before the start week.');
+        const po = createProductionOrder(draft, action.materialId, qty, start, due);
+        const name = getMaterial(draft, po.materialId).name.toLowerCase();
+        say('info', `Production order ${po.id} created for ${qty} ${name}s, start week ${start}, finish week ${due}.`, po.id);
+        if (action.release) releaseProductionOrder(draft, po.id, say);
+        break;
+      }
+
+      case 'releaseProductionOrder':
+        releaseProductionOrder(draft, action.orderId, say);
+        break;
+
+      case 'cancelProductionOrder': {
+        const po = draft.docs.productionOrders.find((p) => p.id === action.orderId) ?? refuse(`Production order ${action.orderId} not found.`);
+        if (po.status === 'completed' || po.status === 'cancelled') refuse(`${po.id} is already ${po.status}.`);
+        const started = po.qtyGood + po.qtyScrap;
+        if (started > 0) {
+          const dropped = po.qty - started;
+          po.qty = started;
+          po.status = 'completed';
+          po.completedWeek = draft.week;
+          say('info', `${po.id} technically completed at ${started} units. The other ${dropped} will not be built.`, po.id);
+        } else {
+          po.status = 'cancelled';
+          say('info', `Production order ${po.id} cancelled.`, po.id);
+        }
+        break;
+      }
+
+      case 'setOvertime': {
+        const max = draft.config.overtimeCapacity ?? 0;
+        if (max <= 0) refuse('This shop has no overtime available.');
+        const units = Math.floor(action.units);
+        if (!(units >= 0)) refuse('Overtime cannot be negative.');
+        if (units > max) refuse(`The crew can add at most ${max} units a week on overtime.`);
+        draft.config.overtimeUnits = units;
+        const cost = draft.config.overtimeCostPerUnit ?? 0;
+        say(
+          'info',
+          units
+            ? `Overtime planned: up to ${units} extra units a week, ${cost ? `$${cost} for each unit built on it` : 'paid when used'}. Capacity is now ${draft.config.assemblyCapacity + units} a week.`
+            : `Overtime cancelled. Capacity is back to ${draft.config.assemblyCapacity} a week.`,
+        );
         break;
       }
 
@@ -665,6 +727,62 @@ export function applyAction(state: SimState, action: Action): StepResult {
   // Saves from before the log existed have none; their runs simply cannot be replayed.
   if (draft.actionLog) draft.actionLog.push({ week: draft.week, action });
   return { state: draft, events };
+}
+
+function createProductionOrder(draft: SimState, materialId: string, qty: number, startWeek: number, dueWeek: number): ProductionOrder {
+  const m = getMaterial(draft, materialId);
+  if (!draft.master.boms.some((b) => b.parentId === m.id)) refuse(`${m.name} has no bill of materials, so it cannot be produced. It is bought.`);
+  const po: ProductionOrder = {
+    id: nextId(draft, 'prd'),
+    materialId: m.id,
+    qty,
+    week: draft.week,
+    startWeek,
+    dueWeek,
+    status: 'created',
+    qtyGood: 0,
+    qtyScrap: 0,
+    confirmations: [],
+  };
+  draft.docs.productionOrders.push(po);
+  return po;
+}
+
+/** Release a production order after checking its components. Missing parts warn but do not block. */
+function releaseProductionOrder(draft: SimState, orderId: string, say: (kind: SimEvent['kind'], text: string, ref?: string) => void): void {
+  const po = draft.docs.productionOrders.find((p) => p.id === orderId) ?? refuse(`Production order ${orderId} not found.`);
+  if (po.status !== 'created') refuse(`${po.id} is ${po.status === 'released' ? 'already released' : po.status}.`);
+  po.status = 'released';
+  po.releasedWeek = draft.week;
+  const missing = missingComponents(draft, po);
+  if (missing.length) {
+    say(
+      'warning',
+      `${po.id} released, but the availability check found missing parts: ${missing.map((x) => `${x.short} ${getMaterial(draft, x.componentId).name.toLowerCase()}s`).join(', ')}. The shop builds what the parts allow.`,
+      po.id,
+    );
+  } else {
+    say('good', `${po.id} released to the shop floor. All components are in stock.`, po.id);
+  }
+}
+
+/**
+ * Availability check for a production order: components still to be used by released orders that
+ * come before it, plus this one, against unrestricted stock.
+ */
+export function missingComponents(state: SimState, po: ProductionOrder): { componentId: string; short: number }[] {
+  const bom = state.master.boms.find((b) => b.parentId === po.materialId);
+  if (!bom) return [];
+  const ahead = state.docs.productionOrders.filter(
+    (p) => p.id !== po.id && p.status === 'released' && (p.dueWeek < po.dueWeek || (p.dueWeek === po.dueWeek && p.id < po.id)),
+  );
+  return bom.lines
+    .map((l) => {
+      const needed = [...ahead, po].reduce((s, p) => s + toStart(p) * (state.master.boms.find((b) => b.parentId === p.materialId)?.lines.find((x) => x.componentId === l.componentId)?.qty ?? 0), 0);
+      const have = state.inventory[l.componentId]?.onHand ?? 0;
+      return { componentId: l.componentId, short: Math.max(0, needed - have) };
+    })
+    .filter((x) => x.short > 0);
 }
 
 /** Post a goods receipt for a shipment on the dock. Mutates the draft. */

@@ -5,7 +5,7 @@
 import type { SimEvent, SimState, StepResult } from './types';
 import { Rng } from './rng';
 import { clone, getMaterial, getVendor, inventoryValue, lineTotal, nextId, round2, upgradeState } from './state';
-import { assemble } from './processes/production';
+import { assemble, runProduction } from './processes/production';
 import { billedThisWeek, cancelStaleOrders, customerWeek, manualCogs, shipDueOrders } from './processes/orderToCash';
 import { matchInvoice, receivedGoodQty, refreshMatches, termsInWeeks } from './processes/procureToPay';
 import { postReceipt } from './reducer';
@@ -20,7 +20,9 @@ export function advanceWeek(state: SimState): StepResult {
   const W = s.week;
 
   // ----- Close week W -----
-  const { shortParts } = assemble(s, events);
+  const { shortParts, production } = s.config.productionOrders
+    ? runProduction(s, events)
+    : { ...assemble(s, events), production: undefined };
   const tally = s.config.manualOrderToCash
     ? { revenue: billedThisWeek(s, 'invoice'), cogs: manualCogs(s) }
     : shipDueOrders(s, events);
@@ -30,7 +32,7 @@ export function advanceWeek(state: SimState): StepResult {
   if (s.config.autoPayInvoices) autoPay(s, events);
   chargeLateFees(s, events);
   chargeWeeklyCosts(s);
-  const kpis = weeklyKpis(s, { ...tally, lostOrders, shortParts });
+  const kpis = weeklyKpis(s, { ...tally, lostOrders, shortParts, production });
   s.kpiHistory.push(kpis);
 
   // ----- Open week W + 1 -----

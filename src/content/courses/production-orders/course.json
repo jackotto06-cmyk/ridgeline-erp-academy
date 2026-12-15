@@ -1,0 +1,51 @@
+{
+  "id": "production-orders",
+  "title": "Production orders and capacity",
+  "track": "production",
+  "order": 95,
+  "minutes": 25,
+  "summary": "Turn MRP's proposals into production orders, check the load on the line, and release a schedule that finishes on time.",
+  "sapEquivalents": ["CO01", "CO02", "COOIS", "CM01", "MD04"],
+  "outcomes": [
+    "Follow a production order from planned order to confirmed yield",
+    "Read a load profile and spot an overloaded week",
+    "Choose between building ahead and overtime",
+    "Release orders after an availability check"
+  ],
+  "steps": [
+    { "type": "lesson", "lessonId": "prod-orders" },
+    { "type": "activity", "activityId": "prod-order-steps" },
+    { "type": "lesson", "lessonId": "prod-capacity" },
+    {
+      "type": "check",
+      "id": "prod-basics",
+      "questions": [
+        {
+          "q": "A production order has status CRTD. What will the shop build on it this week?",
+          "options": ["Everything it asks for", "Nothing until it is released", "Only what parts allow"],
+          "answer": 1,
+          "why": "CRTD means created. The shop only works on released orders."
+        },
+        {
+          "q": "Week 7 has a load of 40 on a line that builds 30. Weeks 5 and 6 have 10 spare each. What is the cheapest fix?",
+          "options": ["Overtime in week 7", "Start the week 7 order in week 5 or 6", "Ship 30 bikes and send the rest later"],
+          "answer": 1,
+          "why": "Building ahead uses spare capacity and only costs a little holding. Overtime costs $40 a bike, and a partial shipment fails OTIF."
+        },
+        {
+          "q": "With a 5% scrap rate, how many bikes should an order start to deliver 40 good ones?",
+          "options": ["40", "42", "43", "50"],
+          "answer": 2,
+          "why": "40 ÷ 0.95 = 42.1, so round up to 43. Starting 42 yields 40 only if no more than 2 fail, and 1 in 20 of 42 is 2.1."
+        },
+        {
+          "q": "When do a bike's components leave stock with backflushing?",
+          "options": ["At release", "When the shop confirms the unit", "When the bike ships"],
+          "answer": 1,
+          "why": "Backflushing posts the component issue automatically at confirmation, including for scrapped units."
+        }
+      ]
+    },
+    { "type": "lab", "labId": "prod-lab" }
+  ]
+}
