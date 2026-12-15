@@ -1,0 +1,21 @@
+{
+  "id": "prod-order-steps",
+  "type": "process-order",
+  "title": "Follow a production order",
+  "intro": "MRP has proposed 20 city bikes for Metro Bike Share. Put the steps in order, from the proposal to bikes in stock.",
+  "lessonIds": ["prod-orders"],
+  "difficulty": 1,
+  "scoring": { "maxPoints": 100, "passAt": 75 },
+  "steps": [
+    { "id": "plan", "label": "MRP proposes a production planned order", "hint": "Infinite capacity, from the BOM" },
+    { "id": "convert", "label": "Convert it into a production order", "hint": "Parts become reservations" },
+    { "id": "capacity", "label": "Check the load against the shop's capacity", "hint": "Is the week already full?" },
+    { "id": "release", "label": "Release the order, with an availability check", "hint": "Are the parts in stock?" },
+    { "id": "build", "label": "The shop assembles and inspects the bikes", "hint": "Some fail inspection" },
+    { "id": "confirm", "label": "Confirm good units and scrap", "hint": "The shop reports back" },
+    { "id": "backflush", "label": "Parts are backflushed and bikes go into stock", "hint": "Automatic, from the confirmation" },
+    { "id": "complete", "label": "The order is complete and ready to ship from", "hint": "Every unit started" }
+  ],
+  "correctOrder": ["plan", "convert", "capacity", "release", "build", "confirm", "backflush", "complete"],
+  "explanation": "MRP proposes; a planner converts the proposal into a production order, which reserves the parts. Before sending it to the floor the planner checks the week has room, then releases it, and the release checks the parts. The shop builds and inspects, and confirms how many passed and how many were scrapped. That confirmation backflushes the parts and puts the good bikes into stock. Once every unit has been started the order is complete."
+}

@@ -36,6 +36,18 @@ export type Action =
   | { type: 'convertPlannedOrder'; plannedOrderId: string }
   /** Change the MRP view of a material: how it is planned and how much is ordered. */
   | ({ type: 'setPlanningParams'; materialId: string } & PlanningParams)
+  // ----- Production (Module 5) -----
+  /**
+   * Create a production order. startWeek defaults to this week and dueWeek to the start week.
+   * release: true releases it to the shop floor in the same step.
+   */
+  | { type: 'createProductionOrder'; materialId: string; qty: number; startWeek?: number; dueWeek?: number; release?: boolean }
+  /** Release to the shop floor, after an availability check of the components. */
+  | { type: 'releaseProductionOrder'; orderId: string }
+  /** Cancel an order not yet started, or technically complete one the shop has started. */
+  | { type: 'cancelProductionOrder'; orderId: string }
+  /** Plan this many units of overtime each week, from 0 up to the shop's overtime capacity. */
+  | { type: 'setOvertime'; units: number }
   // ----- Master data -----
   | {
       type: 'createMaterial';
@@ -94,6 +106,10 @@ export const ACTION_TYPES: readonly ActionType[] = [
   'runMrp',
   'convertPlannedOrder',
   'setPlanningParams',
+  'createProductionOrder',
+  'releaseProductionOrder',
+  'cancelProductionOrder',
+  'setOvertime',
   'createMaterial',
   'changeMaterial',
   'createVendor',

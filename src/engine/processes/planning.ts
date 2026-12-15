@@ -5,6 +5,7 @@
 import type { LotSizing, Material, MrpType, PlannedOrder, SimEvent, SimState, Vendor } from '../types';
 import { getMaterial, hasView, nextId, onOrder, round2 } from '../state';
 import { orderQty, shippedQty } from './orderToCash';
+import { expectedGood, toStart } from './production';
 
 export const DEFAULT_MRP_HORIZON = 8;
 
@@ -76,7 +77,17 @@ export function stockPosition(state: SimState, materialId: string): number {
 
 // ---------- The stock/requirements list ----------
 
-export type ReqRowKind = 'stock' | 'salesOrder' | 'forecast' | 'dependent' | 'po' | 'dock' | 'requisition' | 'plannedOrder';
+export type ReqRowKind =
+  | 'stock'
+  | 'salesOrder'
+  | 'forecast'
+  | 'dependent'
+  | 'reservation'
+  | 'po'
+  | 'dock'
+  | 'requisition'
+  | 'productionOrder'
+  | 'plannedOrder';
 
 export type ReqRow = {
   week: number;
@@ -127,10 +138,27 @@ function independentRequirements(state: SimState, materialId: string): Element[]
   return out;
 }
 
-/** Component requirements from the open production planned orders of every parent. */
+/**
+ * Component requirements from the open production planned orders of every parent, and
+ * reservations for the parts open production orders have not used yet.
+ */
 function dependentRequirements(state: SimState, materialId: string): Element[] {
   const W = state.week;
   const out: Element[] = [];
+  for (const po of state.docs.productionOrders ?? []) {
+    if (po.status !== 'created' && po.status !== 'released') continue;
+    const line = state.master.boms.find((b) => b.parentId === po.materialId)?.lines.find((l) => l.componentId === materialId);
+    const rest = toStart(po);
+    if (!line || !rest) continue;
+    out.push({
+      week: Math.max(W, po.startWeek),
+      kind: 'reservation',
+      element: 'OrdRes',
+      docId: po.id,
+      qty: -rest * line.qty,
+      note: `For production order ${po.id}${po.status === 'created' ? ' (not released)' : ''}`,
+    });
+  }
   for (const plo of state.docs.plannedOrders) {
     if (plo.kind !== 'production' || plo.status !== 'open') continue;
     const bom = state.master.boms.find((b) => b.parentId === plo.materialId);
@@ -163,6 +191,19 @@ function firmReceipts(state: SimState, materialId: string): Element[] {
       if (shp && sl) out.push({ week: W, kind: 'dock', element: 'Shpmnt', docId: po.id, qty: sl.qtyShipped - sl.qtyDamaged, note: 'On the dock, goods receipt not posted' });
     }
   }
+  for (const po of state.docs.productionOrders ?? []) {
+    if (po.materialId !== materialId) continue;
+    const qty = expectedGood(state, po);
+    if (!qty) continue;
+    out.push({
+      week: Math.max(W, po.dueWeek),
+      kind: 'productionOrder',
+      element: 'PrdOrd',
+      docId: po.id,
+      qty,
+      note: po.status === 'created' ? 'Created, not released' : po.qtyScrap ? `Released, ${po.qtyScrap} scrapped so far` : 'Released',
+    });
+  }
   const lead = leadTimeOf(state, materialId);
   for (const pr of state.docs.prs) {
     if (pr.status !== 'open' && pr.status !== 'approved') continue;
@@ -179,7 +220,18 @@ function plannedReceipts(state: SimState, materialId: string): Element[] {
     .map((p) => ({ week: Math.max(state.week, p.week), kind: 'plannedOrder' as const, element: 'PldOrd', docId: p.id, qty: p.qty, plannedOrder: p, note: p.exception }));
 }
 
-const ORDER: Record<ReqRowKind, number> = { stock: 0, dock: 1, po: 2, requisition: 3, plannedOrder: 4, salesOrder: 5, forecast: 6, dependent: 7 };
+const ORDER: Record<ReqRowKind, number> = {
+  stock: 0,
+  dock: 1,
+  po: 2,
+  productionOrder: 3,
+  requisition: 4,
+  plannedOrder: 5,
+  salesOrder: 6,
+  forecast: 7,
+  reservation: 8,
+  dependent: 9,
+};
 
 /** The stock/requirements list: current stock, then every receipt and requirement by week, with the running available quantity. */
 export function stockRequirements(state: SimState, materialId: string): ReqRow[] {

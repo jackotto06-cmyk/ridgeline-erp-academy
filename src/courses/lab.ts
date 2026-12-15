@@ -2,7 +2,7 @@
 // Tasks are checked against the simulation state, not against clicks, so any
 // valid path through the Workbench counts.
 
-import { advanceWeeks, createInitialState, hasView, type ScenarioSpec, type SimState } from '../engine';
+import { advanceWeeks, capacityPlan, createInitialState, hasView, type ScenarioSpec, type SimState } from '../engine';
 import type { Lab, LabCheck } from '../content/schema';
 
 export function createLabState(lab: Lab, scenario: ScenarioSpec, master: SimState['master']): SimState {
@@ -109,6 +109,24 @@ export function isCheckMet(state: SimState, opened: readonly string[], check: La
           (!check.status || check.status.includes(p.status)) &&
           (!check.planKind || p.kind === check.planKind),
       );
+    case 'productionOrder':
+      return (docs.productionOrders ?? []).some(
+        (p) =>
+          (!check.materialId || p.materialId === check.materialId) &&
+          (!check.status || check.status.includes(p.status)) &&
+          p.qty >= (check.minQty ?? 1) &&
+          (!check.fromPlannedOrder || !!p.plannedOrderId) &&
+          (check.dueBy === undefined || p.dueWeek <= check.dueBy) &&
+          (check.startBy === undefined || p.startWeek <= check.startBy),
+      );
+    case 'schedule': {
+      const plan = capacityPlan(state);
+      return plan.orders.length > 0 && plan.orders.every((o) => !o.late);
+    }
+    case 'overtime': {
+      const units = state.config.overtimeUnits ?? 0;
+      return units >= (check.min ?? 1) && (check.max === undefined || units <= check.max);
+    }
     case 'movement': {
       const matching = (docs.movements ?? []).filter(
         (m) =>

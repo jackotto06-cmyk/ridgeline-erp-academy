@@ -1,0 +1,135 @@
+{
+  "id": "shop-floor",
+  "title": "Six weeks on the shop floor",
+  "seed": 515,
+  "startWeek": 1,
+  "cash": 30000,
+  "inventory": {
+    "BIKE-CITY": 8,
+    "FRM-CITY": 100,
+    "WHL-SET": 80,
+    "DRV-KIT": 80
+  },
+  "config": {
+    "productionOrders": true,
+    "assemblyCapacity": 30,
+    "overtimeCapacity": 10,
+    "overtimeCostPerUnit": 40,
+    "scrapRate": 0.05,
+    "finishedGoodsTarget": 0,
+    "customerLeadWeeks": 2,
+    "autoReceive": true,
+    "autoReorder": true,
+    "autoPayInvoices": true,
+    "demand": [
+      {
+        "materialId": "BIKE-CITY",
+        "customerIds": [
+          "C-METRO",
+          "C-CAMPUS",
+          "C-NORTH"
+        ],
+        "meanPerWeek": 23,
+        "variability": 0.35,
+        "orderSize": 7
+      }
+    ]
+  },
+  "vendorOverrides": {
+    "V-SUMMIT": {
+      "onTimeRate": 1,
+      "qualityRate": 1,
+      "invoiceErrorRate": 0
+    },
+    "V-APEX": {
+      "onTimeRate": 1,
+      "qualityRate": 1,
+      "invoiceErrorRate": 0
+    }
+  },
+  "materialOverrides": {
+    "FRM-CITY": {
+      "mrpType": "VB",
+      "reorderPoint": 80,
+      "lotSizing": "FX",
+      "fixedLotSize": 60,
+      "preferredVendorId": "V-SUMMIT"
+    },
+    "WHL-SET": {
+      "mrpType": "VB",
+      "reorderPoint": 50,
+      "lotSizing": "FX",
+      "fixedLotSize": 60,
+      "preferredVendorId": "V-APEX"
+    },
+    "DRV-KIT": {
+      "mrpType": "VB",
+      "reorderPoint": 50,
+      "lotSizing": "FX",
+      "fixedLotSize": 60,
+      "preferredVendorId": "V-APEX"
+    }
+  },
+  "openSalesOrders": [
+    {
+      "customerId": "C-METRO",
+      "materialId": "BIKE-CITY",
+      "qty": 9,
+      "requestedInWeeks": 0
+    },
+    {
+      "customerId": "C-CAMPUS",
+      "materialId": "BIKE-CITY",
+      "qty": 7,
+      "requestedInWeeks": 0
+    },
+    {
+      "customerId": "C-NORTH",
+      "materialId": "BIKE-CITY",
+      "qty": 6,
+      "requestedInWeeks": 0
+    },
+    {
+      "customerId": "C-METRO",
+      "materialId": "BIKE-CITY",
+      "qty": 12,
+      "requestedInWeeks": 1
+    },
+    {
+      "customerId": "C-CAMPUS",
+      "materialId": "BIKE-CITY",
+      "qty": 8,
+      "requestedInWeeks": 1
+    },
+    {
+      "customerId": "C-NORTH",
+      "materialId": "BIKE-CITY",
+      "qty": 7,
+      "requestedInWeeks": 1
+    },
+    {
+      "customerId": "C-CAMPUS",
+      "materialId": "BIKE-CITY",
+      "qty": 9,
+      "requestedInWeeks": 1
+    },
+    {
+      "customerId": "C-NORTH",
+      "materialId": "BIKE-CITY",
+      "qty": 8,
+      "requestedInWeeks": 2
+    },
+    {
+      "customerId": "C-METRO",
+      "materialId": "BIKE-CITY",
+      "qty": 10,
+      "requestedInWeeks": 2
+    },
+    {
+      "customerId": "C-CAMPUS",
+      "materialId": "BIKE-CITY",
+      "qty": 7,
+      "requestedInWeeks": 2
+    }
+  ]
+}

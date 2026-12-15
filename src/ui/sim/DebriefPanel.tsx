@@ -21,6 +21,9 @@ export const FIX_LABEL: Record<FixKind, string> = {
   'pay-on-time': 'Pay matched invoices before they are due',
   'smaller-orders': 'Order smaller amounts, more often',
   'use-requisitions': 'Start every purchase with an approved requisition',
+  'add-capacity': 'Cover busy weeks before they arrive: build ahead or plan overtime',
+  'plan-production': 'Release production orders that cover every week’s customer orders',
+  'plan-for-scrap': 'Size production orders for the yield, not the need',
 };
 
 const ROLE: Record<ChainLink['role'], { label: string; dot: string }> = {

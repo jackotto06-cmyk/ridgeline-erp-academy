@@ -1,0 +1,31 @@
+{
+  "id": "root-cause",
+  "title": "Why is Metro's order at risk?",
+  "seed": 61,
+  "startWeek": 1,
+  "cash": 30000,
+  "inventory": { "BIKE-CITY": 0, "FRM-CITY": 12, "WHL-SET": 60, "DRV-KIT": 60 },
+  "config": {
+    "productionOrders": true,
+    "assemblyCapacity": 30,
+    "overtimeCapacity": 10,
+    "overtimeCostPerUnit": 40,
+    "finishedGoodsTarget": 0,
+    "weeklyOverhead": 0,
+    "autoReceive": true,
+    "demand": []
+  },
+  "vendorOverrides": {
+    "V-SUMMIT": { "onTimeRate": 1, "qualityRate": 1, "invoiceErrorRate": 0 },
+    "V-COASTAL": { "qualityRate": 1, "invoiceErrorRate": 0 }
+  },
+  "openPurchaseOrders": [
+    { "id": "PO-4601", "vendorId": "V-COASTAL", "lines": [{ "materialId": "FRM-CITY", "qty": 30 }], "dueInWeeks": 1, "lockedArrival": true, "arrivesInWeeks": 3 }
+  ],
+  "openSalesOrders": [
+    { "customerId": "C-METRO", "materialId": "BIKE-CITY", "qty": 30, "requestedInWeeks": 2 }
+  ],
+  "openProductionOrders": [
+    { "materialId": "BIKE-CITY", "qty": 30, "startInWeeks": 2, "dueInWeeks": 2, "released": true }
+  ]
+}

@@ -32,6 +32,8 @@ export type OptionOutcome = {
   decisionCost: number;
   /** Ordering plus holding cost over the simulated weeks, for order-sizing decisions. */
   stockingCost: number;
+  /** For shop-floor decisions: the decision cost plus overtime, scrap and holding over the simulated weeks. */
+  operatingCost: number;
 };
 
 export function simulateDecision(scenarioId: string, actions: Action[], weeks: number): OptionOutcome {
@@ -52,7 +54,17 @@ export function simulateDecision(scenarioId: string, actions: Action[], weeks: n
   const stockingCost = -run.state.finance.ledger
     .filter((e) => e.week >= s.week && (e.category === 'ordering' || e.category === 'holding'))
     .reduce((t, e) => t + e.amount, 0);
-  return { state: run.state, events, summary: summarizeRun(run.state.kpiHistory), decisionCost, stockingCost: Math.round(stockingCost * 100) / 100 };
+  const runCost = (cats: string[]) =>
+    -run.state.finance.ledger.filter((e) => e.week >= s.week && cats.includes(e.category)).reduce((t, e) => t + e.amount, 0);
+  const operatingCost = decisionCost + runCost(['overtime', 'scrap', 'holding']);
+  return {
+    state: run.state,
+    events,
+    summary: summarizeRun(run.state.kpiHistory),
+    decisionCost,
+    stockingCost: Math.round(stockingCost * 100) / 100,
+    operatingCost: Math.round(operatingCost * 100) / 100,
+  };
 }
 
 export function groupByWeek(events: SimEvent[]): [number, SimEvent[]][] {

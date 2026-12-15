@@ -97,6 +97,17 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('convertPlannedOrder'), plannedOrderId: z.string() }),
   z.object({ type: z.literal('setPlanningParams'), materialId: z.string(), ...planningFields }),
   z.object({
+    type: z.literal('createProductionOrder'),
+    materialId: z.string(),
+    qty: z.number().int().positive(),
+    startWeek: z.number().int().positive().optional(),
+    dueWeek: z.number().int().positive().optional(),
+    release: z.boolean().optional(),
+  }),
+  z.object({ type: z.literal('releaseProductionOrder'), orderId: z.string() }),
+  z.object({ type: z.literal('cancelProductionOrder'), orderId: z.string() }),
+  z.object({ type: z.literal('setOvertime'), units: z.number().int().nonnegative() }),
+  z.object({
     type: z.literal('createMaterial'),
     id: z.string(),
     name: z.string(),
@@ -163,6 +174,11 @@ export const scenarioSchema = z.object({
       autoReorder: z.boolean(),
       autoPayInvoices: z.boolean(),
       orderCostPerPo: z.number().nonnegative(),
+      productionOrders: z.boolean(),
+      scrapRate: z.number().min(0).max(0.5),
+      overtimeCapacity: z.number().int().nonnegative(),
+      overtimeUnits: z.number().int().nonnegative(),
+      overtimeCostPerUnit: z.number().nonnegative(),
     })
     .partial()
     .optional(),
@@ -232,6 +248,17 @@ export const scenarioSchema = z.object({
         materialId: z.string(),
         qty: z.number().int().positive(),
         requestedInWeeks: z.number().int(),
+      }),
+    )
+    .optional(),
+  openProductionOrders: z
+    .array(
+      z.object({
+        materialId: z.string(),
+        qty: z.number().int().positive(),
+        startInWeeks: z.number().int(),
+        dueInWeeks: z.number().int(),
+        released: z.boolean().optional(),
       }),
     )
     .optional(),
@@ -324,6 +351,9 @@ export const exceptionHuntSchema = z.object({
 
 const kpiId = z.enum([
   'orderingCost',
+  'profit',
+  'overtimeCost',
+  'unitsScrapped',
   'otif',
   'fillRate',
   'totalCost',
@@ -485,6 +515,22 @@ export const labCheckSchema = z.discriminatedUnion('kind', [
     planKind: z.enum(['purchase', 'production']).optional(),
   }),
   z.object({
+    kind: z.literal('productionOrder'),
+    materialId: z.string().optional(),
+    status: z.array(z.enum(['created', 'released', 'completed', 'cancelled'])).optional(),
+    /** At least this many units on one matching order. */
+    minQty: z.number().int().positive().optional(),
+    /** Only orders converted from an MRP planned order count. */
+    fromPlannedOrder: z.boolean().optional(),
+    /** The order's finish week is no later than this. */
+    dueBy: z.number().int().positive().optional(),
+    /** The order's start week is no later than this. */
+    startBy: z.number().int().positive().optional(),
+  }),
+  /** Every open production order is scheduled to finish by its finish week (and there is at least one). */
+  z.object({ kind: z.literal('schedule') }),
+  z.object({ kind: z.literal('overtime'), min: z.number().int().nonnegative().optional(), max: z.number().int().nonnegative().optional() }),
+  z.object({
     kind: z.literal('movement'),
     materialId: z.string().optional(),
     from: stockType.optional(),
@@ -532,7 +578,7 @@ export const courseStepSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('lab'), labId: id }),
 ]);
 
-export const TRACKS = ['procurement', 'inventory', 'order-to-cash', 'planning', 'master-data'] as const;
+export const TRACKS = ['procurement', 'inventory', 'order-to-cash', 'planning', 'production', 'master-data'] as const;
 
 export const courseSchema = z.object({
   id,

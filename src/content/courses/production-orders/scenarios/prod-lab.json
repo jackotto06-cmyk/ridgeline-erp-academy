@@ -1,0 +1,22 @@
+{
+  "id": "prod-lab",
+  "title": "Two customer orders for the shop",
+  "seed": 75,
+  "startWeek": 5,
+  "cash": 30000,
+  "inventory": { "BIKE-CITY": 0, "FRM-CITY": 80, "WHL-SET": 80, "DRV-KIT": 80 },
+  "config": {
+    "productionOrders": true,
+    "assemblyCapacity": 30,
+    "overtimeCapacity": 10,
+    "overtimeCostPerUnit": 40,
+    "finishedGoodsTarget": 0,
+    "weeklyOverhead": 0,
+    "mrpHorizonWeeks": 6,
+    "demand": []
+  },
+  "openSalesOrders": [
+    { "customerId": "C-NORTH", "materialId": "BIKE-CITY", "qty": 20, "requestedInWeeks": 1 },
+    { "customerId": "C-CAMPUS", "materialId": "BIKE-CITY", "qty": 40, "requestedInWeeks": 2 }
+  ]
+}
