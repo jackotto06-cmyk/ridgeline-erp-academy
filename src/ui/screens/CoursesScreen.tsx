@@ -10,6 +10,7 @@ export const TRACK_LABEL: Record<Track, string> = {
   inventory: 'Inventory',
   'order-to-cash': 'Order-to-cash',
   planning: 'Planning',
+  production: 'Production',
   'master-data': 'Master data',
 };
 

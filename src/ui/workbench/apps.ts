@@ -22,6 +22,9 @@ export type AppId =
   | 'mrp-run'
   | 'mrp-list'
   | 'bom'
+  | 'prod-create'
+  | 'prod-list'
+  | 'capacity'
   | 'mat-create'
   | 'mat-change'
   | 'bp';
@@ -232,6 +235,32 @@ export const APPS: WbApp[] = [
     group: 'Planning',
   },
   {
+    id: 'prod-create',
+    code: 'PROD-CREATE',
+    sap: 'CO01',
+    title: 'Create Production Order',
+    subtitle: 'Build finished goods',
+    group: 'Production',
+  },
+  {
+    id: 'prod-list',
+    code: 'PROD-LIST',
+    sap: 'COOIS',
+    title: 'Manage Production Orders',
+    subtitle: 'Waiting for release',
+    group: 'Production',
+    count: (s) => (s.docs.productionOrders ?? []).filter((p) => p.status === 'created').length,
+    alert: true,
+  },
+  {
+    id: 'capacity',
+    code: 'CAPACITY',
+    sap: 'CM01',
+    title: 'Capacity Load',
+    subtitle: 'Assembly line by week',
+    group: 'Production',
+  },
+  {
     id: 'mat-create',
     code: 'MAT-CREATE',
     sap: 'MM01',
@@ -280,6 +309,12 @@ const SAP_ALIASES: Record<string, WbApp | undefined> = {
   MD05: APPS.find((a) => a.id === 'mrp-list'),
   MD06: APPS.find((a) => a.id === 'mrp-list'),
   CS02: APPS.find((a) => a.id === 'bom'),
+  CO02: APPS.find((a) => a.id === 'prod-list'),
+  CO03: APPS.find((a) => a.id === 'prod-list'),
+  CO05N: APPS.find((a) => a.id === 'prod-list'),
+  CO11N: APPS.find((a) => a.id === 'prod-list'),
+  CM21: APPS.find((a) => a.id === 'capacity'),
+  CM07: APPS.find((a) => a.id === 'capacity'),
   MM03: APPS.find((a) => a.id === 'mat-change'),
   XK01: APPS.find((a) => a.id === 'bp'),
   XK02: APPS.find((a) => a.id === 'bp'),

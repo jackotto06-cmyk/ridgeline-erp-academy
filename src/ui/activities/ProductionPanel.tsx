@@ -45,7 +45,7 @@ export function ProductionPanel({ state, act }: { state: SimState; act: (a: Acti
   let balance = onHand;
   const rows = plan.weeks.map((w) => {
     const output = w.load.reduce((s, l) => s + l.qty, 0);
-    const good = Math.round(output * (1 - scrapRate));
+    const good = output - scrapFor(state, output);
     balance += good - (due[w.week] ?? 0);
     return { ...w, due: due[w.week] ?? 0, good, balance };
   });

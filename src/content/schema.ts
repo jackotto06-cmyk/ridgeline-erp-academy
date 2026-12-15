@@ -515,6 +515,22 @@ export const labCheckSchema = z.discriminatedUnion('kind', [
     planKind: z.enum(['purchase', 'production']).optional(),
   }),
   z.object({
+    kind: z.literal('productionOrder'),
+    materialId: z.string().optional(),
+    status: z.array(z.enum(['created', 'released', 'completed', 'cancelled'])).optional(),
+    /** At least this many units on one matching order. */
+    minQty: z.number().int().positive().optional(),
+    /** Only orders converted from an MRP planned order count. */
+    fromPlannedOrder: z.boolean().optional(),
+    /** The order's finish week is no later than this. */
+    dueBy: z.number().int().positive().optional(),
+    /** The order's start week is no later than this. */
+    startBy: z.number().int().positive().optional(),
+  }),
+  /** Every open production order is scheduled to finish by its finish week (and there is at least one). */
+  z.object({ kind: z.literal('schedule') }),
+  z.object({ kind: z.literal('overtime'), min: z.number().int().nonnegative().optional(), max: z.number().int().nonnegative().optional() }),
+  z.object({
     kind: z.literal('movement'),
     materialId: z.string().optional(),
     from: stockType.optional(),
@@ -562,7 +578,7 @@ export const courseStepSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('lab'), labId: id }),
 ]);
 
-export const TRACKS = ['procurement', 'inventory', 'order-to-cash', 'planning', 'master-data'] as const;
+export const TRACKS = ['procurement', 'inventory', 'order-to-cash', 'planning', 'production', 'master-data'] as const;
 
 export const courseSchema = z.object({
   id,

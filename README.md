@@ -10,7 +10,9 @@ Players join **Ridgeline Bikes**, a fictional bicycle maker, and learn each ERP 
 Module 2, **Procure-to-pay**, runs end to end: 4 lessons, 4 activities and a six-week run-the-business round.
 Module 3, **Order-to-cash**, follows it: 4 lessons and 3 activities on sales orders, deliveries, billing, OTIF and OS&D claims.
 Module 4, **Planning**, brings MRP: 3 lessons and 3 activities on BOM explosion, safety stock, reorder points and order sizes, including an eight-week round where the system reorders on the settings the student chooses.
-Modules 1, 5 and 6 appear on the module map as coming soon.
+Module 5, **Production**, puts the shop on production orders: 3 lessons and 3 activities on releasing orders, capacity, overtime, scrap and backflushing, ending in a six-week shop floor round.
+Module 6, **Integration**, ties it together: 3 lessons and 3 activities on ripple effects, root cause and end-to-end KPIs, ending in an eight-week capstone where the student runs purchasing, payables and production at once.
+Module 1 appears on the module map as coming soon.
 
 Next to the modules are **topic courses**: short, standalone paths through one topic (about 15 to 25 minutes) that run in any order.
 The hands-on ones open the **Workbench**, Ridgeline's own ERP system with a launchpad, transaction codes, value help, a status bar and document flow.
@@ -43,7 +45,7 @@ src/
     salesFlow.ts   buildSalesFlows(state): sales order -> delivery -> goods issue -> POD/claim -> billing -> customer payment
     debrief.ts     explainRun(state): cause chains from each bad outcome back to the decision behind it
     replay.ts      replayToWeek(initial, actionLog, week): rebuild a run so the player can retry from week N
-    processes/     procureToPay (3-way match, terms), orderToCash (availability, partial and priority shipping, POD, claims), production, planning (MRP, reorder points, EOQ)
+    processes/     procureToPay (3-way match, terms), orderToCash (availability, partial and priority shipping, POD, claims), production (production orders, capacity, scrap, backflushing), planning (MRP, reorder points, EOQ)
   content/     Data, not code
     schema.ts      Zod schemas for modules, lessons, activities, scenarios
     loader.ts      Loads and validates every JSON file, cross-checks ids
@@ -71,12 +73,14 @@ Customer demand and supplier behavior use separate random streams, so a purchasi
 - **A topic course**: add `src/content/courses/<id>/course.json` with `steps` of type `lesson`, `activity`, `check` (multiple-choice quick check) or `lab`.
   A course with `"status": "coming-soon"` and no steps shows on the Courses page as a preview.
 - **A Workbench lab**: add `courses/<id>/labs/<lab>.json` with a `scenarioId`, a `briefing` and `tasks`. Each task's `done` is checked against the simulation
-  (`requisition`, `po`, `receipt`, `invoice`, `salesOrder`, `delivery`, `billing`, `claim`, `stock`, `movement`, `material`, `vendor`, `mrpRun`, `plannedOrder`) or the apps opened (`opened`), so any valid path counts. `penalties` take points off for bad habits.
+  (`requisition`, `po`, `receipt`, `invoice`, `salesOrder`, `delivery`, `billing`, `claim`, `stock`, `movement`, `material`, `vendor`, `mrpRun`, `plannedOrder`, `productionOrder`, `schedule`, `overtime`) or the apps opened (`opened`), so any valid path counts. `penalties` take points off for bad habits.
   Lab scenarios usually set `"manualInvoiceEntry": true` so supplier invoices wait in accounts payable until the student posts them,
   and `"manualOrderToCash": true` so customer orders wait for the student to deliver, post goods issue and bill them.
 - **A scenario**: a starting state (inventory, open POs and orders, demand, vendor overrides) under `scenarios/`.
   Planning scenarios can also set a `forecast`, `materialOverrides` (MRP type, safety stock, reorder point, lot size, missing views),
   `extraMaterials`, and `autoReorder`, `autoPayInvoices` and `orderCostPerPo` in `config`.
+  Production scenarios set `"productionOrders": true` (the shop builds only released production orders), with `scrapRate`,
+  `overtimeCapacity` and `overtimeCostPerUnit` in `config`, and can start with `openProductionOrders`.
 
 `npm test` validates every file against the schemas and checks that all ids resolve, that exception-hunt answer keys
 agree with the engine's 3-way match, and that every scenario-decision option runs cleanly.

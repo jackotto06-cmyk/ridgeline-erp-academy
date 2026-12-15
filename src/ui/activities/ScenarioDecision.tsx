@@ -109,10 +109,10 @@ export function ScenarioDecision({ activity, onDone, onContinue, continueLabel }
                   <thead>
                     <tr className="border-b border-line text-left text-sm text-muted">
                       <th className="py-2 font-medium">Option</th>
-                      <th className="py-2 text-right font-medium">OTIF</th>
-                      <th className="py-2 text-right font-medium">Fill rate</th>
-                      <th className="py-2 text-right font-medium">{sizing ? 'Ordering + holding' : shopFloor ? 'Cost to run' : 'Extra cost'}</th>
-                      <th className="py-2 text-right font-medium">Lost orders</th>
+                      <th className="py-2 pl-3 text-right font-medium">OTIF</th>
+                      <th className="py-2 pl-3 text-right font-medium">Fill rate</th>
+                      <th className="py-2 pl-3 text-right font-medium">{sizing ? 'Ordering + holding' : shopFloor ? 'Cost to run' : 'Extra cost'}</th>
+                      <th className="py-2 pl-3 text-right font-medium">Lost orders</th>
                     </tr>
                   </thead>
                   <tbody>
