@@ -1,0 +1,83 @@
+{
+  "id": "int-why-late",
+  "type": "scenario-decision",
+  "title": "Why is Metro's order at risk?",
+  "intro": "Three departments each have an answer to the same problem. Find the root cause before you spend money on it, then watch four weeks play out.",
+  "lessonIds": [
+    "int-root-cause"
+  ],
+  "difficulty": 2,
+  "scoring": {
+    "maxPoints": 100,
+    "passAt": 70
+  },
+  "scenarioId": "root-cause",
+  "situation": "It is Monday of week 1. Metro Bike Share's order for **30 city bikes** is due in **week 3**, and it ships only in full.\n\n- **Production** has released PRD-60001 for 30 bikes, to build in week 3. The availability check warned: **18 city frames missing**.\n- **Stock**: 12 frames, 60 wheel sets, 60 drivetrain kits. The line can build 30 bikes a week.\n- **Purchasing**: PO-4601 for 30 frames from Coastal was promised for week 2. Coastal now says **week 4**.\n\nSales wants overtime in week 3 \"to be safe\". Summit Frameworks can deliver frames in 2 weeks at $120. Expediting PO-4601 costs 30% of its value and brings it next week.",
+  "prompt": "What do you do?",
+  "simulateWeeks": 4,
+  "options": [
+    {
+      "id": "overtime",
+      "label": "Plan overtime for week 3",
+      "description": "Sales' suggestion: 10 extra bikes of capacity, so the shop cannot fall behind.",
+      "actions": [
+        {
+          "type": "setOvertime",
+          "units": 10
+        }
+      ],
+      "points": 10,
+      "feedback": "Overtime was never used. In week 3 the line had room for 40 bikes and frames for 12, so it built 12 and stopped. Metro's order waited for Coastal's frames and shipped in week 4. Capacity was not the constraint; frames were."
+    },
+    {
+      "id": "expedite",
+      "label": "Expedite Coastal's frame PO",
+      "description": "Pay to bring PO-4601's 30 frames in next week, in time for week 3.",
+      "actions": [
+        {
+          "type": "expeditePurchaseOrder",
+          "poId": "PO-4601"
+        }
+      ],
+      "points": 100,
+      "feedback": "Best call. You went to the root cause, the late frames, and contained it for $936. They arrived in week 2, the line built all 30 bikes in week 3, and Metro got its order on time. For next time, the correction is upstream: order frames earlier or from a more reliable supplier."
+    },
+    {
+      "id": "summit",
+      "label": "Buy 18 frames from Summit",
+      "description": "A new PO to Summit for the 18 missing frames, due in week 3.",
+      "actions": [
+        {
+          "type": "createPurchaseOrder",
+          "vendorId": "V-SUMMIT",
+          "lines": [
+            {
+              "materialId": "FRM-CITY",
+              "qty": 18
+            }
+          ]
+        }
+      ],
+      "points": 60,
+      "feedback": "It worked: Summit's frames arrived in week 3, just in time, and Metro's order shipped on time. But it cost more than the expedite fee: $2,160 of new frames on top of Coastal's 30, which still arrived in week 4 and now sit on the shelf. And the PO skipped the requisition step."
+    },
+    {
+      "id": "partial",
+      "label": "Ship what you can, the rest later",
+      "description": "Switch on partial shipments, so Metro gets the bikes as they are built.",
+      "actions": [
+        {
+          "type": "setOrderPolicy",
+          "partialShipments": true
+        }
+      ],
+      "points": 30,
+      "feedback": "Metro got 12 bikes in week 3 and 18 in week 4. Partial shipments soften the blow, but the order still failed OTIF, because it was not in full on time. This treated the symptom, the shipment, instead of the cause, the frames."
+    }
+  ],
+  "debrief": {
+    "text": "Ask why until the answer is something you can change: the order missed because the shop stopped, the shop stopped because frames ran out, and the frames ran out because one PO was late.",
+    "lessonId": "int-root-cause",
+    "screen": 1
+  }
+}

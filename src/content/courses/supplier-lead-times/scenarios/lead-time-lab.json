@@ -1,0 +1,27 @@
+{
+  "id": "lead-time-lab",
+  "title": "Summit's frames keep arriving late",
+  "seed": 41,
+  "startWeek": 1,
+  "cash": 40000,
+  "inventory": { "BIKE-CITY": 5, "FRM-CITY": 25, "WHL-SET": 40, "DRV-KIT": 40 },
+  "config": {
+    "finishedGoodsTarget": 0,
+    "weeklyOverhead": 0,
+    "autoReceive": true,
+    "autoReorder": true,
+    "autoPayInvoices": true,
+    "demand": [
+      { "materialId": "BIKE-CITY", "customerIds": ["C-METRO"], "meanPerWeek": 10, "variability": 0, "orderSize": 10 }
+    ]
+  },
+  "vendorOverrides": {
+    "V-SUMMIT": { "leadTimeWeeks": 1, "actualLeadTimeWeeks": 3, "onTimeRate": 1, "qualityRate": 1, "invoiceErrorRate": 0 },
+    "V-APEX": { "onTimeRate": 1, "qualityRate": 1, "invoiceErrorRate": 0 }
+  },
+  "materialOverrides": {
+    "FRM-CITY": { "mrpType": "VB", "reorderPoint": 15, "lotSizing": "FX", "fixedLotSize": 30, "preferredVendorId": "V-SUMMIT" },
+    "WHL-SET": { "mrpType": "VB", "reorderPoint": 15, "lotSizing": "FX", "fixedLotSize": 40, "preferredVendorId": "V-APEX" },
+    "DRV-KIT": { "mrpType": "VB", "reorderPoint": 15, "lotSizing": "FX", "fixedLotSize": 40, "preferredVendorId": "V-APEX" }
+  }
+}

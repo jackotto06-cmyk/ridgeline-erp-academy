@@ -1,0 +1,20 @@
+{
+  "id": "int-ripple-order",
+  "type": "process-order",
+  "title": "Trace the ripple",
+  "intro": "Coastal's truck breaks down. Put the consequences in the order they reach each department, from the supplier to the bank account.",
+  "lessonIds": ["int-ripple"],
+  "difficulty": 1,
+  "scoring": { "maxPoints": 100, "passAt": 75 },
+  "steps": [
+    { "id": "po-late", "label": "Coastal's frame delivery misses its promised week", "hint": "Purchasing" },
+    { "id": "no-gr", "label": "No goods receipt, so no frames in stock", "hint": "Warehouse" },
+    { "id": "prod-stops", "label": "The production order runs out of frames", "hint": "Shop floor" },
+    { "id": "so-misses", "label": "Metro's order misses its due week", "hint": "Order-to-cash" },
+    { "id": "otif", "label": "OTIF falls below Metro's 95% target", "hint": "Customer service" },
+    { "id": "no-bill", "label": "No shipment, so no customer invoice", "hint": "Billing" },
+    { "id": "cash", "label": "Cash comes in later while costs keep going out", "hint": "Finance" }
+  ],
+  "correctOrder": ["po-late", "no-gr", "prod-stops", "so-misses", "otif", "no-bill", "cash"],
+  "explanation": "Each department sees the problem only when it reaches their documents. The late PO means no goods receipt; without the receipt the frames are not in stock, so the production order stops. Without bikes Metro's order misses its week, which shows up in OTIF. And because nothing shipped, nothing was billed, so Metro's payment arrives later while overhead and supplier invoices are still due."
+}

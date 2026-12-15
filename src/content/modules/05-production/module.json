@@ -2,7 +2,15 @@
   "id": "production",
   "number": 5,
   "title": "Production",
-  "summary": "Turn parts into products with work orders, while juggling capacity limits and scrap.",
-  "status": "coming-soon",
-  "topics": ["Work orders", "Capacity", "Scrap", "Backflushing"]
+  "summary": "Turn parts into bikes with production orders, while juggling capacity limits and scrap.",
+  "status": "available",
+  "topics": ["Production orders", "Capacity", "Overtime", "Scrap and yield", "Backflushing"],
+  "sequence": [
+    { "kind": "lesson", "id": "prod-orders" },
+    { "kind": "activity", "id": "prod-order-steps" },
+    { "kind": "lesson", "id": "prod-capacity" },
+    { "kind": "activity", "id": "prod-busy-week" },
+    { "kind": "lesson", "id": "prod-scrap" },
+    { "kind": "activity", "id": "prod-shop-floor-round" }
+  ]
 }

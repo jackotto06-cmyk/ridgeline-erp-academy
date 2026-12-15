@@ -1,0 +1,19 @@
+{
+  "id": "md-new-record-steps",
+  "type": "process-order",
+  "title": "Set up a new part, in order",
+  "intro": "Ridgeline is adding a bell to the city bike. Put the steps that take a new material record from request to first purchase order in order.",
+  "lessonIds": ["md-intro"],
+  "difficulty": 1,
+  "scoring": { "maxPoints": 100, "passAt": 70 },
+  "steps": [
+    { "id": "request", "label": "Submit a request for a new material", "hint": "Someone needs the part" },
+    { "id": "dupes", "label": "Search for an existing record for the same part", "hint": "Avoid duplicates" },
+    { "id": "views", "label": "Purchasing, planning and accounting each fill in their view", "hint": "Each team owns a part" },
+    { "id": "approve", "label": "The master data team reviews and approves the record", "hint": "Governance" },
+    { "id": "release", "label": "Release the material so transactions can use it", "hint": "Now it is live" },
+    { "id": "po", "label": "Create the first purchase order, which copies price and lead time", "hint": "The first transaction" }
+  ],
+  "correctOrder": ["request", "dupes", "views", "approve", "release", "po"],
+  "explanation": "A new record starts with a request, and the first check is whether the part already exists, because a duplicate splits stock and history across two numbers. Then each department fills in its own view. The record is approved and released only when every view the process needs is complete, and only a released record can be used in a purchase order. The PO copies its price, lead time and terms from the records, which is why they have to be right before anyone orders."
+}

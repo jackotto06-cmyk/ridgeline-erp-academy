@@ -1,0 +1,85 @@
+{
+  "id": "md-stale-data",
+  "title": "When master data goes stale",
+  "summary": "Records describe the world as it was. How lead times drift, why fields depend on each other, and how to catch it.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "The world moves, the record does not",
+      "body": "A record is right on the day it is created. Then things change:\n\n- A supplier moves production overseas and takes **3 weeks instead of 1**.\n- A price goes up, but the record still shows the old one.\n- A customer opens a new warehouse.\n\nNothing in the system breaks. Orders are still created, on time and without errors, but they are built on a picture of the world that is no longer true.",
+      "callout": {
+        "kind": "real-world",
+        "text": "Planners often know a supplier is slower than the system thinks and work around it by hand. The workaround leaves with them when they change jobs."
+      }
+    },
+    {
+      "title": "Fields depend on each other",
+      "body": "Master data fields feed each other. The reorder point is a good example:\n\n**Reorder point = use during the lead time + safety stock**\n\nIf frames are used 10 a week and Summit takes 1 week, a reorder point of 15 covers the week's use plus 5 spare. If Summit really takes 3 weeks, 30 frames are used while the order is on its way, and 15 runs out halfway.\n\nCorrecting the lead time alone does not fix it. The order now shows the right due date, but it is still placed too late. **When you change one field, check the fields that were calculated from it.**",
+      "callout": {
+        "kind": "tip",
+        "text": "Some ERPs can recalculate the reorder point automatically from the lead time and a demand forecast. With a manual reorder point, the planner has to do it."
+      }
+    },
+    {
+      "title": "Catching stale data",
+      "body": "Good teams look for the gap between the record and what actually happens:\n\n- **Planned vs. actual lead time**: compare each receipt with its PO date. If Summit's last six orders all took 3 weeks, the record is wrong, not the supplier.\n- **Price variances**: invoices that keep differing from the PO price point at an old price in the record.\n- **Regular reviews**: each data owner checks their records on a schedule, the important ones most often.\n\nThe fix is cheap. The cost of not fixing it shows up as late orders, emergency expediting and extra stock bought \"just in case\".",
+      "callout": {
+        "kind": "watch-out",
+        "text": "Raising the reorder point without fixing the lead time hides the problem. Orders still show the wrong due date, and the next planner may lower it again."
+      }
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "Planned delivery time",
+      "definition": "The lead time in the supplier record that the system uses to promise and plan orders."
+    },
+    {
+      "term": "Stale data",
+      "definition": "A record that was right once but no longer matches reality."
+    },
+    {
+      "term": "Data owner",
+      "definition": "The person or team responsible for keeping one kind of record correct."
+    }
+  ],
+  "checks": [
+    {
+      "id": "md-stale-rop",
+      "kind": "numeric",
+      "prompt": "Frames are used 10 a week, Summit really takes 3 weeks and you keep 5 spare. What should the reorder point be?",
+      "answer": 35,
+      "explain": "Use during the lead time (10 × 3 = 30) plus safety stock (5) = **35**.",
+      "screen": 1,
+      "suffix": "frames"
+    },
+    {
+      "id": "md-stale-sign",
+      "kind": "choice",
+      "prompt": "Which is the best sign that a supplier's lead time in the record is stale?",
+      "options": [
+        "One order was a week late",
+        "Every recent order took longer than the record says",
+        "The supplier raised prices",
+        "An invoice was blocked"
+      ],
+      "answer": 1,
+      "explain": "One late order is lateness. A consistent gap between planned and actual lead time means the **record** is wrong.",
+      "screen": 2
+    },
+    {
+      "id": "md-stale-hide",
+      "kind": "choice",
+      "prompt": "Why is raising the reorder point alone a weak fix for a stale lead time?",
+      "options": [
+        "It cannot be done in the system",
+        "It hides the problem: more stock, and POs still show the wrong date",
+        "It makes MRP stop",
+        "It changes the supplier's price"
+      ],
+      "answer": 1,
+      "explain": "The record still says the wrong lead time, so dates stay wrong and the next planner may undo the workaround.",
+      "screen": 2
+    }
+  ]
+}

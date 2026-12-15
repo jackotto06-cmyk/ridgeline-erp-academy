@@ -1,0 +1,125 @@
+{
+  "id": "int-ripple",
+  "title": "One event, every department",
+  "summary": "Why an ERP keeps every department on one set of records, and how one late truck reaches the customer and the bank account.",
+  "minutes": 6,
+  "screens": [
+    {
+      "title": "One system, one set of records",
+      "body": "Before ERP, purchasing, the warehouse, the shop and accounting each kept their own records, and spent days reconciling them. An ERP keeps **one database**. Every department works on the same documents and the same master data.\n\nThat is what *integration* means. When the warehouse posts a goods receipt, in the same moment:\n\n- **Stock** goes up, so production can use the parts.\n- The **purchase order** shows what was delivered.\n- **Accounts payable** can match the supplier's invoice.\n- **Accounting** books the value of the new stock.\n- **MRP** sees the receipt and stops planning a shortage.\n\nNobody re-types anything. That is the upside.",
+      "callout": {
+        "kind": "real-world",
+        "text": "The same integration that makes data flow also makes mistakes flow. A wrong quantity on a goods receipt is wrong in stock, in the invoice match and in the balance sheet at once."
+      }
+    },
+    {
+      "title": "Following a ripple",
+      "body": "Integration also means a problem in one department becomes a problem in the next. Follow one late truck at Ridgeline:\n\n1. Coastal's frame delivery is a week late.\n2. No goods receipt, so no frames in stock.\n3. The production order's availability check fails and the line stops at 12 bikes.\n4. Metro's order for 30 bikes cannot ship in full and misses its due week.\n5. OTIF drops, and Metro's on-time target is 95%.\n6. No shipment means no customer invoice, so **cash arrives later** while overhead and supplier bills keep going out.\n\nEach step is visible in the system as a status on a document. The skill is reading them as one chain.",
+      "diagram": {
+        "type": "docflow",
+        "steps": [
+          {
+            "kind": "po",
+            "status": "late",
+            "docId": "PO-4601",
+            "label": "1 wk late",
+            "detail": "Coastal frames"
+          },
+          {
+            "kind": "receipt",
+            "status": "pending",
+            "label": "Not posted",
+            "detail": "No frames in stock"
+          },
+          {
+            "kind": "salesOrder",
+            "status": "late",
+            "docId": "SO-2001",
+            "label": "Missed",
+            "detail": "Metro, 30 bikes"
+          },
+          {
+            "kind": "billing",
+            "status": "pending",
+            "label": "Not billed",
+            "detail": "Nothing shipped"
+          },
+          {
+            "kind": "customerPayment",
+            "status": "pending",
+            "label": "Delayed",
+            "detail": "Cash comes later"
+          }
+        ],
+        "highlight": [
+          "po",
+          "salesOrder"
+        ],
+        "caption": "One late purchase order, read across procure-to-pay, production and order-to-cash."
+      }
+    },
+    {
+      "title": "Departments pull in different directions",
+      "body": "Each department has its own KPI, and they conflict:\n\n- **Purchasing** is judged on price, so it picks the cheapest supplier, who is often the least reliable.\n- **Production** is judged on utilization, so it likes long runs and full weeks, which builds stock.\n- **Sales** is judged on revenue and OTIF, so it promises short lead times.\n- **Finance** is judged on cash, so it wants less stock and later payments to suppliers.\n\nEvery one of those choices is sensible alone. Together they can produce cheap frames that arrive late, a full shop building the wrong bikes, and an angry customer.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "Saving $16 a frame with an unreliable supplier is not a saving if it costs one late order a quarter. Integration makes the trade-off visible; someone still has to make it."
+      }
+    }
+  ],
+  "predict": {
+    "id": "int-ripple-predict",
+    "kind": "choice",
+    "prompt": "The warehouse posts a goods receipt for 40 frames. Which records change?",
+    "options": [
+      "Only stock",
+      "Stock and the purchase order",
+      "Stock, the PO, the invoice match, accounting and MRP, all at once"
+    ],
+    "answer": 2,
+    "explain": "In an integrated system one posting updates **every** record that depends on it.",
+    "screen": 0
+  },
+  "checks": [
+    {
+      "id": "int-ripple-cash",
+      "kind": "choice",
+      "prompt": "A late frame delivery stops production and a customer order misses. Why does cash suffer too?",
+      "options": [
+        "The supplier charges more",
+        "No shipment means no customer invoice, so cash arrives later",
+        "Holding cost goes up"
+      ],
+      "answer": 1,
+      "explain": "Nothing ships, so nothing is billed: the **customer's payment moves later** while costs keep going out.",
+      "screen": 1
+    },
+    {
+      "id": "int-ripple-local",
+      "kind": "choice",
+      "prompt": "Purchasing switches frames to a cheaper, less reliable supplier and hits its price target. What is this an example of?",
+      "options": [
+        "Integration",
+        "A local optimum",
+        "A root cause analysis"
+      ],
+      "answer": 1,
+      "explain": "Good for one department's KPI, possibly worse for the company: a **local optimum**.",
+      "screen": 2
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "Integration",
+      "definition": "Every department working on one set of documents and master data, so one transaction updates everything it touches."
+    },
+    {
+      "term": "Ripple effect",
+      "definition": "A problem in one process carried by linked documents into the next process."
+    },
+    {
+      "term": "Local optimum",
+      "definition": "A choice that is best for one department's KPI but worse for the company."
+    }
+  ]
+}

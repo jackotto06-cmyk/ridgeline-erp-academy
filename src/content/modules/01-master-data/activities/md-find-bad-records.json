@@ -1,0 +1,141 @@
+{
+  "id": "md-find-bad-records",
+  "type": "record-audit",
+  "title": "Find the bad records",
+  "intro": "Ridgeline's master data team is auditing records before the busy season. Compare each record with what the business knows and decide whether it is fine or what is wrong with it.",
+  "lessonIds": ["md-master-data", "md-customers-boms"],
+  "difficulty": 2,
+  "scoring": { "maxPoints": 100, "passAt": 70 },
+  "reasons": [
+    { "id": "ok", "label": "Fine", "fix": "Leave it as it is" },
+    { "id": "missing-view", "label": "Missing view", "fix": "Ask the owning team to add the view" },
+    { "id": "wrong-value", "label": "Wrong value", "fix": "Correct the field" },
+    { "id": "duplicate", "label": "Duplicate", "fix": "Block it and merge into the original" }
+  ],
+  "cases": [
+    {
+      "id": "light-set",
+      "recordType": "material",
+      "title": "LGT-SET Light set",
+      "fields": [
+        { "label": "Material type", "value": "Raw material" },
+        { "label": "Purchasing view", "value": "Not maintained" },
+        { "label": "MRP view", "value": "Maintained, reorder point 20" },
+        { "label": "Accounting view", "value": "Standard price $18.00" }
+      ],
+      "context": "Purchasing says the system refuses every PO for light sets, even though Apex has quoted $18.",
+      "answer": "missing-view",
+      "explanation": "Without the purchasing view, the record is not set up for buying, so no PO can be created. Purchasing has to add its view before anyone can order light sets."
+    },
+    {
+      "id": "summit-lead",
+      "recordType": "supplier",
+      "title": "V-SUMMIT Summit Frameworks",
+      "fields": [
+        { "label": "Planned delivery time", "value": "1 week" },
+        { "label": "Payment terms", "value": "NET30" },
+        { "label": "Price: City frame", "value": "$120.00" }
+      ],
+      "context": "Summit's last six orders all arrived three weeks after the PO was sent.",
+      "answer": "wrong-value",
+      "explanation": "Six orders in a row took three weeks, so the record is wrong, not the supplier. With 1 week in the record, every PO is promised two weeks too early and reorder points are set too low."
+    },
+    {
+      "id": "summit-dupe",
+      "recordType": "supplier",
+      "title": "V-100003 Summit Frame Works Inc.",
+      "fields": [
+        { "label": "Planned delivery time", "value": "3 weeks" },
+        { "label": "Payment terms", "value": "NET15" },
+        { "label": "Price: City frame", "value": "$120.00" },
+        { "label": "Bank account", "value": "Same as V-SUMMIT" }
+      ],
+      "context": "Created last month by a new buyer who could not find Summit under the name they searched for.",
+      "answer": "duplicate",
+      "explanation": "Same company, same bank account, a slightly different name. With two records, one invoice can be paid twice, once on each, and Summit's spend and on-time history are split in half. Block the new record and fix the lead time on the original."
+    },
+    {
+      "id": "wheel-cost",
+      "recordType": "material",
+      "title": "WHL-SET Wheel set",
+      "fields": [
+        { "label": "Material type", "value": "Raw material" },
+        { "label": "Purchasing view", "value": "Maintained" },
+        { "label": "MRP view", "value": "Maintained, reorder point 15" },
+        { "label": "Accounting view", "value": "Standard price $8.00" }
+      ],
+      "context": "Apex and Coastal both charge $70 to $80 for a wheel set.",
+      "answer": "wrong-value",
+      "explanation": "A decimal slip: $8.00 instead of $80.00. Every wheel set in stock is valued at a tenth of its cost, and each goods receipt posts a large price variance. Accounting has to correct the standard price."
+    },
+    {
+      "id": "bike-bom",
+      "recordType": "bom",
+      "title": "BIKE-CITY City bike",
+      "fields": [
+        { "label": "City frame", "value": "1 per bike" },
+        { "label": "Wheel set", "value": "2 per bike" },
+        { "label": "Drivetrain kit", "value": "1 per bike" }
+      ],
+      "context": "A wheel set is a front and a rear wheel. Each bike takes one set.",
+      "answer": "wrong-value",
+      "explanation": "The quantity per is doubled. MRP explodes 30 bikes into 60 wheel sets, so Ridgeline buys twice what it uses and $2,400 of extra stock lands for every 30 bikes. Engineering has to correct the BOM line to 1."
+    },
+    {
+      "id": "campus",
+      "recordType": "customer",
+      "title": "C-CAMPUS Campus Cycles",
+      "fields": [
+        { "label": "Ship-to", "value": "Campus Cycles, 14 College Ave" },
+        { "label": "Payment terms", "value": "NET30" },
+        { "label": "Credit limit", "value": "$40,000" },
+        { "label": "OTIF target", "value": "90%" }
+      ],
+      "context": "Campus Cycles orders about $15,000 a month and pays on time. Their address has not changed.",
+      "answer": "ok",
+      "explanation": "Everything matches: the address is current, the credit limit is above what they normally owe, and the terms and target agree with the contract. Not every record needs fixing."
+    },
+    {
+      "id": "metro-dupe",
+      "recordType": "customer",
+      "title": "C-METRO2 Metro Bikeshare LLC",
+      "fields": [
+        { "label": "Ship-to", "value": "Metro Bike Share depot, 2 Harbor Rd" },
+        { "label": "Payment terms", "value": "NET30" },
+        { "label": "Credit limit", "value": "$60,000" },
+        { "label": "OTIF target", "value": "95%" }
+      ],
+      "context": "C-METRO Metro Bike Share ships to the same depot and already has a $60,000 credit limit.",
+      "answer": "duplicate",
+      "explanation": "One customer, two records. Together they let Metro owe $120,000 while each credit check sees only half, and their OTIF is reported in two pieces. Merge the orders into C-METRO and block C-METRO2."
+    },
+    {
+      "id": "touring",
+      "recordType": "material",
+      "title": "BIKE-TOUR Touring bike",
+      "fields": [
+        { "label": "Material type", "value": "Finished product" },
+        { "label": "MRP view", "value": "Maintained" },
+        { "label": "Accounting view", "value": "Standard price $380.00" },
+        { "label": "Sales view", "value": "Not maintained" }
+      ],
+      "context": "Sales wants to start taking orders for the new touring bike next week.",
+      "answer": "missing-view",
+      "explanation": "A product without a sales view has no sales price, so the system refuses every sales order for it. Sales has to add its view and price before launch."
+    },
+    {
+      "id": "drivetrain",
+      "recordType": "material",
+      "title": "DRV-KIT Drivetrain kit",
+      "fields": [
+        { "label": "Material type", "value": "Raw material" },
+        { "label": "Purchasing view", "value": "Maintained" },
+        { "label": "MRP view", "value": "Maintained, reorder point 20" },
+        { "label": "Accounting view", "value": "Standard price $60.00" }
+      ],
+      "context": "Apex charges $60 for a drivetrain kit and delivers in a week. Ridgeline uses about 10 a week.",
+      "answer": "ok",
+      "explanation": "All the views a bought part needs are there, the standard price matches what Apex charges, and a reorder point of 20 covers a week of use plus a buffer. This record is fine."
+    }
+  ]
+}

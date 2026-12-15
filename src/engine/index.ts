@@ -25,7 +25,21 @@ export {
 export { movementType } from './reducer';
 export { buildSalesFlow, buildSalesFlows } from './salesFlow';
 export type { SalesFlow } from './salesFlow';
-export { buildableFromParts, buildNeed } from './processes/production';
+export {
+  buildableFromParts,
+  buildNeed,
+  toStart,
+  scrapFor,
+  plannedYield,
+  expectedGood,
+  qtyForYield,
+  weeklyCapacity,
+  componentCost,
+  dispatchOrder,
+  capacityPlan,
+} from './processes/production';
+export type { CapacityWeek, ScheduledOrder } from './processes/production';
+export { missingComponents } from './reducer';
 export { replayToWeek } from './replay';
 export { buildDocFlow, buildDocFlows, startWeek, FLOW_STEPS, SALES_FLOW_STEPS, ALL_FLOW_STEPS } from './docFlow';
 export type { DocFlow, FlowStep, FlowStepKind, FlowStatus } from './docFlow';

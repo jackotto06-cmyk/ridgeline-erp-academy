@@ -1,0 +1,90 @@
+{
+  "id": "int-root-cause",
+  "title": "Finding the root cause",
+  "summary": "The problem you see is rarely the problem to fix. How to walk back through the documents to the decision behind it.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "Symptoms and causes",
+      "body": "A customer order ships late. That is a **symptom**. The question is why.\n\nThe quick answers are usually about the symptom: *the shop was slow, add overtime*, or *ship what we have*. They feel like action, and they often cost money without fixing anything.\n\nThe **root cause** is the earliest point in the chain where a different decision would have prevented the problem. Fix it, and the symptom goes away next time too."
+    },
+    {
+      "title": "Ask why, and follow the documents",
+      "body": "A simple method is to ask **why** until the answer is a decision:\n\n1. Why did Metro's order miss? *The shop built only 12 of 30 bikes.*\n2. Why only 12? *It ran out of frames.*\n3. Why? *The frame PO from Coastal was a week late.*\n4. Why did that hurt? *It was the only frame order, placed with the least reliable supplier, with no time to spare.*\n\nEach answer is a document you can open: the sales order, the production order's confirmations, the stock, the purchase order. In an ERP the trail is already there. The document flow points from each step to the one before it.",
+      "callout": {
+        "kind": "tip",
+        "text": "Check the constraint before you add capacity. If a production order is short of parts, overtime adds nothing. If parts are in stock and the line is full, overtime helps."
+      }
+    },
+    {
+      "title": "Fix the cause, then the symptom",
+      "body": "Once you know the cause, there are two jobs:\n\n- **Contain** the damage now: expedite the late PO, buy from a faster supplier, tell the customer early.\n- **Correct** the cause for next time: order earlier, keep a safety stock of frames, or move frames to a more reliable supplier.\n\nContainment costs money, like the expedite fee. Correction usually costs less, and it stops the same chain from forming again.",
+      "callout": {
+        "kind": "real-world",
+        "text": "Quality teams call this the 5 Whys and use it alongside fishbone diagrams. Supply chain teams use the same idea in their weekly exception review."
+      }
+    }
+  ],
+  "predict": {
+    "id": "int-root-cause-predict",
+    "kind": "choice",
+    "prompt": "A production order stopped at 12 of 30 bikes because frames ran out. Sales asks for overtime. Will it help?",
+    "options": [
+      "Yes, more hours means more bikes",
+      "No: frames are the constraint, not capacity"
+    ],
+    "answer": 1,
+    "explain": "Overtime adds capacity. When the shop is waiting on parts, capacity is not the **constraint**.",
+    "screen": 1
+  },
+  "checks": [
+    {
+      "id": "int-root-cause-def",
+      "kind": "choice",
+      "prompt": "Which is the root cause of a late customer order?",
+      "options": [
+        "The order shipped late",
+        "The shop built too few bikes",
+        "The only frame PO went to an unreliable supplier with no time to spare"
+      ],
+      "answer": 2,
+      "explain": "The root cause is the earliest **decision** that, changed, would have prevented the problem.",
+      "screen": 0
+    },
+    {
+      "id": "int-root-cause-contain",
+      "kind": "choice",
+      "prompt": "Expediting a late PO is an example of what?",
+      "options": [
+        "Containment",
+        "Correction",
+        "A local optimum"
+      ],
+      "answer": 0,
+      "explain": "Expediting limits the damage now: **containment**. Ordering earlier next time is the correction.",
+      "screen": 2
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "Symptom",
+      "definition": "The visible problem, such as a late customer order."
+    },
+    {
+      "term": "Root cause",
+      "definition": "The earliest decision or event that, changed, would have prevented the problem."
+    },
+    {
+      "term": "5 Whys",
+      "definition": "Asking why repeatedly until the answer is something you can change."
+    },
+    {
+      "term": "Containment",
+      "definition": "A short-term fix that limits the damage of a problem already happening."
+    },
+    {
+      "term": "Constraint",
+      "definition": "The one resource that limits output right now: parts, capacity or people."
+    }
+  ]
+}

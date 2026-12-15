@@ -1,0 +1,152 @@
+{
+  "id": "prod-busy-week",
+  "type": "scenario-decision",
+  "title": "Metro's big week",
+  "intro": "One customer order is bigger than a week of capacity. Choose how to schedule the shop, then watch five weeks play out.",
+  "lessonIds": [
+    "prod-capacity"
+  ],
+  "difficulty": 2,
+  "scoring": {
+    "maxPoints": 100,
+    "passAt": 70
+  },
+  "scenarioId": "busy-week",
+  "situation": "Four customer orders are due over the next four weeks:\n\n| Week | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|\n| Customer | Campus | Northside | Metro | Campus |\n| Bikes due | 20 | 25 | 45 | 20 |\n\nThe line builds **30 bikes a week**. Overtime adds up to 10 more a week at **$40 a bike**. Parts are not a problem: there are 110 of each, enough for every order.\n\nEvery order ships only in full, at the end of the week it is due, from the bikes built by then.",
+  "prompt": "How do you schedule the production orders?",
+  "simulateWeeks": 5,
+  "options": [
+    {
+      "id": "due-week",
+      "label": "Build each order in its own week",
+      "description": "Four production orders, each starting and finishing the week its customer order is due.",
+      "actions": [
+        {
+          "type": "createProductionOrder",
+          "materialId": "BIKE-CITY",
+          "qty": 20,
+          "startWeek": 1,
+          "dueWeek": 1,
+          "release": true
+        },
+        {
+          "type": "createProductionOrder",
+          "materialId": "BIKE-CITY",
+          "qty": 25,
+          "startWeek": 2,
+          "dueWeek": 2,
+          "release": true
+        },
+        {
+          "type": "createProductionOrder",
+          "materialId": "BIKE-CITY",
+          "qty": 45,
+          "startWeek": 3,
+          "dueWeek": 3,
+          "release": true
+        },
+        {
+          "type": "createProductionOrder",
+          "materialId": "BIKE-CITY",
+          "qty": 20,
+          "startWeek": 4,
+          "dueWeek": 4,
+          "release": true
+        }
+      ],
+      "points": 20,
+      "feedback": "Weeks 1 and 2 left 15 bikes of capacity unused, and week 3 could only build 30 of Metro's 45. Metro's order waited a week, and the 15 bikes carried into week 4 pushed Campus's order late too. Two of four orders missed, although the shop had enough capacity over the month."
+    },
+    {
+      "id": "overtime",
+      "label": "Plan overtime for the peak",
+      "description": "The same four orders, plus 10 bikes a week of overtime.",
+      "actions": [
+        {
+          "type": "setOvertime",
+          "units": 10
+        },
+        {
+          "type": "createProductionOrder",
+          "materialId": "BIKE-CITY",
+          "qty": 20,
+          "startWeek": 1,
+          "dueWeek": 1,
+          "release": true
+        },
+        {
+          "type": "createProductionOrder",
+          "materialId": "BIKE-CITY",
+          "qty": 25,
+          "startWeek": 2,
+          "dueWeek": 2,
+          "release": true
+        },
+        {
+          "type": "createProductionOrder",
+          "materialId": "BIKE-CITY",
+          "qty": 45,
+          "startWeek": 3,
+          "dueWeek": 3,
+          "release": true
+        },
+        {
+          "type": "createProductionOrder",
+          "materialId": "BIKE-CITY",
+          "qty": 20,
+          "startWeek": 4,
+          "dueWeek": 4,
+          "release": true
+        }
+      ],
+      "points": 50,
+      "feedback": "Overtime lifted week 3 to 40 bikes, $400 in extra wages, but Metro needed 45. Its order still shipped a week late, so OTIF was 75%. Overtime has a ceiling, and here the spare capacity of weeks 1 and 2 went unused."
+    },
+    {
+      "id": "build-ahead",
+      "label": "Start Metro's order in week 1",
+      "description": "Give Metro's order a start week of 1 and a finish week of 3, so it fills the spare capacity before the peak.",
+      "actions": [
+        {
+          "type": "createProductionOrder",
+          "materialId": "BIKE-CITY",
+          "qty": 20,
+          "startWeek": 1,
+          "dueWeek": 1,
+          "release": true
+        },
+        {
+          "type": "createProductionOrder",
+          "materialId": "BIKE-CITY",
+          "qty": 25,
+          "startWeek": 2,
+          "dueWeek": 2,
+          "release": true
+        },
+        {
+          "type": "createProductionOrder",
+          "materialId": "BIKE-CITY",
+          "qty": 45,
+          "startWeek": 1,
+          "dueWeek": 3,
+          "release": true
+        },
+        {
+          "type": "createProductionOrder",
+          "materialId": "BIKE-CITY",
+          "qty": 20,
+          "startWeek": 4,
+          "dueWeek": 4,
+          "release": true
+        }
+      ],
+      "points": 100,
+      "feedback": "Best call. The shop still worked on the earliest due order first, then spent its spare capacity on Metro: 10 bikes in week 1 and 5 in week 2. Week 3 only had 30 left to build. Every order shipped on time with no overtime, and it was also the cheapest plan to run, $233 in holding cost, because finished bikes left the building sooner."
+    }
+  ],
+  "debrief": {
+    "text": "When total capacity is enough but one week is not, move work into the quiet weeks before the peak. Overtime is for when there is no spare capacity left.",
+    "lessonId": "prod-capacity",
+    "screen": 2
+  }
+}

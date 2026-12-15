@@ -1,0 +1,32 @@
+{
+  "id": "prod-shop-floor-round",
+  "type": "run-the-business",
+  "title": "Run the shop floor",
+  "intro": "For six weeks you are Ridgeline's production planner. Nothing gets built unless you create and release a production order for it. Keep customers supplied without burning money on overtime and scrap.",
+  "lessonIds": ["prod-orders", "prod-capacity", "prod-scrap"],
+  "difficulty": 2,
+  "scoring": { "maxPoints": 100, "passAt": 70 },
+  "scenarioId": "shop-floor",
+  "weeks": 6,
+  "allowedActions": ["createProductionOrder", "releaseProductionOrder", "cancelProductionOrder", "setOvertime"],
+  "briefing": [
+    "Customers order about 23 city bikes a week, two weeks ahead, so you can see what is due next week and the week after. Week 2 is already over capacity: 36 bikes are due.",
+    "The line builds 30 bikes a week. Overtime adds up to 10 more at $40 a bike, for every week you leave it on.",
+    "About 1 bike in 20 fails final inspection and is scrapped. Size orders for the yield: need ÷ 0.95, rounded up.",
+    "Parts are reordered, received and paid for automatically. You work on the Production tab: create orders, give them start and finish weeks, release them, and plan overtime if you need it."
+  ],
+  "kpiTargets": [
+    { "kpi": "otif", "op": ">=", "value": 0.9, "label": "OTIF of 90% or better", "points": 40 },
+    { "kpi": "lostOrders", "op": "<=", "value": 0, "label": "No customer orders lost", "points": 15 },
+    { "kpi": "overtimeCost", "op": "<=", "value": 600, "label": "Overtime at or under $600", "points": 15 },
+    { "kpi": "profit", "op": ">=", "value": 23500, "label": "Profit of $23,500 or more", "points": 30 }
+  ],
+  "debrief": {
+    "tips": [
+      { "kpi": "otif", "text": "Each week, compare the bikes due this week and next with the bikes in stock plus what open orders will still yield. Release an order for the gap, sized for scrap, with a finish week before the customer's due week.", "lessonId": "prod-capacity", "screen": 1 },
+      { "kpi": "lostOrders", "text": "Customers cancel after waiting two weeks. Week 2 is over capacity from the start, so the extra bikes have to be built in week 1.", "lessonId": "prod-capacity", "screen": 2 },
+      { "kpi": "overtimeCost", "text": "Overtime stays on until you turn it off, and every bike built on it costs $40. Use the spare capacity of quiet weeks first, and switch overtime off once the peak has passed.", "lessonId": "prod-capacity", "screen": 2 },
+      { "kpi": "profit", "text": "Profit falls with every late order, every overtime bike, every scrapped bike and every bike that sits unsold. Build what customers have ordered, a week ahead at most, and size orders for the 5% scrap rather than padding them.", "lessonId": "prod-scrap", "screen": 1 }
+    ]
+  }
+}

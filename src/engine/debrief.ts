@@ -23,7 +23,11 @@ export type FixKind =
   | 'dispute-invoices'
   | 'pay-on-time'
   | 'smaller-orders'
-  | 'use-requisitions';
+  | 'use-requisitions'
+  // Production (Module 5)
+  | 'add-capacity'
+  | 'plan-production'
+  | 'plan-for-scrap';
 
 /** KPIs a chain can explain. Names match the content's KPI targets. */
 export type DebriefKpi =
@@ -156,6 +160,8 @@ function rootCauseForOrder(ctx: Ctx, order: SalesOrder): Root {
   const W = order.requestedWeek;
   const kpi = s.kpiHistory.find((k) => k.week === W);
   const short = kpi?.shortParts ?? [];
+
+  if (!short.length && kpi?.production) return productionCause(ctx, order, kpi.production);
 
   if (!short.length) {
     return {
@@ -296,6 +302,68 @@ function rootCauseForOrder(ctx: Ctx, order: SalesOrder): Root {
         text: `No purchase order brought enough ${name}s in time. With a ${fastest}-week lead time, they had to be ordered by week ${Math.max(orderBy, ctx.start)}.`,
         week: ctx.clampWeek(orderBy),
       },
+    ],
+  };
+}
+
+/** Shop-floor reasons a customer order missed when parts were not the problem (production orders only). */
+function productionCause(ctx: Ctx, order: SalesOrder, p: NonNullable<SimState['kpiHistory'][number]['production']>): Root {
+  const { s } = ctx;
+  const W = order.requestedWeek;
+  const name = ctx.part(order.lines[0].materialId);
+  const due = s.docs.productionOrders.filter((po) => po.dueWeek <= W && po.status !== 'cancelled');
+
+  if (p.behind > 0 && p.started >= p.capacity) {
+    return {
+      key: `capacity:${W}`,
+      fix: 'add-capacity',
+      retryWeek: ctx.clampWeek(W - 2),
+      links: [
+        { role: 'cause', text: `The shop was full in week ${W}: it started ${p.started} units, all of its capacity, and was still ${p.behind} behind.`, week: W },
+        {
+          role: 'decision',
+          text: 'Demand above capacity has to be covered before the busy week: build ahead in quieter weeks by giving orders an earlier start, or plan overtime.',
+          week: ctx.clampWeek(W - 2),
+        },
+      ],
+    };
+  }
+
+  const unreleased = due.filter((po) => po.status === 'created');
+  if (unreleased.length) {
+    const po = unreleased[0];
+    return {
+      key: `unreleased:${po.id}`,
+      fix: 'plan-production',
+      retryWeek: ctx.clampWeek(po.startWeek),
+      links: [
+        { role: 'cause', text: `${po.id} for ${po.qty} ${name}s was due in week ${po.dueWeek} but was never released, so the shop could not work on it.`, week: po.dueWeek, ref: po.id },
+        { role: 'decision', text: 'A created order is only a plan. Release it by its start week so it reaches the shop floor.', week: po.startWeek },
+      ],
+    };
+  }
+
+  const scrapped = due.filter((po) => po.qtyScrap > 0);
+  const scrap = scrapped.reduce((t, po) => t + po.qtyScrap, 0);
+  if (scrap > 0 && due.every((po) => po.status === 'completed')) {
+    return {
+      key: `scrap:${W}`,
+      fix: 'plan-for-scrap',
+      retryWeek: ctx.clampWeek(Math.min(...scrapped.map((po) => po.week)) + 1),
+      links: [
+        { role: 'cause', text: `The production orders due by week ${W} lost ${scrap} ${name}${scrap === 1 ? '' : 's'} to scrap, so fewer good units came out than were started.`, week: W, ref: scrapped[0].id },
+        { role: 'decision', text: `Size each order for the yield: the need ÷ (1 − scrap rate). With ${Math.round((s.config.scrapRate ?? 0) * 100)}% scrap, 20 good bikes take ${Math.ceil(20 / (1 - (s.config.scrapRate ?? 0)) - 1e-9)} starts.`, week: scrapped[0].week },
+      ],
+    };
+  }
+
+  return {
+    key: `no-order:${W}`,
+    fix: 'plan-production',
+    retryWeek: ctx.clampWeek(W - 1),
+    links: [
+      { role: 'cause', text: `Not enough ${name}s were on released production orders due by week ${W}. The shop only builds what an order tells it to.`, week: W },
+      { role: 'decision', text: `Compare the customer orders due each week with the production orders due the same week, and cover the gap before it reaches the shop.`, week: ctx.clampWeek(W - 1) },
     ],
   };
 }

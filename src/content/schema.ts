@@ -136,6 +136,17 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('convertPlannedOrder'), plannedOrderId: z.string() }),
   z.object({ type: z.literal('setPlanningParams'), materialId: z.string(), ...planningFields }),
   z.object({
+    type: z.literal('createProductionOrder'),
+    materialId: z.string(),
+    qty: z.number().int().positive(),
+    startWeek: z.number().int().positive().optional(),
+    dueWeek: z.number().int().positive().optional(),
+    release: z.boolean().optional(),
+  }),
+  z.object({ type: z.literal('releaseProductionOrder'), orderId: z.string() }),
+  z.object({ type: z.literal('cancelProductionOrder'), orderId: z.string() }),
+  z.object({ type: z.literal('setOvertime'), units: z.number().int().nonnegative() }),
+  z.object({
     type: z.literal('createMaterial'),
     id: z.string(),
     name: z.string(),
@@ -202,6 +213,11 @@ export const scenarioSchema = z.object({
       autoReorder: z.boolean(),
       autoPayInvoices: z.boolean(),
       orderCostPerPo: z.number().nonnegative(),
+      productionOrders: z.boolean(),
+      scrapRate: z.number().min(0).max(0.5),
+      overtimeCapacity: z.number().int().nonnegative(),
+      overtimeUnits: z.number().int().nonnegative(),
+      overtimeCostPerUnit: z.number().nonnegative(),
     })
     .partial()
     .optional(),
@@ -212,6 +228,7 @@ export const scenarioSchema = z.object({
       z
         .object({
           leadTimeWeeks: z.number().int().positive(),
+          actualLeadTimeWeeks: z.number().int().positive(),
           onTimeRate: z.number().min(0).max(1),
           qualityRate: z.number().min(0).max(1),
           invoiceErrorRate: z.number().min(0).max(1),
@@ -271,6 +288,17 @@ export const scenarioSchema = z.object({
         materialId: z.string(),
         qty: z.number().int().positive(),
         requestedInWeeks: z.number().int(),
+      }),
+    )
+    .optional(),
+  openProductionOrders: z
+    .array(
+      z.object({
+        materialId: z.string(),
+        qty: z.number().int().positive(),
+        startInWeeks: z.number().int(),
+        dueInWeeks: z.number().int(),
+        released: z.boolean().optional(),
       }),
     )
     .optional(),
@@ -361,8 +389,33 @@ export const exceptionHuntSchema = z.object({
     .min(2),
 });
 
+/** Compare master records with what the business knows and say what is wrong with each. */
+export const recordAuditSchema = z.object({
+  ...activityBase,
+  type: z.literal('record-audit'),
+  /** The verdicts the player picks from, such as fine, missing view or duplicate. */
+  reasons: z.array(z.object({ id, label: z.string().min(1), fix: z.string().min(1) })).min(2),
+  cases: z
+    .array(
+      z.object({
+        id,
+        recordType: z.enum(['material', 'supplier', 'customer', 'bom']),
+        title: z.string().min(1),
+        fields: z.array(z.object({ label: z.string().min(1), value: z.string().min(1) })).min(1),
+        /** What the business knows that the record does not show. */
+        context: z.string().min(1),
+        answer: id,
+        explanation: z.string().min(1),
+      }),
+    )
+    .min(2),
+});
+
 const kpiId = z.enum([
   'orderingCost',
+  'profit',
+  'overtimeCost',
+  'unitsScrapped',
   'otif',
   'fillRate',
   'totalCost',
@@ -402,6 +455,7 @@ export const activitySchema = z.discriminatedUnion('type', [
   scenarioDecisionSchema,
   exceptionHuntSchema,
   runTheBusinessSchema,
+  recordAuditSchema,
 ]);
 
 // ---------- Modules ----------
@@ -423,6 +477,7 @@ export type ProcessOrderActivity = z.infer<typeof processOrderSchema>;
 export type ScenarioDecisionActivity = z.infer<typeof scenarioDecisionSchema>;
 export type ExceptionHuntActivity = z.infer<typeof exceptionHuntSchema>;
 export type RunTheBusinessActivity = z.infer<typeof runTheBusinessSchema>;
+export type RecordAuditActivity = z.infer<typeof recordAuditSchema>;
 export type KpiTarget = z.infer<typeof kpiTargetSchema>;
 export type DocFlowDiagram = z.infer<typeof docFlowDiagramSchema>;
 export type ModuleDef = z.infer<typeof moduleSchema>;
@@ -513,8 +568,11 @@ export const labCheckSchema = z.discriminatedUnion('kind', [
   }),
   z.object({
     kind: z.literal('vendor'),
+    vendorId: z.string().optional(),
     /** Only suppliers created during the lab count. */
     created: z.boolean().optional(),
+    /** The planned delivery time the record must hold. */
+    leadTimeWeeks: z.number().int().positive().optional(),
     sellsMaterialId: z.string().optional(),
     paymentTerms: paymentTerms.optional(),
   }),
@@ -525,6 +583,22 @@ export const labCheckSchema = z.discriminatedUnion('kind', [
     status: z.array(z.enum(['open', 'converted'])).optional(),
     planKind: z.enum(['purchase', 'production']).optional(),
   }),
+  z.object({
+    kind: z.literal('productionOrder'),
+    materialId: z.string().optional(),
+    status: z.array(z.enum(['created', 'released', 'completed', 'cancelled'])).optional(),
+    /** At least this many units on one matching order. */
+    minQty: z.number().int().positive().optional(),
+    /** Only orders converted from an MRP planned order count. */
+    fromPlannedOrder: z.boolean().optional(),
+    /** The order's finish week is no later than this. */
+    dueBy: z.number().int().positive().optional(),
+    /** The order's start week is no later than this. */
+    startBy: z.number().int().positive().optional(),
+  }),
+  /** Every open production order is scheduled to finish by its finish week (and there is at least one). */
+  z.object({ kind: z.literal('schedule') }),
+  z.object({ kind: z.literal('overtime'), min: z.number().int().nonnegative().optional(), max: z.number().int().nonnegative().optional() }),
   z.object({
     kind: z.literal('movement'),
     materialId: z.string().optional(),
@@ -573,7 +647,7 @@ export const courseStepSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('lab'), labId: id }),
 ]);
 
-export const TRACKS = ['procurement', 'inventory', 'order-to-cash', 'planning', 'master-data'] as const;
+export const TRACKS = ['procurement', 'inventory', 'order-to-cash', 'planning', 'production', 'master-data'] as const;
 
 export const courseSchema = z.object({
   id,

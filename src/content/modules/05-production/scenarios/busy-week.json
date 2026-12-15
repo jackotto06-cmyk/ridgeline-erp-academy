@@ -1,0 +1,23 @@
+{
+  "id": "busy-week",
+  "title": "Metro's big week",
+  "seed": 5,
+  "startWeek": 1,
+  "cash": 30000,
+  "inventory": { "BIKE-CITY": 0, "FRM-CITY": 110, "WHL-SET": 110, "DRV-KIT": 110 },
+  "config": {
+    "productionOrders": true,
+    "assemblyCapacity": 30,
+    "overtimeCapacity": 10,
+    "overtimeCostPerUnit": 40,
+    "finishedGoodsTarget": 0,
+    "weeklyOverhead": 0,
+    "demand": []
+  },
+  "openSalesOrders": [
+    { "customerId": "C-CAMPUS", "materialId": "BIKE-CITY", "qty": 20, "requestedInWeeks": 0 },
+    { "customerId": "C-NORTH", "materialId": "BIKE-CITY", "qty": 25, "requestedInWeeks": 1 },
+    { "customerId": "C-METRO", "materialId": "BIKE-CITY", "qty": 45, "requestedInWeeks": 2 },
+    { "customerId": "C-CAMPUS", "materialId": "BIKE-CITY", "qty": 20, "requestedInWeeks": 3 }
+  ]
+}

@@ -38,9 +38,51 @@
     }
   ],
   "keyTerms": [
-    { "term": "Master data", "definition": "Records that change rarely and are copied into transactions: materials, suppliers, customers, bills of materials." },
-    { "term": "View", "definition": "The part of a material record kept by one team, such as purchasing, MRP, accounting or sales." },
-    { "term": "Business partner", "definition": "One record for a company you deal with, with roles such as supplier or customer." },
-    { "term": "Purchasing info record", "definition": "A supplier's price and terms for one material." }
+    {
+      "term": "Master data",
+      "definition": "Records that change rarely and are copied into transactions: materials, suppliers, customers, bills of materials."
+    },
+    {
+      "term": "View",
+      "definition": "The part of a material record kept by one team, such as purchasing, MRP, accounting or sales."
+    },
+    {
+      "term": "Business partner",
+      "definition": "One record for a company you deal with, with roles such as supplier or customer."
+    },
+    {
+      "term": "Purchasing info record",
+      "definition": "A supplier's price and terms for one material."
+    }
+  ],
+  "checks": [
+    {
+      "id": "md-views-po",
+      "kind": "choice",
+      "prompt": "Purchasing cannot create a PO for a part that has a supplier price. What is the most likely cause?",
+      "options": [
+        "The part has no sales view",
+        "The part has no purchasing view",
+        "MRP has not run",
+        "The supplier has NET30 terms"
+      ],
+      "answer": 1,
+      "explain": "Without the **purchasing view** the record is not set up for buying, so the PO is refused.",
+      "screen": 1
+    },
+    {
+      "id": "md-views-cost",
+      "kind": "choice",
+      "prompt": "A material's standard price is $8 but the part really costs $80. What goes wrong?",
+      "options": [
+        "POs are refused",
+        "Stock is valued at a tenth of its cost and receipts post big variances",
+        "The supplier cannot invoice",
+        "MRP orders too many"
+      ],
+      "answer": 1,
+      "explain": "The accounting view values stock and goods receipts, so a wrong standard price distorts both.",
+      "screen": 2
+    }
   ]
 }
