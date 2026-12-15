@@ -97,6 +97,17 @@ export const actionSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('convertPlannedOrder'), plannedOrderId: z.string() }),
   z.object({ type: z.literal('setPlanningParams'), materialId: z.string(), ...planningFields }),
   z.object({
+    type: z.literal('createProductionOrder'),
+    materialId: z.string(),
+    qty: z.number().int().positive(),
+    startWeek: z.number().int().positive().optional(),
+    dueWeek: z.number().int().positive().optional(),
+    release: z.boolean().optional(),
+  }),
+  z.object({ type: z.literal('releaseProductionOrder'), orderId: z.string() }),
+  z.object({ type: z.literal('cancelProductionOrder'), orderId: z.string() }),
+  z.object({ type: z.literal('setOvertime'), units: z.number().int().nonnegative() }),
+  z.object({
     type: z.literal('createMaterial'),
     id: z.string(),
     name: z.string(),
@@ -163,6 +174,11 @@ export const scenarioSchema = z.object({
       autoReorder: z.boolean(),
       autoPayInvoices: z.boolean(),
       orderCostPerPo: z.number().nonnegative(),
+      productionOrders: z.boolean(),
+      scrapRate: z.number().min(0).max(0.5),
+      overtimeCapacity: z.number().int().nonnegative(),
+      overtimeUnits: z.number().int().nonnegative(),
+      overtimeCostPerUnit: z.number().nonnegative(),
     })
     .partial()
     .optional(),
@@ -232,6 +248,17 @@ export const scenarioSchema = z.object({
         materialId: z.string(),
         qty: z.number().int().positive(),
         requestedInWeeks: z.number().int(),
+      }),
+    )
+    .optional(),
+  openProductionOrders: z
+    .array(
+      z.object({
+        materialId: z.string(),
+        qty: z.number().int().positive(),
+        startInWeeks: z.number().int(),
+        dueInWeeks: z.number().int(),
+        released: z.boolean().optional(),
       }),
     )
     .optional(),
@@ -324,6 +351,9 @@ export const exceptionHuntSchema = z.object({
 
 const kpiId = z.enum([
   'orderingCost',
+  'profit',
+  'overtimeCost',
+  'unitsScrapped',
   'otif',
   'fillRate',
   'totalCost',

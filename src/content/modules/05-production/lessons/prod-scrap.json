@@ -1,0 +1,92 @@
+{
+  "id": "prod-scrap",
+  "title": "Scrap, yield and backflushing",
+  "summary": "Not every bike passes final inspection, and parts leave stock only when the shop reports its work. How both change what you order.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "Scrap and yield",
+      "body": "At the end of the line every bike gets a final inspection. Ridgeline's line scraps about **1 bike in 20**, a **5% scrap rate**: a bent rim, a frame weld that fails, a misaligned drivetrain.\n\nWhat comes out good is the **yield**. Start 20 bikes and you get 19.\n\nA scrapped bike still used a frame, a wheel set and a drivetrain kit, **$260 of parts**. The parts are written off as a cost, and you still need the bike.",
+      "callout": {
+        "kind": "real-world",
+        "text": "Scrap rates vary hugely: under 1% in mature assembly, far more in chip making or food. Planners keep the expected rate on the material or the bill of materials, so the plan includes it."
+      }
+    },
+    {
+      "title": "Order for the yield, not the need",
+      "body": "If customers need 20 bikes, an order for 20 gives 19. The fix is to size the order for the yield:\n\n**Order quantity = need ÷ (1 − scrap rate)**\n\n20 ÷ 0.95 = 21.05, so round **up** to 22 to be safe. With 1 bike in 20 scrapped, 22 starts give 21 good bikes.\n\nThe extra start is cheap compared with a customer order that misses by one bike, because an order that ships 19 of 20 is not *in full*, and it fails OTIF just like one that ships nothing."
+    },
+    {
+      "title": "Backflushing",
+      "body": "When does a frame leave stock? Booking every part by hand as it goes onto a bike would be slow, so most assembly shops **backflush**: when the shop confirms finished units, the system takes their parts out of stock automatically, using the bill of materials.\n\nThree consequences:\n\n- Until a confirmation, the parts are still counted as **in stock**, even if they are already on the line.\n- Scrapped units are confirmed too, so their parts are backflushed as well.\n- Stock accuracy depends on confirmations being right. Confirm 30 bikes when 31 were built, and the system thinks you have one frame you do not.",
+      "callout": {
+        "kind": "tip",
+        "text": "A bike's standard cost is $300: $260 of parts plus $40 of labor and overhead. That is why finished bikes are worth more than the parts they were built from."
+      }
+    }
+  ],
+  "predict": {
+    "id": "prod-scrap-predict",
+    "kind": "choice",
+    "prompt": "Customers need 20 bikes and 1 bike in 20 fails final inspection. How many should the order start?",
+    "options": [
+      "20",
+      "22",
+      "25"
+    ],
+    "answer": 1,
+    "explain": "Need ÷ (1 − scrap rate) = 20 ÷ 0.95 = 21.05, so round **up**. 22 starts give 21 good bikes.",
+    "screen": 1
+  },
+  "checks": [
+    {
+      "id": "prod-scrap-yield",
+      "kind": "numeric",
+      "prompt": "An order starts 40 bikes with a 5% scrap rate. How many good bikes come out?",
+      "answer": 38,
+      "suffix": "bikes",
+      "explain": "5% of 40 is 2 scrapped, so the yield is **38**.",
+      "screen": 0
+    },
+    {
+      "id": "prod-scrap-backflush",
+      "kind": "choice",
+      "prompt": "With backflushing, when do the frames for a bike leave stock?",
+      "options": [
+        "When the order is released",
+        "When the shop confirms the unit",
+        "When the bike ships to the customer"
+      ],
+      "answer": 1,
+      "explain": "Backflushing takes parts out of stock at **confirmation**, scrapped units included.",
+      "screen": 2
+    },
+    {
+      "id": "prod-scrap-cost",
+      "kind": "numeric",
+      "prompt": "A scrapped bike used a $120 frame, an $80 wheel set and a $60 drivetrain. How much is written off?",
+      "answer": 260,
+      "prefix": "$",
+      "explain": "$120 + $80 + $60 = **$260** of parts.",
+      "screen": 0
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "Scrap rate",
+      "definition": "The share of units started that fail inspection."
+    },
+    {
+      "term": "Yield",
+      "definition": "The good units that come out of production."
+    },
+    {
+      "term": "Backflushing",
+      "definition": "Taking components out of stock automatically when finished units are confirmed."
+    },
+    {
+      "term": "Write-off",
+      "definition": "Turning the value of scrapped stock into a cost. No cash moves."
+    }
+  ]
+}

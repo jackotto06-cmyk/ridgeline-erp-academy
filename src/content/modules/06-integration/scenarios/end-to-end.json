@@ -1,0 +1,35 @@
+{
+  "id": "end-to-end",
+  "title": "Eight weeks running Ridgeline",
+  "seed": 606,
+  "startWeek": 1,
+  "cash": 25000,
+  "inventory": { "BIKE-CITY": 4, "FRM-CITY": 30, "WHL-SET": 50, "DRV-KIT": 50 },
+  "config": {
+    "productionOrders": true,
+    "assemblyCapacity": 30,
+    "overtimeCapacity": 10,
+    "overtimeCostPerUnit": 40,
+    "scrapRate": 0.05,
+    "finishedGoodsTarget": 0,
+    "customerLeadWeeks": 2,
+    "demand": [
+      { "materialId": "BIKE-CITY", "customerIds": ["C-METRO", "C-CAMPUS", "C-NORTH"], "meanPerWeek": 22, "variability": 0.4, "orderSize": 6 }
+    ]
+  },
+  "openPurchaseOrders": [
+    { "id": "PO-4701", "vendorId": "V-COASTAL", "lines": [{ "materialId": "FRM-CITY", "qty": 40 }], "dueInWeeks": 1, "lockedArrival": true, "arrivesInWeeks": 3 },
+    { "id": "PO-4702", "vendorId": "V-APEX", "lines": [{ "materialId": "WHL-SET", "qty": 40 }, { "materialId": "DRV-KIT", "qty": 40 }], "dueInWeeks": 1, "lockedArrival": true, "arrivesInWeeks": 1 }
+  ],
+  "openSalesOrders": [
+    { "customerId": "C-METRO", "materialId": "BIKE-CITY", "qty": 8, "requestedInWeeks": 0 },
+    { "customerId": "C-CAMPUS", "materialId": "BIKE-CITY", "qty": 6, "requestedInWeeks": 0 },
+    { "customerId": "C-NORTH", "materialId": "BIKE-CITY", "qty": 7, "requestedInWeeks": 0 },
+    { "customerId": "C-METRO", "materialId": "BIKE-CITY", "qty": 10, "requestedInWeeks": 1 },
+    { "customerId": "C-CAMPUS", "materialId": "BIKE-CITY", "qty": 7, "requestedInWeeks": 1 },
+    { "customerId": "C-NORTH", "materialId": "BIKE-CITY", "qty": 6, "requestedInWeeks": 1 },
+    { "customerId": "C-METRO", "materialId": "BIKE-CITY", "qty": 12, "requestedInWeeks": 2 },
+    { "customerId": "C-CAMPUS", "materialId": "BIKE-CITY", "qty": 8, "requestedInWeeks": 2 },
+    { "customerId": "C-NORTH", "materialId": "BIKE-CITY", "qty": 5, "requestedInWeeks": 2 }
+  ]
+}

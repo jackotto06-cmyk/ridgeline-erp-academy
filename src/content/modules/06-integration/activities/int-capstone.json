@@ -1,0 +1,50 @@
+{
+  "id": "int-capstone",
+  "type": "run-the-business",
+  "title": "Run Ridgeline end to end",
+  "intro": "The final round. For eight weeks you are purchasing, the warehouse, accounts payable and the production planner at once. Every habit from the earlier modules counts, and so does every link between them.",
+  "lessonIds": ["int-ripple", "int-root-cause", "int-end-to-end"],
+  "difficulty": 3,
+  "scoring": { "maxPoints": 100, "passAt": 70 },
+  "scenarioId": "end-to-end",
+  "weeks": 8,
+  "allowedActions": [
+    "createRequisition",
+    "approveRequisition",
+    "rejectRequisition",
+    "createPurchaseOrder",
+    "expeditePurchaseOrder",
+    "cancelPurchaseOrder",
+    "postGoodsReceipt",
+    "payInvoice",
+    "disputeInvoice",
+    "createProductionOrder",
+    "releaseProductionOrder",
+    "cancelProductionOrder",
+    "setOvertime"
+  ],
+  "briefing": [
+    "Customers order about 22 city bikes a week, two weeks ahead. Each bike takes one frame, one wheel set and one drivetrain kit, and the line builds 30 a week, plus up to 10 on overtime at $40 a bike. About 1 bike in 20 is scrapped.",
+    "Nothing happens by itself. Buy parts with requisitions and POs, post goods receipts when deliveries arrive, check and pay supplier invoices, and create and release production orders.",
+    "Frames come from Summit (2 weeks, reliable) or Coastal (3 weeks, cheaper, often late). Wheel sets and drivetrains come from Apex (1 week) or Coastal.",
+    "Look at the open purchase orders in week 1: one of them is already in trouble, and there are only 30 frames on the shelf."
+  ],
+  "kpiTargets": [
+    { "kpi": "otif", "op": ">=", "value": 0.9, "label": "OTIF of 90% or better", "points": 30 },
+    { "kpi": "lostOrders", "op": "<=", "value": 0, "label": "No customer orders lost", "points": 15 },
+    { "kpi": "profit", "op": ">=", "value": 25000, "label": "Profit of $25,000 or more", "points": 25 },
+    { "kpi": "invoicesPaidUnmatched", "op": "<=", "value": 0, "label": "No invoice paid without a clean 3-way match", "points": 10 },
+    { "kpi": "invoicesPastDue", "op": "<=", "value": 0, "label": "No invoice paid late", "points": 10 },
+    { "kpi": "posWithoutRequisition", "op": "<=", "value": 0, "label": "Every PO starts with a requisition", "points": 10 }
+  ],
+  "debrief": {
+    "tips": [
+      { "kpi": "otif", "text": "Walk back from each missed order: was the line short of parts, full, or never given an order? Fix that link. Frames run out in week 2 unless Coastal's late PO is expedited or replaced in week 1.", "lessonId": "int-root-cause", "screen": 1 },
+      { "kpi": "lostOrders", "text": "Customers cancel after two weeks. When the chain breaks, contain it at once: expedite the late PO, buy from a faster supplier, or build ahead.", "lessonId": "int-root-cause", "screen": 2 },
+      { "kpi": "profit", "text": "Profit is every department's decisions added up: late orders delay revenue, and expedite fees, overtime, scrap, late fees and stock that sits all cost money. Build what customers ordered and buy what the builds need, a lead time ahead.", "lessonId": "int-end-to-end", "screen": 0 },
+      { "kpi": "invoicesPaidUnmatched", "text": "Coastal often bills more than the PO price. Dispute an invoice with a price or quantity variance instead of paying it.", "lessonId": "p2p-three-way-match", "screen": 1 },
+      { "kpi": "invoicesPastDue", "text": "Check the invoice inbox every week and pay matched invoices before their due week. Coastal's terms are only 15 days.", "lessonId": "p2p-paying-vendors", "screen": 0 },
+      { "kpi": "posWithoutRequisition", "text": "Even in a hurry, start with a requisition and approve it. It takes one extra click and keeps the purchase on the record.", "lessonId": "p2p-need-to-po", "screen": 1 }
+    ]
+  }
+}

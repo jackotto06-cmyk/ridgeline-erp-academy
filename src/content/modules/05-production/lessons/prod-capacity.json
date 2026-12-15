@@ -1,0 +1,99 @@
+{
+  "id": "prod-capacity",
+  "title": "Capacity: when the plan meets the shop",
+  "summary": "MRP plans as if the shop could build anything. Capacity planning finds the weeks where it cannot, and what to do about them.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "MRP assumes infinite capacity",
+      "body": "MRP works out **what** to build and **when** it is needed. It does not check whether the shop can actually build it. If customers want 30 bikes in week 2 and 55 in week 3, MRP happily plans 55 bikes for week 3.\n\nRidgeline's assembly line can build **30 bikes a week**. That is its **capacity**. The planned work for a week is its **load**. When load is above capacity, the plan cannot happen as written, and some orders will finish late.",
+      "callout": {
+        "kind": "real-world",
+        "text": "This is why planners run capacity planning right after MRP. The classic sequence is MRP for materials, then capacity requirements planning for people and machines."
+      }
+    },
+    {
+      "title": "Reading a load profile",
+      "body": "A **load profile** shows each week's load as a bar against a line for capacity.\n\n| Week | 1 | 2 | 3 | 4 |\n|---|---|---|---|---|\n| Load | 20 | 25 | 45 | 20 |\n| Capacity | 30 | 30 | 30 | 30 |\n\nTotal load over four weeks is 110 and total capacity is 120, so the shop *can* cope. The problem is timing: week 3 is 15 over, and weeks 1 and 2 have 15 spare between them.\n\nThe shop works on released orders in **due date order**, and never before an order's start week. A late start week is what traps the work in week 3."
+    },
+    {
+      "title": "Three ways to handle a peak",
+      "body": "When a week is overloaded you can:\n\n1. **Build ahead**: give the peak order an earlier start week so it uses spare capacity in the weeks before. It costs a little holding cost for the bikes that wait.\n2. **Add capacity**: overtime adds up to 10 bikes a week at **$40 a bike** in extra wages. It is quick, but it costs real money every time.\n3. **Move the demand**: ask the customer to take part of the order later, or ship what you have. Both cost goodwill and fail OTIF.\n\nIn that order, usually. Building ahead is cheapest when there is spare capacity before the peak. Overtime is for when there is not.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "Overtime only helps if capacity is the constraint. If the shop is waiting on frames, a longer shift just means more people waiting for frames."
+      }
+    }
+  ],
+  "predict": {
+    "id": "prod-capacity-predict",
+    "kind": "choice",
+    "prompt": "MRP plans 55 bikes for a week when the line builds 30. What does MRP do about it?",
+    "options": [
+      "Moves 25 bikes to the next week",
+      "Nothing: MRP plans as if capacity were unlimited",
+      "Plans overtime automatically"
+    ],
+    "answer": 1,
+    "explain": "MRP plans to **infinite capacity**. Finding overloads is capacity planning's job.",
+    "screen": 0
+  },
+  "checks": [
+    {
+      "id": "prod-capacity-over",
+      "kind": "numeric",
+      "prompt": "Load in week 3 is 45 bikes and capacity is 30. How many bikes is week 3 over?",
+      "answer": 15,
+      "suffix": "bikes",
+      "explain": "45 − 30 = **15** bikes over capacity.",
+      "screen": 1
+    },
+    {
+      "id": "prod-capacity-first",
+      "kind": "choice",
+      "prompt": "Weeks 1 and 2 have spare capacity and week 3 is overloaded. What is usually cheapest?",
+      "options": [
+        "Overtime in week 3",
+        "Build ahead in weeks 1 and 2",
+        "Ship week 3's order late"
+      ],
+      "answer": 1,
+      "explain": "**Building ahead** only costs a little holding. Overtime costs $40 a bike, and a late order fails OTIF.",
+      "screen": 2
+    },
+    {
+      "id": "prod-capacity-frames",
+      "kind": "choice",
+      "prompt": "The shop is idle because frames ran out. Will overtime help?",
+      "options": [
+        "Yes, it adds capacity",
+        "No: capacity is not the constraint, frames are"
+      ],
+      "answer": 1,
+      "explain": "Overtime only helps when **capacity** is the constraint.",
+      "screen": 2
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "Capacity",
+      "definition": "What a work center can produce in a period: 30 bikes a week for Ridgeline's line."
+    },
+    {
+      "term": "Load",
+      "definition": "The work planned for a period, from production orders."
+    },
+    {
+      "term": "Infinite capacity planning",
+      "definition": "Planning that ignores capacity limits, as MRP does."
+    },
+    {
+      "term": "Build ahead",
+      "definition": "Producing before the need, in weeks with spare capacity, to level the load."
+    },
+    {
+      "term": "Utilization",
+      "definition": "The share of capacity actually used."
+    }
+  ]
+}

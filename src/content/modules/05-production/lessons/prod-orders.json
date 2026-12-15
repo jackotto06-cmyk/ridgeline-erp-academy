@@ -1,0 +1,112 @@
+{
+  "id": "prod-orders",
+  "title": "Production orders: from plan to shop floor",
+  "summary": "How a production order tells the shop what to build, when, and with which parts, and the statuses it moves through.",
+  "minutes": 6,
+  "screens": [
+    {
+      "title": "Why the shop needs an order",
+      "body": "Until now Ridgeline's shop built bikes on its own whenever customers needed them. Real shops do not work that way. Nobody on the floor starts building until a **production order** (also called a work order) tells them:\n\n- **What** to build: city bikes, with the bill of materials that lists the parts.\n- **How many**: 20 bikes.\n- **When**: a start week and a finish week.\n\nThe order is also where the shop reports back. Every bike that passes inspection, every bike that does not, and every part that was used is booked against it. That record is how finance knows what the bikes cost.",
+      "callout": {
+        "kind": "real-world",
+        "text": "A shop supervisor starts the day with a dispatch list: the released orders for each work center, sorted by due date. That list is the production plan made concrete."
+      }
+    },
+    {
+      "title": "Where orders come from",
+      "body": "In Module 4 MRP proposed **planned orders** for bikes, marked *in-house production*. Converting one makes it a production order, just as converting a purchase planned order makes a requisition.\n\nA planner can also create an order by hand, for example to build ahead of a big customer order.\n\nWhen the order is created, the system copies the bill of materials into it. Each part becomes a **reservation**: 20 frames, 20 wheel sets and 20 drivetrains set aside for this order. MRP sees those reservations as requirements, so the parts get planned even before the shop starts."
+    },
+    {
+      "title": "Created, released, confirmed, complete",
+      "body": "An order moves through four statuses:\n\n1. **Created**: the order exists, but the shop cannot work on it. It is still a plan you can change freely.\n2. **Released**: the planner sends it to the floor. Release runs an **availability check**: are the parts in stock? Missing parts trigger a warning, because the shop will stop when they run out.\n3. **Confirmed**: each week the shop reports how many units it finished and how many were scrapped. Confirmations can be partial: 30 of 45 this week, the rest next week.\n4. **Complete**: every unit has been started. A planner can also complete an order early, called *technically complete*, when the rest is not needed.\n\nWhen bikes are confirmed they move into finished goods stock, and from there they can ship.",
+      "callout": {
+        "kind": "watch-out",
+        "text": "A created order that is never released builds nothing. It sits in the system looking like a plan while the customer's due date passes."
+      }
+    },
+    {
+      "title": "In the Workbench",
+      "body": "The production apps follow the same pattern as purchasing:\n\n- **PROD-CREATE** creates an order (SAP: CO01).\n- **PROD-LIST** lists orders, releases them and shows their status (SAP: CO02 and COOIS).\n- **CAPACITY** shows the load on the shop week by week (SAP: CM01).\n\nIn the rounds in this module you do the same work from the Production tab.",
+      "callout": {
+        "kind": "tip",
+        "text": "A planned order for bikes in MRP-LIST has a Convert button, just like one for parts. For bikes it creates a production order instead of a requisition."
+      }
+    }
+  ],
+  "predict": {
+    "id": "prod-orders-predict",
+    "kind": "choice",
+    "prompt": "A planner creates a production order for 20 bikes but does nothing else. What does the shop build?",
+    "options": [
+      "20 bikes, starting right away",
+      "Nothing: the order has to be released first",
+      "Whatever customers need that week"
+    ],
+    "answer": 1,
+    "explain": "A **created** order is only a plan. The shop works on **released** orders.",
+    "screen": 2
+  },
+  "checks": [
+    {
+      "id": "prod-orders-release",
+      "kind": "choice",
+      "prompt": "What does releasing a production order check?",
+      "options": [
+        "That the customer has paid",
+        "That the parts are in stock (availability check)",
+        "That the supplier invoice matches"
+      ],
+      "answer": 1,
+      "explain": "Release runs an **availability check** on the components and warns about missing parts.",
+      "screen": 2
+    },
+    {
+      "id": "prod-orders-reservation",
+      "kind": "choice",
+      "prompt": "When a production order for 20 bikes is created, what happens to the 20 frames it needs?",
+      "options": [
+        "They leave stock at once",
+        "They become a reservation that MRP counts as a requirement",
+        "Nothing until the bikes ship"
+      ],
+      "answer": 1,
+      "explain": "The BOM is copied into the order and each part becomes a **reservation**. Stock only drops when units are confirmed.",
+      "screen": 1
+    },
+    {
+      "id": "prod-orders-teco",
+      "kind": "choice",
+      "prompt": "The shop built 30 of an order's 50 bikes and the rest are no longer needed. What do you do?",
+      "options": [
+        "Leave it released",
+        "Technically complete the order",
+        "Delete the confirmations"
+      ],
+      "answer": 1,
+      "explain": "**Technically complete** closes the order at what was built, so the rest never reaches the shop.",
+      "screen": 2
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "Production order",
+      "definition": "An instruction to build a quantity of a product between a start and a finish date. Also called a work order."
+    },
+    {
+      "term": "Reservation",
+      "definition": "Parts set aside for a production order, which MRP counts as a requirement."
+    },
+    {
+      "term": "Release",
+      "definition": "Sending a production order to the shop floor, after an availability check of its parts."
+    },
+    {
+      "term": "Confirmation",
+      "definition": "The shop's report of good units and scrap on an order."
+    },
+    {
+      "term": "Technically complete",
+      "definition": "Closing an order before every unit is built, because the rest is no longer needed."
+    }
+  ]
+}

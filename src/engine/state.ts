@@ -55,6 +55,14 @@ export type ScenarioSpec = {
     qty: number;
     requestedInWeeks: number;
   }[];
+  /** Production orders already on the books (Module 5). Weeks count from the start week. */
+  openProductionOrders?: {
+    materialId: string;
+    qty: number;
+    startInWeeks: number;
+    dueInWeeks: number;
+    released?: boolean;
+  }[];
   /** Stock already sitting in quality inspection or blocked, per material. */
   qualityStock?: Record<string, number>;
   blockedStock?: Record<string, number>;
@@ -75,7 +83,7 @@ export type ScenarioSpec = {
   }[];
 };
 
-const EMPTY_COUNTERS: Counters = { pr: 1000, po: 4500, shp: 700, gr: 5000, inv: 8800, so: 2000, dlv: 3000, bil: 6000, clm: 400, mvt: 7000, pln: 1000, bp: 100000 };
+const EMPTY_COUNTERS: Counters = { pr: 1000, po: 4500, shp: 700, gr: 5000, inv: 8800, so: 2000, dlv: 3000, bil: 6000, clm: 400, mvt: 7000, pln: 1000, bp: 100000, prd: 60000 };
 
 export function createInitialState(master: MasterData, scenario: ScenarioSpec): SimState {
   const week = scenario.startWeek ?? 1;
@@ -101,7 +109,7 @@ export function createInitialState(master: MasterData, scenario: ScenarioSpec): 
     master: { ...master, vendors, materials },
     config: { ...DEFAULT_CONFIG, ...(scenario.config ?? {}) },
     inventory,
-    docs: { prs: [], pos: [], shipments: [], receipts: [], invoices: [], salesOrders: [], deliveries: [], bills: [], claims: [], movements: [], plannedOrders: [] },
+    docs: { prs: [], pos: [], shipments: [], receipts: [], invoices: [], salesOrders: [], deliveries: [], bills: [], claims: [], movements: [], plannedOrders: [], productionOrders: [] },
     mrpRuns: [],
     finance: { cash: scenario.cash, ledger: [] },
     counters: { ...EMPTY_COUNTERS },
@@ -139,6 +147,23 @@ export function createInitialState(master: MasterData, scenario: ScenarioSpec): 
       requestedWeek: week + so.requestedInWeeks,
       lines: [{ materialId: so.materialId, qty: so.qty, unitPrice: material.salesPrice ?? 0 }],
       status: 'open',
+    });
+  }
+
+  for (const po of scenario.openProductionOrders ?? []) {
+    getMaterial(state, po.materialId);
+    state.docs.productionOrders.push({
+      id: nextId(state, 'prd'),
+      materialId: po.materialId,
+      qty: po.qty,
+      week: week - 1,
+      startWeek: week + po.startInWeeks,
+      dueWeek: week + po.dueInWeeks,
+      status: po.released ? 'released' : 'created',
+      ...(po.released ? { releasedWeek: week - 1 } : {}),
+      qtyGood: 0,
+      qtyScrap: 0,
+      confirmations: [],
     });
   }
 
@@ -205,7 +230,8 @@ export function createInitialState(master: MasterData, scenario: ScenarioSpec): 
 
 /**
  * Bring a state saved by an older version up to date: Module 3 added order-to-cash
- * documents, stock types and two audit tallies; Module 4 added planned orders and MRP runs.
+ * documents, stock types and two audit tallies; Module 4 added planned orders and MRP runs;
+ * Module 5 added production orders.
  * Safe to call on any state; returns the same object.
  */
 export function upgradeState(state: SimState): SimState {
@@ -215,6 +241,7 @@ export function upgradeState(state: SimState): SimState {
   d.claims ??= [];
   d.movements ??= [];
   d.plannedOrders ??= [];
+  d.productionOrders ??= [];
   (state as Partial<SimState> & SimState).mrpRuns ??= [];
   const c = state.counters as Partial<Counters> & Counters;
   c.dlv ??= EMPTY_COUNTERS.dlv;
@@ -223,6 +250,7 @@ export function upgradeState(state: SimState): SimState {
   c.mvt ??= EMPTY_COUNTERS.mvt;
   c.pln ??= EMPTY_COUNTERS.pln;
   c.bp ??= EMPTY_COUNTERS.bp;
+  c.prd ??= EMPTY_COUNTERS.prd;
   state.audit.creditsWithoutProof ??= 0;
   state.audit.validClaimsRejected ??= 0;
   state.config.customerPaymentWeeks ??= DEFAULT_CONFIG.customerPaymentWeeks;
@@ -246,6 +274,7 @@ const PREFIX: Record<keyof Counters, string> = {
   mvt: 'MVT',
   pln: 'PLO',
   bp: 'V',
+  prd: 'PRD',
 };
 
 /** Mutates the counters of a draft state and returns the next document id. */

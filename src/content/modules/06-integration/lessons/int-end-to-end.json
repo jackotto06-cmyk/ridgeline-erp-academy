@@ -1,0 +1,79 @@
+{
+  "id": "int-end-to-end",
+  "title": "End-to-end KPIs",
+  "summary": "The measures that judge the whole chain instead of one department, and why they settle the arguments between departments.",
+  "minutes": 5,
+  "screens": [
+    {
+      "title": "From department KPIs to company KPIs",
+      "body": "To stop departments from optimizing against each other, companies add **end-to-end KPIs** that every department shares:\n\n- **OTIF**: did the customer get the whole order when promised? It depends on purchasing, production and shipping together.\n- **Profit**: revenue minus every cost: parts sold, overhead, holding, overtime, scrap, rush fees, late fees.\n- **Cash**: what is left in the bank, which depends on when customers pay and when suppliers are paid.\n\nNo single department controls them. That is the point."
+    },
+    {
+      "title": "The cash-to-cash cycle",
+      "body": "One end-to-end measure ties the whole business to money: the **cash-to-cash cycle**.\n\n**Cash-to-cash = days of inventory + days customers take to pay − days you take to pay suppliers**\n\nIf parts sit 30 days before they become bikes that sell, customers pay in 14 days and Ridgeline pays suppliers in 30, the cycle is 30 + 14 − 30 = **14 days**. For 14 days, Ridgeline's own cash funds the business.\n\nLess stock shortens it. So does billing promptly. Paying suppliers late lengthens the supplier side, but late fees and lost discounts make that expensive.",
+      "callout": {
+        "kind": "real-world",
+        "text": "Some retailers run a negative cash-to-cash cycle: they sell the goods and collect the money before they pay the supplier."
+      }
+    },
+    {
+      "title": "Running the whole thing",
+      "body": "In the final round you run Ridgeline end to end: buying parts, receiving them, paying invoices, and scheduling the shop.\n\nEvery habit from the earlier modules counts at once:\n\n- **Procure-to-pay**: requisitions first, receipts the week deliveries arrive, dispute bad invoices, pay before the due date.\n- **Planning**: order parts a lead time ahead, with a buffer.\n- **Production**: release orders that cover each week's customer orders, sized for scrap, and level the load.\n\nYou are scored on end-to-end KPIs. When one slips, the debrief traces it back through the documents to the decision.",
+      "callout": {
+        "kind": "tip",
+        "text": "One supplier problem is already on its way when you start. Look at the open purchase orders in week 1."
+      }
+    }
+  ],
+  "predict": {
+    "id": "int-end-to-end-predict",
+    "kind": "choice",
+    "prompt": "Which KPI can no single department control on its own?",
+    "options": [
+      "Purchase price variance",
+      "OTIF",
+      "Machine utilization"
+    ],
+    "answer": 1,
+    "explain": "OTIF needs parts, production and shipping to all work: an **end-to-end** KPI.",
+    "screen": 0
+  },
+  "checks": [
+    {
+      "id": "int-end-to-end-c2c",
+      "kind": "numeric",
+      "prompt": "Inventory sits 30 days, customers pay in 14 days and you pay suppliers in 30 days. What is the cash-to-cash cycle?",
+      "answer": 14,
+      "suffix": "days",
+      "explain": "30 + 14 − 30 = **14** days.",
+      "screen": 1
+    },
+    {
+      "id": "int-end-to-end-shorten",
+      "kind": "choice",
+      "prompt": "Which change shortens the cash-to-cash cycle?",
+      "options": [
+        "Holding more safety stock",
+        "Billing customers the day goods ship",
+        "Paying suppliers early to get a discount"
+      ],
+      "answer": 1,
+      "explain": "Billing promptly means customers pay sooner. More stock lengthens the cycle, and paying early shortens the supplier side.",
+      "screen": 1
+    }
+  ],
+  "keyTerms": [
+    {
+      "term": "End-to-end KPI",
+      "definition": "A measure of the whole chain, shared by every department."
+    },
+    {
+      "term": "Cash-to-cash cycle",
+      "definition": "Days of inventory plus days customers take to pay, minus days taken to pay suppliers."
+    },
+    {
+      "term": "Profit",
+      "definition": "Revenue minus every cost of the period."
+    }
+  ]
+}

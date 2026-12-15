@@ -2,7 +2,38 @@
   "id": "integration",
   "number": 6,
   "title": "Integration",
-  "summary": "One event ripples through every department. Trace a supplier failure from purchasing to the customer and the bank account.",
-  "status": "coming-soon",
-  "topics": ["Cross-functional impact", "Root cause", "End-to-end KPIs"]
+  "summary": "One event ripples through every department. Trace a supplier failure from purchasing to the customer and the bank account, then run the whole company.",
+  "status": "available",
+  "topics": [
+    "Cross-functional impact",
+    "Root cause",
+    "End-to-end KPIs",
+    "Cash-to-cash"
+  ],
+  "sequence": [
+    {
+      "kind": "lesson",
+      "id": "int-ripple"
+    },
+    {
+      "kind": "activity",
+      "id": "int-ripple-order"
+    },
+    {
+      "kind": "lesson",
+      "id": "int-root-cause"
+    },
+    {
+      "kind": "activity",
+      "id": "int-why-late"
+    },
+    {
+      "kind": "lesson",
+      "id": "int-end-to-end"
+    },
+    {
+      "kind": "activity",
+      "id": "int-capstone"
+    }
+  ]
 }

@@ -31,8 +31,9 @@ import { RunDebrief } from '../sim/DebriefPanel';
 import { startScenario } from '../sim/simulate';
 import { ResultBanner, type ActivityProps } from '../screens/ActivityScreen';
 import { Doc } from '../components/DocText';
+import { ProductionPanel } from './ProductionPanel';
 
-type Tab = 'overview' | 'planning' | 'pipeline' | 'requisitions' | 'orders' | 'receiving' | 'invoices' | 'log';
+type Tab = 'overview' | 'production' | 'planning' | 'pipeline' | 'requisitions' | 'orders' | 'receiving' | 'invoices' | 'log';
 
 const nameOf = (id: string) => masterData.materials.find((m) => m.id === id)?.name ?? id;
 const vendorName = (s: SimState, id: string) => s.master.vendors.find((v) => v.id === id)?.name ?? id;
@@ -185,26 +186,23 @@ function Game({ activity, state, onChange, onEndWeek, onRestart, weekResult, onD
   const flows = buildDocFlows(state);
   const stuck = flows.filter((f) => !f.finished && f.steps.some((st) => st.status === 'late' || st.status === 'blocked')).length;
   const allowed = (t: Action['type']) => !activity.allowedActions || activity.allowedActions.includes(t);
-  // A planning round lets the system buy: the buyer's tabs give way to the planning settings.
-  const planningRound = allowed('setPlanningParams') && !allowed('createRequisition');
-  const tabs: { id: Tab; label: string; count?: number }[] = planningRound
-    ? [
-        { id: 'overview', label: 'Stock and orders' },
-        { id: 'planning', label: 'Planning settings' },
-        { id: 'pipeline', label: 'Pipeline', count: stuck },
-        { id: 'orders', label: 'Purchase orders' },
-        { id: 'log', label: 'Event log' },
-      ]
-    : [
-        { id: 'overview', label: 'Stock and orders' },
-        ...(allowed('setPlanningParams') ? [{ id: 'planning' as Tab, label: 'Planning settings' }] : []),
-        { id: 'pipeline', label: 'Pipeline', count: stuck },
-        { id: 'requisitions', label: 'Requisitions', count: openPrs },
-        { id: 'orders', label: 'Purchase orders' },
-        { id: 'receiving', label: 'Receiving dock', count: dock },
-        { id: 'invoices', label: 'Invoices', count: inbox },
-        { id: 'log', label: 'Event log' },
-      ];
+  // Each round shows the tabs for the work it allows. A planning or production round lets the
+  // system buy, so the buyer's tabs give way.
+  const buying = allowed('createRequisition');
+  const producing = allowed('createProductionOrder');
+  const planning = allowed('setPlanningParams');
+  const createdOrders = state.docs.productionOrders.filter((p) => p.status === 'created').length;
+  const tabs: { id: Tab; label: string; count?: number }[] = [
+    { id: 'overview', label: 'Stock and orders' },
+    ...(producing ? [{ id: 'production' as Tab, label: 'Production', count: createdOrders }] : []),
+    ...(planning ? [{ id: 'planning' as Tab, label: 'Planning settings' }] : []),
+    ...(buying || planning ? [{ id: 'pipeline' as Tab, label: 'Pipeline', count: stuck }] : []),
+    ...(buying ? [{ id: 'requisitions' as Tab, label: 'Requisitions', count: openPrs }] : []),
+    ...(buying || planning ? [{ id: 'orders' as Tab, label: 'Purchase orders' }] : []),
+    ...(buying ? [{ id: 'receiving' as Tab, label: 'Receiving dock', count: dock }] : []),
+    ...(buying ? [{ id: 'invoices' as Tab, label: 'Invoices', count: inbox }] : []),
+    { id: 'log', label: 'Event log' },
+  ];
 
   return (
     <div className="space-y-5">
@@ -269,6 +267,7 @@ function Game({ activity, state, onChange, onEndWeek, onRestart, weekResult, onD
       </div>
 
       {tab === 'overview' && <Overview state={state} />}
+      {tab === 'production' && <ProductionPanel state={state} act={act} />}
       {tab === 'planning' && <Planning state={state} act={act} />}
       {tab === 'pipeline' && <Pipeline state={state} onOpen={setTab} />}
       {tab === 'requisitions' && <Requisitions state={state} act={act} />}
@@ -290,7 +289,16 @@ function WeekKpis({ state }: { state: SimState }) {
       <KpiTile label="OTIF this week" value={pct(k.otif)} tone={k.otif === null ? 'neutral' : k.otif >= 0.9 ? 'good' : 'bad'} note={k.ordersDue ? `${k.ordersOnTimeInFull} of ${k.ordersDue} orders` : 'No orders due'} />
       <KpiTile label="Revenue" value={money(k.revenue)} />
       <KpiTile label="Total cost" value={money(k.totalCost)} />
-      <KpiTile label="Inventory value" value={money(k.inventoryValue)} />
+      {k.production ? (
+        <KpiTile
+          label="Bikes built"
+          value={String(k.production.good)}
+          tone={k.production.behind ? 'bad' : 'neutral'}
+          note={[k.production.scrap && `${k.production.scrap} scrapped`, k.production.overtime && `${k.production.overtime} on overtime`, k.production.behind && `${k.production.behind} behind`].filter(Boolean).join(', ') || `of ${k.production.capacity} capacity`}
+        />
+      ) : (
+        <KpiTile label="Inventory value" value={money(k.inventoryValue)} />
+      )}
     </div>
   );
 }
