@@ -87,5 +87,9 @@
       "term": "Refund",
       "definition": "Money paid back when the customer had already paid the invoice."
     }
+  ],
+  "checks": [
+    {"id": "o2c-claim-pod", "kind": "choice", "prompt": "Northside claims 4 of 20 bikes arrived damaged. The proof of delivery they signed shows 2 damaged. What do you credit?", "options": ["4 bikes", "2 bikes", "Nothing", "The whole order"], "answer": 1, "explain": "Credit **what the POD supports**: 2 bikes. For the other 2, ask for evidence.", "screen": 1},
+    {"id": "o2c-claim-net", "kind": "numeric", "prompt": "The invoice is $9,000 for 20 bikes at $450 and is still open. You credit 2 bikes. How much should the customer pay?", "answer": 8100, "prefix": "$", "explain": "The credit memo is 2 × $450 = $900, so the customer pays the invoice less the credit: $9,000 − $900 = **$8,100**.", "screen": 2}
   ]
 }

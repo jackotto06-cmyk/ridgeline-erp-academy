@@ -67,5 +67,11 @@
     { "term": "Price variance", "definition": "Invoice unit price differs from the PO price by more than the tolerance." },
     { "term": "Quantity variance", "definition": "Invoice bills more units than were received in good condition." },
     { "term": "Tolerance", "definition": "The small difference allowed before an invoice is blocked." }
+  ],
+  "predict": {"id": "p2p-3wm-predict-damaged", "kind": "choice", "prompt": "An invoice bills 40 drivetrain kits. The vendor shipped 40, but 4 arrived damaged. Would you pay the invoice as billed?", "options": ["Yes: the vendor shipped 40", "No: pay for 36 and claim the other 4", "No: reject the whole invoice"], "answer": 1, "explain": "The goods receipt shows **36 good**, so an invoice for 40 fails the match. Pay for what arrived in good condition and file an OS&D claim for the rest.", "screen": 2},
+  "checks": [
+    {"id": "p2p-3wm-price-tolerance", "kind": "choice", "prompt": "PO price: $70 a wheel set. Invoice price: $71.50. Ridgeline's tolerance is 2%. Pay or block?", "options": ["Pay: it is within tolerance", "Block: price variance", "Block: quantity variance"], "answer": 1, "explain": "$71.50 is 2.1% above $70, just over the 2% tolerance, so it is a **price variance**. $71.20 (1.7% higher) would have passed.", "screen": 1},
+    {"id": "p2p-3wm-payable-amount", "kind": "numeric", "prompt": "PO: 50 frames at $120. Goods receipt: 46 good. Invoice: 50 frames at $120. How much can AP pay?", "answer": 5520, "prefix": "$", "explain": "Pay only for what arrived in good condition: 46 × $120 = **$5,520**. The other 4 are a quantity variance to settle with the vendor.", "screen": 2},
+    {"id": "p2p-3wm-our-mistake", "kind": "choice", "prompt": "An invoice for 40 wheel sets is blocked. You find receiving posted 30 by mistake; 40 good ones are on the shelf. What is the fix?", "options": ["Dispute the invoice with the vendor", "Correct the goods receipt, then match again", "Pay it now and sort it out later", "Delete the invoice"], "answer": 1, "explain": "The vendor billed correctly. The mistake is in **our** record, so fix the receipt and the invoice will match.", "screen": 3}
   ]
 }

@@ -45,5 +45,10 @@
     { "term": "Payment terms", "definition": "The agreed time to pay an invoice, like NET30." },
     { "term": "Early-payment discount", "definition": "A price reduction for paying before a set date, like 2/10 NET30." },
     { "term": "Accounts payable (AP)", "definition": "The team and ledger that track and pay what the company owes vendors." }
+  ],
+  "checks": [
+    {"id": "p2p-pay-discount", "kind": "numeric", "prompt": "A $5,000 invoice has terms 2/10 NET30. How much do you pay if you pay within 10 days?", "answer": 4900, "prefix": "$", "explain": "A 2% discount on $5,000 is $100, so you pay **$4,900**. Twenty days early for 2% is worth about 37% a year.", "screen": 0},
+    {"id": "p2p-pay-late-fee", "kind": "numeric", "prompt": "You pay a $2,000 invoice after its due date. What late fee does the game charge?", "answer": 30, "prefix": "$", "explain": "The game charges **1.5%** of the invoice: $2,000 × 1.5% = $30. In real life, late payers also lose the vendor's goodwill.", "screen": 1},
+    {"id": "p2p-pay-when", "kind": "choice", "prompt": "A matched NET30 invoice is due in three weeks, it has no discount, and cash is tight. When should you pay it?", "options": ["Today, to be safe", "Close to the due date, keeping the cash until then", "After the due date: the fee is small"], "answer": 1, "explain": "Paying early with no discount only ties up cash you may need for parts. Paying late costs a fee and goodwill. Pay on time, near the due date.", "screen": 1}
   ]
 }

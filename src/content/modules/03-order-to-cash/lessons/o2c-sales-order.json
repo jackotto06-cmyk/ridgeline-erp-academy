@@ -87,5 +87,10 @@
       "term": "Backorder",
       "definition": "Ordered units that could not ship by the requested week."
     }
+  ],
+  "checks": [
+    {"id": "o2c-so-atp", "kind": "numeric", "prompt": "You have 40 bikes on hand, and other orders have already reserved 25. Metro orders 20 for this week. How many can you confirm for this week?", "answer": 15, "explain": "Available to promise is on hand minus what is reserved: 40 − 25 = **15**. The order is confirmed in part.", "screen": 1},
+    {"id": "o2c-so-rest", "kind": "choice", "prompt": "In that order, what happens to the 5 bikes you could not confirm?", "options": ["They become a backorder", "The whole order is cancelled", "They are taken from the other customers' reservations automatically"], "answer": 0, "explain": "Units that cannot ship by the requested week become a **backorder**: a promise you have not kept yet. Then you decide: ship partial, hold for complete, or re-allocate.", "screen": 2},
+    {"id": "o2c-so-anchor", "kind": "choice", "prompt": "Delivery, goods issue and the customer invoice all point back to one document. Which one?", "options": ["The customer's proof of delivery", "The sales order", "The purchase order", "The billing document"], "answer": 1, "explain": "The **sales order** holds who is buying, what, how many, the price and the requested week. Every later document refers to it.", "screen": 0}
   ]
 }

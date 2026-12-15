@@ -57,6 +57,19 @@ export const courses: Course[] = [...parseAll<Course>(courseFiles, courseSchema,
 );
 export const labs = parseAll<Lab>(labFiles, labSchema, 'lab');
 
+/** Every lesson quick check by id, with the lesson and module it belongs to. Used by the spaced review. */
+export const lessonChecks = new Map(
+  [...lessons.values()].flatMap((lesson) =>
+    lesson.checks.map((check) => [check.id, { check, lesson, module: moduleOf(lesson.id) }] as const),
+  ),
+);
+
+/** The review group of a check (its module, so a stand-up can mix modules), or undefined if the check no longer exists. */
+export function reviewGroupOf(checkId: string): string | undefined {
+  const found = lessonChecks.get(checkId);
+  return found ? (found.module?.id ?? found.lesson.id) : undefined;
+}
+
 export function getCourse(id: string): Course | undefined {
   return courses.find((c) => c.id === id);
 }
@@ -103,7 +116,16 @@ export function crossCheck(): string[] {
     if (!lesson) problems.push(`${where} references missing lesson ${lessonId}`);
     else if (screen >= lesson.screens.length) problems.push(`${where}: lesson ${lessonId} has no screen ${screen}`);
   };
+  const checkIds = new Map<string, string>();
   for (const l of lessons.values()) {
+    for (const c of [...(l.predict ? [l.predict] : []), ...l.checks]) {
+      const where = `Lesson ${l.id} check ${c.id}`;
+      const other = checkIds.get(c.id);
+      if (other) problems.push(`${where}: id is also used in lesson ${other}`);
+      checkIds.set(c.id, l.id);
+      if (c.screen >= l.screens.length) problems.push(`${where}: lesson has no screen ${c.screen}`);
+      if (c.kind === 'choice' && c.answer >= c.options.length) problems.push(`${where}: answer is out of range`);
+    }
     l.screens.forEach((sc, i) => {
       const kinds = new Set(sc.diagram?.steps.map((st) => st.kind));
       for (const h of sc.diagram?.highlight ?? []) {

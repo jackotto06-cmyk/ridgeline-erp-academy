@@ -51,5 +51,10 @@
     { "term": "OS&D", "definition": "Over, short and damaged: the exceptions found when checking a delivery." },
     { "term": "Expedite", "definition": "Paying extra to speed up a delivery." },
     { "term": "OTIF", "definition": "On time, in full: the share of customer orders delivered complete by the promised date." }
+  ],
+  "checks": [
+    {"id": "p2p-gr-what-it-does", "kind": "choice", "prompt": "What does posting a goods receipt do?", "options": ["Pays the vendor", "Adds the good units to stock and gives AP proof of what arrived", "Sends the purchase order to the vendor", "Creates the vendor invoice"], "answer": 1, "explain": "The goods receipt does two jobs at once: production can use the good units, and accounts payable has the proof it needs for the 3-way match.", "screen": 0},
+    {"id": "p2p-gr-damaged-units", "kind": "numeric", "prompt": "A PO for 50 wheel sets arrives. All 50 are on the truck, but 3 are damaged. How many go into usable stock?", "answer": 47, "explain": "Only good units go into usable stock: 50 − 3 = **47**. The 3 damaged ones go to a hold area and become an OS&D claim.", "screen": 1},
+    {"id": "p2p-gr-late-plenty", "kind": "choice", "prompt": "Summit's frames will be a week late. You have 60 frames in stock and use about 10 a week. What do you do?", "options": ["Pay to expedite right away", "Buy from a backup vendor at a higher price", "Let it arrive late: you have plenty", "Push back customer orders"], "answer": 2, "explain": "Sixty frames cover six weeks, so a one-week delay stops nothing. Paying to fix a late part you have plenty of just adds cost.", "screen": 2}
   ]
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { activities, crossCheck, getScenario, lessons, masterData, modules } from './loader';
-import { applyAction, advanceWeek, advanceWeeks, createInitialState, explainRun, onOrder, threeWayMatch } from '../engine';
+import { activities, crossCheck, getScenario, lessonChecks, lessons, masterData, modules } from './loader';
+import { applyAction, advanceWeek, advanceWeeks, createInitialState, DEFAULT_CONFIG, eoq, explainRun, onOrder, threeWayMatch } from '../engine';
+import type { LessonCheck } from './schema';
 import type { ScenarioSpec } from '../engine';
 import { scoreOrder, scoreRun } from './scoring';
 
@@ -25,6 +26,34 @@ describe('content files', () => {
         expect(threeWayMatch(c.po, received, c.invoice, a.priceTolerance).status, `${a.id}/${c.id}`).toBe(c.answer);
       }
     }
+  });
+
+  it('lesson quick-check answer keys agree with the engine', () => {
+    const check = (id: string): LessonCheck => {
+      const found = lessonChecks.get(id);
+      if (!found) throw new Error(`missing check ${id}`);
+      return found.check;
+    };
+    const tol = DEFAULT_CONFIG.priceTolerance;
+    const po = (price: number, qty = 50) => ({ lines: [{ materialId: 'WHL-SET', qty, unitPrice: price }] });
+
+    // Price tolerance: $71.50 against $70 is blocked, and the $71.20 the explanation mentions passes.
+    const price = check('p2p-3wm-price-tolerance');
+    expect(price.kind).toBe('choice');
+    expect(threeWayMatch(po(70), { 'WHL-SET': 50 }, po(71.5), tol).status).toBe('price_variance');
+    expect(threeWayMatch(po(70), { 'WHL-SET': 50 }, po(71.2), tol).status).toBe('matched');
+    if (price.kind === 'choice') expect(price.options[price.answer]).toMatch(/price variance/);
+
+    // Payable amount on a short receipt.
+    const frames = { lines: [{ materialId: 'FRM-CITY', qty: 50, unitPrice: 120 }] };
+    expect(threeWayMatch(frames, { 'FRM-CITY': 46 }, frames, tol).payableAmount).toBe(check('p2p-3wm-payable-amount').answer);
+
+    // Late fee uses the game's rate.
+    expect(2000 * DEFAULT_CONFIG.lateFeeRate).toBe(check('p2p-pay-late-fee').answer);
+
+    // EOQ and holding cost use the engine's formula and rate.
+    expect(eoq(1300, 50, 13)).toBe(check('plan-eoq-calc').answer);
+    expect(20 * 80 * DEFAULT_CONFIG.holdingRatePerWeek).toBeCloseTo(check('plan-ss-cost').answer as number, 6);
   });
 
   it('every scenario-decision option runs in the engine without errors', () => {

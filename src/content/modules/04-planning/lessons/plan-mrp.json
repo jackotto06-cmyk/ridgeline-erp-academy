@@ -39,5 +39,10 @@
     { "term": "BOM explosion", "definition": "Multiplying planned finished goods by the bill of materials to get component requirements." },
     { "term": "Planned order", "definition": "An MRP proposal to buy or build. It becomes real only when converted to a requisition or production order." },
     { "term": "Exception message", "definition": "A warning MRP adds to a proposal, such as a start date that has already passed." }
+  ],
+  "checks": [
+    {"id": "plan-mrp-independent", "kind": "choice", "prompt": "Which demand does Ridgeline forecast?", "options": ["City bikes that customers will order", "Frames needed to build the bikes", "Both, separately"], "answer": 0, "explain": "Bikes are **independent demand** and get forecast. Frames are dependent demand: MRP calculates them from the bike plan and the BOM.", "screen": 0},
+    {"id": "plan-mrp-net", "kind": "numeric", "prompt": "Week 9 needs 25 bikes. 5 bikes are already built. You have 8 frames in stock and 4 on order. How many frames does MRP plan for week 9?", "answer": 8, "explain": "Net the bikes: 25 − 5 = 20 to build, so 20 frames are needed. Net the frames: 20 − 8 in stock − 4 on order = **8**.", "screen": 1},
+    {"id": "plan-mrp-offset", "kind": "numeric", "prompt": "Wheel sets are needed in week 10 and the supplier takes 3 weeks. In which week should the planned order start?", "answer": 7, "prefix": "Week", "explain": "MRP offsets by lead time: week 10 − 3 weeks = **week 7**. If week 7 has already passed, you get a *start date in the past* exception.", "screen": 2}
   ]
 }

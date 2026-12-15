@@ -51,5 +51,10 @@
     { "term": "Purchase order (PO)", "definition": "A formal order sent to a vendor that fixes what, how many, price, date and terms." },
     { "term": "Maverick buying", "definition": "Purchasing outside the approved process or from unapproved vendors." },
     { "term": "Lead time", "definition": "The time between placing a PO and receiving the goods." }
+  ],
+  "checks": [
+    {"id": "p2p-po-first-document", "kind": "choice", "prompt": "The shop floor will run out of frames next week. What is the first document in the ERP?", "options": ["A purchase order to Summit Frameworks", "A purchase requisition", "A vendor invoice", "A goods receipt"], "answer": 1, "explain": "A need starts as an internal **purchase requisition**. It is approved first, and only then does purchasing turn it into a PO. The requisition never goes to a vendor.", "screen": 1},
+    {"id": "p2p-po-maverick", "kind": "choice", "prompt": "A buyer emails Coastal Cycle Supply and orders 30 wheel sets. There is no requisition. What is this called?", "options": ["Expediting", "Maverick buying", "A quantity variance", "Lot-for-lot ordering"], "answer": 1, "explain": "Buying outside the approved process is **maverick buying**. It weakens spend control, and the game counts it against you.", "screen": 2},
+    {"id": "p2p-po-vendor-saving", "kind": "numeric", "prompt": "Summit charges $120 a frame and Coastal charges $104. How much does a 40-frame PO save on price if it goes to Coastal?", "answer": 640, "prefix": "$", "explain": "40 × ($120 − $104) = **$640**. It is only a real saving if Coastal's late and damaged deliveries cost you less than that.", "screen": 2}
   ]
 }

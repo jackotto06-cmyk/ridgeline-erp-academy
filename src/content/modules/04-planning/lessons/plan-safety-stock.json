@@ -38,5 +38,11 @@
     { "term": "Reorder point", "definition": "Stock position at which a new order is placed: use during lead time plus safety stock." },
     { "term": "Stock position", "definition": "Stock on hand plus stock already on order and not yet received." },
     { "term": "MRP type VB", "definition": "Reorder point planning: the system orders when the stock position reaches the reorder point." }
+  ],
+  "predict": {"id": "plan-ss-predict", "kind": "choice", "prompt": "Frames are used about 10 a week and Summit takes 2 weeks. You reorder when stock falls to exactly 20. How often do you run out?", "options": ["Almost never", "Whenever demand runs high or Summit is late", "Every single cycle"], "answer": 1, "explain": "A reorder point of 20 only covers the **average** use during the lead time. Any busy week or late truck runs you out. That is what safety stock is for.", "screen": 1},
+  "checks": [
+    {"id": "plan-ss-rop", "kind": "numeric", "prompt": "Wheel sets are used 12 a week, the lead time is 3 weeks, and safety stock is 10. What is the reorder point?", "answer": 46, "explain": "Use during the lead time plus safety stock: 12 × 3 + 10 = **46**.", "screen": 1},
+    {"id": "plan-ss-longer-lead", "kind": "choice", "prompt": "A supplier's lead time grows from 2 weeks to 4. What happens to the safety stock you need?", "options": ["It goes up", "It stays the same", "It goes down"], "answer": 0, "explain": "A longer wait means more weeks where demand can spike or the truck can slip, so you need a **bigger** buffer.", "screen": 2},
+    {"id": "plan-ss-cost", "kind": "numeric", "prompt": "Holding costs 0.5% of value a week. You add 20 wheel sets at $80 each as safety stock. What do they cost to hold each week?", "answer": 8, "prefix": "$", "explain": "20 × $80 = $1,600 on the shelf, × 0.5% = **$8 a week**, every week.", "screen": 3}
   ]
 }
