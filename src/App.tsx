@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Route, Routes } from 'react-router-dom';
 import { Layout } from './ui/components/Layout';
+import { ReviewScreen } from './ui/screens/ReviewScreen';
 import { HomeScreen } from './ui/screens/HomeScreen';
 import { ModuleMapScreen } from './ui/screens/ModuleMapScreen';
 import { LessonViewerScreen } from './ui/screens/LessonViewerScreen';
@@ -26,6 +27,7 @@ export default function App() {
         <Route path="lesson/:lessonId" element={<LessonViewerScreen />} />
         <Route path="activity/:activityId" element={<Suspense fallback={<Loading />}><ActivityScreen /></Suspense>} />
         <Route path="kpis" element={<Suspense fallback={<Loading />}><KpiDashboardScreen /></Suspense>} />
+        <Route path="review" element={<ReviewScreen />} />
         <Route path="courses" element={<CoursesScreen />} />
         <Route path="course/:courseId" element={<CourseScreen />} />
         <Route path="course/:courseId/check/:checkId" element={<QuickCheckScreen />} />

@@ -138,5 +138,9 @@
       "term": "Accounts receivable",
       "definition": "Money customers owe you for invoices not yet paid."
     }
+  ],
+  "checks": [
+    {"id": "o2c-db-stock-down", "kind": "choice", "prompt": "Which step takes the bikes out of stock?", "options": ["Creating the outbound delivery", "Picking", "Posting goods issue", "Creating the billing document"], "answer": 2, "explain": "Picking only sets units aside. **Goods issue** lowers stock and books the cost of goods sold, the outbound twin of a goods receipt.", "screen": 1},
+    {"id": "o2c-db-cash", "kind": "choice", "prompt": "Goods issue is posted and billing has created the invoice. When does it turn into cash?", "options": ["As soon as the billing document is created", "When the goods issue is posted", "When the customer pays and the open item clears"], "answer": 2, "explain": "Billing opens an item in accounts receivable. It is revenue on paper until the customer pays on the due date and the item **clears**.", "screen": 2}
   ]
 }

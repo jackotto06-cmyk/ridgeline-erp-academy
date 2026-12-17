@@ -35,6 +35,41 @@ export const docFlowDiagramSchema = z.object({
 /** Points at one screen of a lesson (0-based). */
 const lessonLink = { lessonId: id, screen: z.number().int().nonnegative().default(0) };
 
+/**
+ * A retrieval question about a lesson. Shown as a quick check at the end of the
+ * lesson, then brought back in the spaced review on the home screen, so ids
+ * must be unique across all lessons. `screen` (0-based) is the lesson screen
+ * that teaches the answer; wrong answers link back to it.
+ */
+const lessonCheckBase = {
+  id,
+  prompt: z.string().min(1),
+  /** One or two sentences: why the answer is right. Shown after every answer. */
+  explain: z.string().min(1),
+  screen: z.number().int().nonnegative(),
+};
+
+export const choiceCheckSchema = z.object({
+  ...lessonCheckBase,
+  kind: z.literal('choice'),
+  options: z.array(z.string().min(1)).min(2).max(5),
+  /** 0-based index of the right option. */
+  answer: z.number().int().nonnegative(),
+});
+
+export const numericCheckSchema = z.object({
+  ...lessonCheckBase,
+  kind: z.literal('numeric'),
+  answer: z.number(),
+  /** How far off an answer may be and still count (absolute, same unit as the answer). */
+  tolerance: z.number().nonnegative().default(0),
+  /** Shown before and after the input box, e.g. "$" or "%". */
+  prefix: z.string().optional(),
+  suffix: z.string().optional(),
+});
+
+export const lessonCheckSchema = z.discriminatedUnion('kind', [choiceCheckSchema, numericCheckSchema]);
+
 export const lessonSchema = z.object({
   id,
   title: z.string().min(1),
@@ -52,6 +87,10 @@ export const lessonSchema = z.object({
     .min(2)
     .max(4),
   keyTerms: z.array(z.object({ term: z.string(), definition: z.string() })).default([]),
+  /** Optional "predict first" question asked before screen 1. No score; the lesson answers it on `screen`. */
+  predict: choiceCheckSchema.optional(),
+  /** Quick check at the end of the lesson. Each one also joins the spaced review. */
+  checks: z.array(lessonCheckSchema).max(4).default([]),
 });
 
 // ---------- Engine actions (mirror of engine/actions.ts) ----------
@@ -431,6 +470,8 @@ export const moduleSchema = z.object({
 });
 
 export type Lesson = z.infer<typeof lessonSchema>;
+export type LessonCheck = z.infer<typeof lessonCheckSchema>;
+export type ChoiceCheck = z.infer<typeof choiceCheckSchema>;
 export type Activity = z.infer<typeof activitySchema>;
 export type ProcessOrderActivity = z.infer<typeof processOrderSchema>;
 export type ScenarioDecisionActivity = z.infer<typeof scenarioDecisionSchema>;

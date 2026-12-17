@@ -1,12 +1,13 @@
 import { Link } from 'react-router-dom';
-import { company, courses, lessons, activities, modules } from '../../content/loader';
+import { company, courses, lessons, activities, modules, lessonChecks, reviewGroupOf } from '../../content/loader';
+import { dueCount, nextDueAt, pickDue } from '../../progress/review';
 import type { Course } from '../../content/schema';
 import { useCourseProgress } from '../../courses/progress';
 import { StatusIcon } from '../components/DocFlow';
 import { itemPath, useCurrentModule, useModuleProgress } from '../../progress/unlocks';
 import { useProgress } from '../../progress/progressStore';
 import { ButtonLink, Card, KpiTile, ProgressBar } from '../components/ui';
-import { pct } from '../components/format';
+import { pct, untilText } from '../components/format';
 import preview from '../../assets/hero-preview.webp';
 
 const LOOP = [
@@ -56,6 +57,8 @@ export function HomeScreen() {
           />
         </div>
       </section>
+
+      <StandupCard />
 
       <section>
         <h2 className="mb-4 text-lg font-medium">How each module works</h2>
@@ -115,6 +118,38 @@ export function HomeScreen() {
         </div>
       </section>
     </div>
+  );
+}
+
+const checkExists = (id: string) => lessonChecks.has(id);
+
+/** The spaced-review prompt. Shown only when questions are due, or as a quiet line when the next one is coming. */
+function StandupCard() {
+  const queue = useProgress((s) => s.review);
+  const now = Date.now();
+  const due = dueCount(queue, now, checkExists);
+  if (!due) {
+    const next = nextDueAt(queue, checkExists);
+    if (next === null) return null;
+    return (
+      <p className="-mt-4 text-center text-base text-muted">
+        Next stand-up review: {untilText(next, now)}. Questions from your lessons come back on a schedule so they stick.
+      </p>
+    );
+  }
+  const picked = pickDue(queue, now, reviewGroupOf);
+  const topics = [...new Set(picked.map((id) => lessonChecks.get(id)!.lesson.title))];
+  return (
+    <section className="flex flex-wrap items-center gap-4 rounded-2xl border border-lime/30 bg-lime/10 p-5" aria-labelledby="standup-title">
+      <div className="min-w-0 flex-1">
+        <h2 id="standup-title" className="text-xl font-medium">Morning stand-up</h2>
+        <p className="mt-1 text-muted">
+          {picked.length} quick {picked.length === 1 ? 'question' : 'questions'} from earlier lessons, about a minute.
+          <span className="mt-1 block text-sm">{topics.join(' · ')}</span>
+        </p>
+      </div>
+      <ButtonLink to="/review">Start stand-up</ButtonLink>
+    </section>
   );
 }
 

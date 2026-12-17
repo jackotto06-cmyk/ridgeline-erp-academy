@@ -4,6 +4,7 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { upgradeState, type RunSummary, type SimState, type WeeklyKpis } from '../engine';
+import { afterLesson, afterReview, type ReviewItem } from './review';
 
 export type ActivityRecord = {
   best: number;
@@ -52,6 +53,8 @@ type ProgressData = {
   checks: Record<string, CheckRecord>;
   labs: Record<string, LabRecord>;
   labRuns: Record<string, LabRun>;
+  /** Spaced review of lesson quick checks, by check id. */
+  review: Record<string, ReviewItem>;
 };
 
 type ProgressActions = {
@@ -63,6 +66,8 @@ type ProgressActions = {
   recordCheck: (key: string, correct: number, total: number) => void;
   recordLab: (id: string, points: number, passed: boolean) => void;
   setLabRun: (id: string, run: LabRun | null) => void;
+  /** Record a lesson quick-check answer (`from: 'lesson'`) or a stand-up answer (`from: 'review'`). */
+  recordReview: (checkId: string, correct: boolean, from: 'lesson' | 'review', now?: number) => void;
   resetProgress: () => void;
 };
 
@@ -75,6 +80,7 @@ const EMPTY: ProgressData = {
   checks: {},
   labs: {},
   labRuns: {},
+  review: {},
 };
 // v2: added `predictions` (and optional `prediction` on runs).
 // v3: added topic courses: `checks`, `labs` and `labRuns`.
@@ -82,6 +88,8 @@ const EMPTY: ProgressData = {
 //     stock movements and stock types; old runs get zeroed audit tallies.
 // v5: planning and master data. Saved simulations gain planned orders and MRP runs
 //     (upgradeState adds them); nothing else changes shape.
+// `review` (spaced review of lesson checks) was added without a version bump:
+// older saves simply start with it empty, via EMPTY below and in migrateProgress.
 export const PROGRESS_VERSION = 5;
 
 export const useProgress = create<ProgressData & ProgressActions>()(
@@ -147,6 +155,13 @@ export const useProgress = create<ProgressData & ProgressActions>()(
           else delete labRuns[id];
           return { labRuns };
         }),
+      recordReview: (checkId, correct, from, now = Date.now()) =>
+        set((s) => ({
+          review: {
+            ...s.review,
+            [checkId]: (from === 'lesson' ? afterLesson : afterReview)(s.review[checkId], correct, now),
+          },
+        })),
       resetProgress: () => set({ ...EMPTY }),
     }),
     {
@@ -170,6 +185,7 @@ export function migrateProgress(persisted: unknown): ProgressData {
     predictions: old.predictions ?? {},
     checks: old.checks ?? {},
     labs: old.labs ?? {},
+    review: old.review ?? {},
     labRuns: Object.fromEntries(Object.entries(old.labRuns ?? {}).map(([k, run]) => [k, { ...run, state: upgradeState(run.state) }])),
     activeRuns: Object.fromEntries(Object.entries(old.activeRuns ?? {}).map(([k, st]) => [k, upgradeState(st)])),
     runs: (old.runs ?? []).map((r) => ({ ...r, audit: { ...ZERO_O2C_AUDIT, ...(r.audit as Partial<SimState['audit']>) } as SimState['audit'] })),

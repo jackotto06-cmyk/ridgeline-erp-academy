@@ -94,5 +94,11 @@
       "term": "Allocation",
       "definition": "Deciding which orders get scarce stock first."
     }
+  ],
+  "predict": {"id": "o2c-otif-predict", "kind": "choice", "prompt": "Four orders were due this week. Three arrived complete and on time. The fourth arrived complete, one day late. What is OTIF?", "options": ["100%", "75%", "About 94%"], "answer": 1, "explain": "OTIF counts whole orders, and each one is a hit or a miss. The late order is a miss even though it was complete: 3 ÷ 4 = **75%**.", "screen": 0},
+  "checks": [
+    {"id": "o2c-otif-calc", "kind": "numeric", "prompt": "Five orders were due: four for 10 bikes and one for 20. The four small ones shipped complete and on time. The 20-bike order shipped 15 on time and 5 a week later. What is OTIF?", "answer": 80, "suffix": "%", "explain": "Four of five orders were on time and in full: 4 ÷ 5 = **80%**. The big order is a miss because it was not in full on time.", "screen": 1},
+    {"id": "o2c-otif-fill-rate", "kind": "numeric", "prompt": "Same week: what is the fill rate (units shipped on time ÷ units ordered)?", "answer": 91.7, "tolerance": 0.5, "suffix": "%", "explain": "Units on time: 40 + 15 = 55 of 60 ordered, so fill rate is **about 92%**. High fill rate with lower OTIF means you came close.", "screen": 2},
+    {"id": "o2c-otif-gap", "kind": "choice", "prompt": "OTIF is low but fill rate is high. What does that usually mean?", "options": ["There is a supply problem across the board", "A few short lines are failing whole orders", "Customers ordered less than forecast"], "answer": 1, "explain": "You served most units, but small shortages turned whole orders into misses. When **both** are low, you have a supply problem.", "screen": 2}
   ]
 }

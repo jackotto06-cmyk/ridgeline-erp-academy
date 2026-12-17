@@ -30,5 +30,11 @@
     { "term": "Holding cost", "definition": "The cost of keeping stock: capital, space, insurance and loss. Ridgeline uses 0.5% of value a week." },
     { "term": "EOQ", "definition": "Economic order quantity: the square root of 2 × annual demand × order cost ÷ yearly holding cost per unit." },
     { "term": "Lot sizing", "definition": "The rule MRP uses for order quantities, such as a fixed lot (FX) or lot for lot (EX)." }
+  ],
+  "predict": {"id": "plan-eoq-predict", "kind": "choice", "prompt": "Each purchase order costs $50 to process. To save on that, should you buy a whole year of wheel sets in one order?", "options": ["Yes: one order is the cheapest", "No: holding all that stock costs more than the orders you save", "It makes no difference"], "answer": 1, "explain": "Fewer orders save ordering cost, but stock piles up and **holding cost** rises. EOQ is the lot size where the two together are lowest.", "screen": 0},
+  "checks": [
+    {"id": "plan-eoq-calc", "kind": "numeric", "prompt": "Demand is 1,300 units a year, each order costs $50, and holding costs $13 per unit a year. What is the EOQ?", "answer": 100, "explain": "EOQ = √(2 × 1,300 × 50 ÷ 13) = √10,000 = **100** units.", "screen": 1},
+    {"id": "plan-eoq-round", "kind": "choice", "prompt": "Your EOQ for wheel sets is 50, but the supplier ships in boxes of 48. What do you do?", "options": ["Order 48: cost barely changes near the EOQ", "Order exactly 50 and pay for a split box", "Recalculate demand until EOQ is 48"], "answer": 0, "explain": "Total cost is flat near the EOQ, so rounding to what the supplier sells costs almost nothing.", "screen": 2},
+    {"id": "plan-eoq-lotsize", "kind": "choice", "prompt": "Which lot-sizing procedure orders the same fixed quantity, such as the EOQ, every time?", "options": ["EX (lot for lot)", "FX (fixed lot size)", "ND (no planning)"], "answer": 1, "explain": "**FX** orders a fixed lot. **EX** orders exactly the shortage, and ND is an MRP type that means the part is not planned.", "screen": 2}
   ]
 }
